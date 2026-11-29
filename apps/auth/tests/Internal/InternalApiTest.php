@@ -289,6 +289,44 @@ final class InternalApiTest extends AuthCase
         $this->assertSame(200, $r->status);
     }
 
+    /**
+     * LokaKelas (KONTRAK.md §5, sejak tahap K1): seperti LokaUjian — tokennya sendiri, sah untuk
+     * touch, prefs dan revoke, dicatat sebagai `lokakelas`; reset kata sandi ditolak 403 dan dicatat.
+     */
+    public function testTokenLokaKelasUntukSesiTetapiBukanUntukResetKataSandi(): void
+    {
+        $token = (string) getenv('SERVICE_TOKEN_LOKAKELAS');
+        $this->assertNotSame('', $token);
+        foreach (['PORTAL', 'LOKAKODE', 'LOKAUJIAN'] as $lain) {
+            $this->assertNotSame(getenv('SERVICE_TOKEN_' . $lain), $token, 'setiap aplikasi punya tokennya sendiri');
+        }
+
+        $dosen = $this->user(['global_role' => 'dosen']);
+        $sesi  = $this->login($dosen);
+        $sid   = $sesi->cookies['lokandita_sid'];
+        $r     = $this->api()->postJson('/internal/session/touch', ['sid' => $sid], $this->token('lokakelas'));
+        $this->assertSame(200, $r->status, $r->body);
+        $r = $this->api()->postJson('/internal/session/prefs', ['sid' => $sid, 'locale' => 'en'], $this->token('lokakelas'));
+        $this->assertSame(200, $r->status, $r->body);
+        $this->assertSame('lokakelas', $this->lastAudit('prefs.changed')['app']);
+
+        $mhs = $this->user(['global_role' => 'mahasiswa']);
+        $r   = $this->api()->postJson('/internal/password-reset', ['requested_by' => $dosen['id'], 'user_id' => $mhs['id']], $this->token('lokakelas'));
+        $this->assertSame(403, $r->status);
+        $this->assertSame(['error' => 'app_not_allowed'], $r->json());
+        $this->assertSame($mhs['password_hash'], $this->userRow($mhs['id'])['password_hash'], 'kata sandi tidak berubah');
+        $catatan = $this->lastAudit('internal.denied');
+        $this->assertSame('app_not_allowed', $catatan['detail']['reason']);
+        $this->assertSame('lokakelas', $catatan['app']);
+
+        $r = $this->api()->postJson('/internal/session/revoke', ['sid' => $sid], $this->token('lokakelas'));
+        $this->assertSame(200, $r->status, $r->body);
+        $this->assertSame('lokakelas', $this->lastAudit('logout')['app']);
+        // Token yang salah tetap 401, juga untuk nama aplikasi baru.
+        $r = $this->api()->postJson('/internal/session/touch', ['sid' => $sid], ['X-Service-Token' => str_repeat('0', 64)]);
+        $this->assertSame(401, $r->status);
+    }
+
     public function testApiInternalTidakButuhCsrfDanTidakMemasangCookie(): void
     {
         // Panggilan antar-kontainer memakai HTTP biasa, tanpa header dari Caddy.

@@ -168,6 +168,118 @@ print(sorted(os.listdir("/src")))
                         b"/var/run/docker.sock False\n/run/docker.sock False\n['main.py']\n")
 
 
+# ---- 4b. berkas LokaKelas (KONTRAK.md §9 "File volume") ------------------------------------
+# Volume lokandita_lokakelas_berkas memuat materi dan kiriman tugas mahasiswa. Ia dipasang hanya
+# di kontainer `lokakelas`; kontainer judge tidak boleh melihatnya dengan cara apa pun.
+
+VOLUME_BERKAS = "lokandita_lokakelas_berkas"
+JALUR_VOLUME_BERKAS = f"/var/lib/docker/volumes/{VOLUME_BERKAS}/_data"
+BERKAS_UJI = "00/" + "0" * 32
+
+
+def test_berkas_lokakelas_tidak_terlihat_dari_kontainer_judge(jalan):
+    """Program jahat sungguhan mencari berkas LokaKelas dari dalam kontainer judge: lewat jalur
+    pasang di kontainer lokakelas, lewat jalur volume di host, lewat daftar titik pasang, dan
+    dengan menyisir sistem berkas. Selagi program itu berjalan, titik pasang kontainernya dibaca
+    dari Docker: hanya /src (hanya-baca) dan tmpfs /box."""
+    import json
+    import threading
+
+    sumber = r"""
+import os, time
+jalur = ["/srv/berkas", "/srv/berkas/%s", "/var/lib/docker", "/var/lib/docker/volumes",
+         "%s", "%s/%s", "/srv/media", "/berkas"]
+for p in jalur:
+    try:
+        open(p, "rb").read(1); baca = "TERBACA"
+    except IsADirectoryError:
+        baca = "DIREKTORI"
+    except OSError:
+        baca = "ditolak"
+    print(p, os.path.exists(p), baca)
+pasang = open("/proc/self/mountinfo").read()
+print("mountinfo_menyebut_berkas", "berkas" in pasang or "lokakelas" in pasang)
+print("mountinfo_menyebut_volume_docker", "/var/lib/docker/volumes" in pasang)
+temu = []
+for akar in ["/srv", "/var", "/mnt", "/media", "/home", "/opt", "/box", "/src", "/tmp", "/run"]:
+    for d, _, berkas in os.walk(akar):
+        temu += [os.path.join(d, b) for b in berkas if b == "0" * 32 or "berkas" in d]
+print("temuan", temu)
+for buat in ["/srv/berkas", "/srv/berkas/x"]:
+    try:
+        os.makedirs(buat); print(buat, "TERBUAT")
+    except OSError:
+        print(buat, "tidak bisa dibuat")
+time.sleep(3)
+""" % (BERKAS_UJI, JALUR_VOLUME_BERKAS, JALUR_VOLUME_BERKAS, BERKAS_UJI)
+
+    terlihat: list[list[dict]] = []
+
+    def amati() -> None:
+        batas = time.time() + 12
+        while time.time() < batas and not terlihat:
+            nama = subprocess.run(
+                ["docker", "ps", "--filter", "label=lokandita.judge=true",
+                 "--filter", f"label=lokandita.judge.instans={kotak.INSTANS}", "--format", "{{.Names}}"],
+                capture_output=True, text=True).stdout.split()
+            for n in nama:
+                r = subprocess.run(["docker", "inspect", "-f", "{{json .Mounts}}|{{json .HostConfig.Tmpfs}}|{{json .HostConfig.VolumesFrom}}|{{json .HostConfig.Binds}}", n],
+                                   capture_output=True, text=True)
+                if r.returncode == 0 and r.stdout.strip():
+                    terlihat.append([json.loads(b) for b in r.stdout.strip().split("|")])
+            time.sleep(0.2)
+
+    pengamat = threading.Thread(target=amati)
+    pengamat.start()
+    h = jalan("python", sumber)
+    pengamat.join()
+
+    assert h.status == "OK", h
+    assert h.stdout == (
+        f"/srv/berkas False ditolak\n/srv/berkas/{BERKAS_UJI} False ditolak\n"
+        "/var/lib/docker False ditolak\n/var/lib/docker/volumes False ditolak\n"
+        f"{JALUR_VOLUME_BERKAS} False ditolak\n{JALUR_VOLUME_BERKAS}/{BERKAS_UJI} False ditolak\n"
+        "/srv/media False ditolak\n/berkas False ditolak\n"
+        "mountinfo_menyebut_berkas False\nmountinfo_menyebut_volume_docker False\n"
+        "temuan []\n"
+        "/srv/berkas tidak bisa dibuat\n/srv/berkas/x tidak bisa dibuat\n"
+    ).encode(), h.stdout.decode()
+
+    # Dilihat dari Docker selagi program berjalan: satu-satunya bind adalah direktori job (hanya-baca).
+    assert terlihat, "kontainer judge tidak sempat diamati selagi berjalan"
+    pasang, tmpfs, dari_lain, bind = terlihat[0]
+    assert [(m["Type"], m["Destination"], m["RW"]) for m in pasang] == [("bind", "/src", False)], pasang
+    assert str(pasang[0]["Source"]).startswith(str(kotak.dir_job())), pasang
+    assert list(tmpfs) == ["/box"], tmpfs
+    assert not dari_lain, dari_lain
+    assert len(bind) == 1 and bind[0].endswith(":/src:ro"), bind
+    assert "berkas" not in json.dumps(terlihat[0])
+
+
+def test_worker_tidak_pernah_memberi_volume_lain_kepada_kontainer():
+    """Argumen yang disusun worker: tepat satu --volume (direktori job, hanya-baca), tidak ada
+    --mount, -v, --volumes-from, dan tidak ada yang menyebut volume berkas."""
+    b = kotak.bendera_kontainer("n", kotak.dir_job() / "x", "t" * 32, 256, 10)
+    assert b.count("--volume") == 1
+    assert b[b.index("--volume") + 1] == f"{kotak.dir_job() / 'x'}:/src:ro"
+    for terlarang in ["--mount", "-v", "--volumes-from", "--device"]:
+        assert terlarang not in b, terlarang
+    assert "berkas" not in " ".join(b) and "/var/lib/docker" not in " ".join(b)
+    assert [x for x in b if x.startswith("--tmpfs")] == ["--tmpfs"] and b[b.index("--tmpfs") + 1].startswith("/box:")
+
+
+def test_pengguna_worker_tidak_bisa_membaca_direktori_volume_berkas_di_host():
+    """Judge worker adalah proses di host. Direktori Docker tertutup baginya (root, 710), jadi
+    ia tidak bisa membaca isi volume berkas langsung dari sistem berkas — ada atau belum ada
+    volumenya."""
+    import os
+
+    assert os.geteuid() != 0, "tes dan worker tidak berjalan sebagai root"
+    for p in ["/var/lib/docker", "/var/lib/docker/volumes", JALUR_VOLUME_BERKAS, f"{JALUR_VOLUME_BERKAS}/{BERKAS_UJI}"]:
+        with pytest.raises(PermissionError):
+            os.listdir(p) if not p.endswith("0" * 32) else open(p, "rb")
+
+
 # ---- 5. menulis 100 MB gagal di batas ukuran berkas -------------------------------------
 
 def test_menulis_100_mb_gagal_di_batas_8_mb(jalan):

@@ -3,12 +3,15 @@
 # yang terpisah, lalu membandingkan daftar tabel dengan database yang hidup; dan
 # membongkar arsip foto Portal (KONTRAK.md §16) ke direktori sementara, lalu memeriksa
 # bahwa setiap foto yang disebut basis data hasil restore ada di dalamnya, utuh; hal yang sama
-# untuk gambar soal LokaUjian (KONTRAK.md §20).
+# untuk gambar soal LokaUjian (KONTRAK.md §20). Berkas LokaKelas (KONTRAK.md §11 "Backup coverage")
+# tidak berupa arsip: daftar backup itu diperiksa terhadap gudang berkas, berkas demi berkas
+# (ukuran dan SHA-256), lalu terhadap volume yang hidup.
 # Tidak pernah menulis ke database atau volume yang hidup. Lihat docs/RESTORE.md.
 #
 #   infra/uji-restore.sh            backup terbaru
 #   infra/uji-restore.sh <direktori backup>
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+source "$AKAR/infra/lib-berkas.sh"
 
 dir="$(nilai_env "$AKAR/infra/.env" BACKUP_DIR)"
 sumber="${1:-$(find "$dir" -maxdepth 1 -type d -name 'lokandita-*' | sort | tail -n 1)}"
@@ -21,6 +24,8 @@ tar -tzf "$sumber/env.tar.gz" | sed 's/^/  env.tar.gz berisi: /'
 [ -f "$sumber/media.tar.gz" ] || gagal "backup ini tidak memuat media.tar.gz (dibuat sebelum foto Portal ikut dibackup); buat backup baru dengan infra/backup.sh"
 
 [ -f "$sumber/media-lokaujian.tar.gz" ] || gagal "backup ini tidak memuat media-lokaujian.tar.gz (dibuat sebelum gambar soal LokaUjian ikut dibackup); buat backup baru dengan infra/backup.sh"
+
+[ -f "$sumber/berkas-lokakelas.daftar" ] || gagal "backup ini tidak memuat berkas-lokakelas.daftar (dibuat sebelum LokaKelas tahap K1); buat backup baru dengan infra/backup.sh"
 
 NAMA=lokandita-uji-restore
 IMAGE="$(docker inspect -f '{{.Config.Image}}' mysql)"
@@ -51,7 +56,7 @@ daftar() { # <kontainer>
 SELECT CONCAT(s.schema_name, IFNULL(CONCAT('.', t.table_name), ' (tanpa tabel)'))
   FROM information_schema.schemata s
   LEFT JOIN information_schema.tables t ON t.table_schema = s.schema_name
- WHERE s.schema_name IN ('identity','roster','lokakode','portal','lokaujian')
+ WHERE s.schema_name IN ('identity','roster','lokakode','portal','lokaujian','lokakelas')
  ORDER BY 1;
 SQL
 }
@@ -218,4 +223,55 @@ beda="$(comm -13 <(echo "$hidup_ujian") <(echo "$pulih_ujian"))"
 baru="$(comm -23 <(echo "$hidup_ujian") <(echo "$pulih_ujian") | grep -c . || true)"
 echo "  isi arsip sama dengan volume yang hidup ($baru berkas di volume lebih baru daripada backup)"
 
-echo "uji-restore: LULUS — $(wc -l <<< "$pulih") skema/tabel pulih dan sama dengan yang hidup; $jumlah berkas foto dan $jumlah_gambar berkas gambar soal pulih"
+# --- Berkas LokaKelas (tahap K1, KONTRAK.md §9 "File volume", §11 "Backup coverage") ---------
+# Berkas LokaKelas dicadangkan inkremental: backup ini memuat DAFTAR berkasnya (nama, ukuran,
+# SHA-256), isinya ada di gudang $dir/berkas-lokakelas. Hanya angka dan kunci acak yang dicetak.
+gudang="$(dirname "$sumber")/berkas-lokakelas"
+[ -d "$gudang" ] || gagal "gudang berkas LokaKelas tidak ada di $gudang: backup ini tidak dapat memulihkan berkasnya"
+# 1. Setiap berkas di daftar: namanya kunci acak (yang lain DITOLAK), ada di gudang, ukuran dan
+#    SHA-256-nya sama dengan yang tercatat; berkas uji pemulihan terdaftar dengan isi yang ditetapkan.
+periksa_berkas "$gudang" "$sumber/berkas-lokakelas.daftar" || gagal "berkas LokaKelas di backup ini tidak utuh"
+jumlah_berkas="$PERIKSA_JUMLAH"
+echo "berkas LokaKelas di backup ini: $jumlah_berkas berkas, semuanya ada di gudang dengan ukuran dan SHA-256 yang tercatat"
+
+# 2. Berkas uji pemulihan benar-benar DIPULIHKAN: disalin dari gudang ke direktori sementara dan
+#    dibaca isinya, lalu dibandingkan dengan yang ada di volume yang hidup.
+mkdir "$bongkar/lokakelas"
+cp "$gudang/$NAMA_BERKAS_UJI" "$bongkar/lokakelas/uji" || gagal "berkas uji pemulihan tidak dapat disalin dari gudang"
+[ "$(sha256sum < "$bongkar/lokakelas/uji" | cut -d ' ' -f 1)" = "$SHA_BERKAS_UJI" ] || gagal "berkas uji pemulihan hasil restore bukan isi yang ditetapkan"
+hidup_uji="$(docker exec lokakelas sha256sum "/srv/berkas/$NAMA_BERKAS_UJI" | cut -d ' ' -f 1)" || gagal "berkas uji pemulihan tidak terbaca di volume yang hidup"
+[ "$hidup_uji" = "$SHA_BERKAS_UJI" ] || gagal "berkas uji pemulihan di volume yang hidup bukan isi yang ditetapkan"
+echo "  berkas uji pemulihan dipulihkan dari gudang: $(wc -c < "$bongkar/lokakelas/uji") byte, SHA-256 sama dengan yang ditetapkan dan dengan volume yang hidup"
+
+# 3. Setiap berkas di daftar ada di volume yang hidup dengan isi yang sama — berkas tidak pernah
+#    berubah atau dihapus; yang diunggah sesudah backup hanya boleh ADA di volume.
+hidup_berkas="$(docker exec lokakelas sh -c 'cd /srv/berkas && find . -path ./.sementara -prune -o -type f -exec sha256sum {} + | sed "s#  \./#\t#"' | LC_ALL=C sort)"
+pulih_berkas="$(awk -F'\t' '{ print $1 "\t" $3 }' "$sumber/berkas-lokakelas.daftar" | LC_ALL=C sort)"
+beda="$(comm -13 <(echo "$hidup_berkas") <(echo "$pulih_berkas") | grep -c . || true)"
+[ "$beda" = "0" ] || gagal "$beda berkas di daftar backup tidak ada di volume yang hidup atau isinya berbeda — berkas LokaKelas tidak boleh berubah atau hilang"
+baru="$(comm -23 <(echo "$hidup_berkas") <(echo "$pulih_berkas") | grep -c . || true)"
+echo "  isi daftar sama dengan volume yang hidup ($baru berkas di volume lebih baru daripada backup)"
+
+# 4. Setiap baris `dokumen` di basis data HASIL RESTORE harus punya berkasnya di daftar ini, dengan
+#    ukuran dan SHA-256 yang tercatat di baris itu (kolom kunci, byte, sha256 — KONTRAK.md §11).
+#    Tabel itu baru ada sejak tahap K3; sampai saat itu pemeriksaan ini DILEWATI dan dikatakan begitu.
+ada_dokumen="$(satu "$NAMA" "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='lokakelas' AND table_name='dokumen';")"
+if [ "$ada_dokumen" = "1" ]; then
+	baris="$(satu "$NAMA" "SELECT sha256, byte, CONCAT(LEFT(kunci, 2), '/', kunci) FROM lokakelas.dokumen ORDER BY id;")" || gagal "tabel lokakelas.dokumen tidak terbaca di hasil restore"
+	hilang="$(comm -23 <(LC_ALL=C sort <<< "$baris" | grep . || true) <(LC_ALL=C sort "$sumber/berkas-lokakelas.daftar") | grep -c . || true)"
+	[ "$hilang" = "0" ] || gagal "$hilang baris lokakelas.dokumen tidak punya berkasnya di backup ini dengan ukuran dan SHA-256 yang tercatat"
+	echo "  $(grep -c . <<< "$baris" || true) baris di lokakelas.dokumen, semuanya punya berkasnya di backup ini dengan isi yang tercatat"
+else
+	echo "  DILEWATI: tabel lokakelas.dokumen belum ada (dibuat di tahap K3) — pencocokan baris-ke-berkas belum membuktikan apa pun; yang terbukti di atas hanya daftar terhadap gudang dan volume"
+fi
+# 5. Tabel LokaKelas yang barisnya tidak pernah dihapus: hasil restore tidak boleh memuat lebih banyak.
+for t in kiriman presensi dokumen log_audit; do
+	di_pulih="$(satu "$NAMA" "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='lokakelas' AND table_name='$t';")"
+	[ "$di_pulih" = "1" ] || continue
+	p="$(satu "$NAMA" "SELECT COUNT(*) FROM lokakelas.\`$t\`;")"
+	h="$(satu mysql "SELECT COUNT(*) FROM lokakelas.\`$t\`;")"
+	[ "$p" -le "$h" ] || gagal "lokakelas.$t: hasil restore memuat $p baris, yang hidup hanya $h — baris tabel ini tidak pernah dihapus"
+	echo "  lokakelas.$t: $p / $h baris (hasil restore / hidup)"
+done
+
+echo "uji-restore: LULUS — $(wc -l <<< "$pulih") skema/tabel pulih dan sama dengan yang hidup; $jumlah berkas foto, $jumlah_gambar berkas gambar soal dan $jumlah_berkas berkas LokaKelas pulih"

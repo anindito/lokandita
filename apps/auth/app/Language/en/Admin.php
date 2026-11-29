@@ -139,7 +139,7 @@ return [
         'emailGanda'           => 'This email appears more than once in the file.',
         'peran'                => 'The role must be dosen or mahasiswa (or superadmin through the form).',
         'superadminLewatImpor' => 'A superadmin cannot be created by import. Use the Add user form.',
-        'apps'                 => 'Unknown app name. Known: portal, lokakode, lokaujian, lokasiber.',
+        'apps'                 => 'Unknown app name. Known: portal, lokakode, lokaujian, lokasiber, lokakelas.',
         'diriSendiri'          => 'You cannot change the role or status of your own account.',
         'superadminTerakhir'   => 'This is the only active superadmin, so it cannot be disabled or demoted.',
         'status'               => 'Unknown status.',

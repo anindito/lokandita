@@ -246,7 +246,7 @@ echo "12. merek (KONTRAK.md §16 \"Brand files\")"
 # Setiap situs menyajikan ikon, manifest dan logo kepalanya dari kode yang BERJALAN; halaman depan
 # Portal memuat keenam kartu aplikasi dalam urutannya; nama lama "LokaAuth" tidak tampil — juga
 # tidak lewat teks pengganti dari /admin/teks.
-for pasangan in "lokakode auth" "lokakode portal" "portal lokakode" "portal lokaujian"; do
+for pasangan in "lokakode auth" "lokakode portal" "portal lokakode" "portal lokaujian" "portal lokakelas"; do
 	read -r penanya a <<< "$pasangan"
 	kurang=""
 	for jalur in /favicon.ico /merek/icon-16.png /merek/icon-32.png /merek/icon-180.png /merek/icon-192.png /merek/icon-512.png /merek/logo-terang.webp /merek/logo-gelap.webp; do
@@ -534,6 +534,175 @@ if [ -n "$seb_jalan" ] && [ "$seb_jalan" = "$seb_env" ]; then
 	fi
 else
 	tidak "lokaujian: SEB_ENFORCEMENT di kontainer ('$seb_jalan') berbeda dari apps/lokaujian/.env ('$seb_env'): deploy ulang lokaujian"
+fi
+
+# ---- LokaKelas (tahap K1, SPEC-LOKAKELAS.md §19; KONTRAK.md §9–§11) ----------------------------
+echo "22. LokaKelas: host, pemeliharaan dan commit (tahap K1, KONTRAK.md §9)"
+# Cek 0, 1 dan 2 di atas sudah mencakup lokakelas (commit HEAD, HTTPS, /internal -> 404), karena
+# daftarnya berasal dari infra/lib.sh. Di sini: selama pemilik belum membukanya, host itu HARUS
+# pemeliharaan, dan itu disebut jelas.
+h="$(host_aplikasi lokakelas)"
+if sudah_buka lokakelas; then
+	ok "https://$h/ DIBUKA oleh pemilik (infra/pemeliharaan.sh lokakelas off)"
+else
+	k="$(kode "https://$h/beranda")"
+	if [ "$k" = "503" ]; then ok "https://$h/beranda -> 503: LokaKelas masih di belakang halaman pemeliharaan"; else tidak "https://$h/beranda -> $k (seharusnya 503 pemeliharaan)"; fi
+fi
+s="$(docker inspect -f '{{.State.Status}} {{range $n, $_ := .NetworkSettings.Networks}}{{$n}} {{end}}' lokakelas 2> /dev/null || true)"
+if [ "$s" = "running data edge internal " ]; then ok "kontainer lokakelas: running, di jaringan data, edge, internal"; else tidak "kontainer lokakelas: '$s' (seharusnya running di data, edge, internal)"; fi
+
+echo "23. LokaKelas mencapai API internal LokaAuth dengan tokennya sendiri (KONTRAK.md §5)"
+j="$(sentuh lokakelas benar)"
+case "$j" in "422 json" | "404 json") ok "lokakelas -> $j" ;; *) tidak "lokakelas -> $j (seharusnya 422, atau 404 berisi JSON; 401 berarti token salah)" ;; esac
+j="$(sentuh lokakelas salah)"
+case "$j" in "401 json") ok "lokakelas dengan token salah -> $j" ;; *) tidak "lokakelas dengan token salah -> $j (seharusnya 401)" ;; esac
+# LokaKelas tidak mereset kata sandi: tokennya ditolak di rute itu sebelum isinya dibaca.
+j="$(docker exec lokakelas sh -c 'curl -s --max-time 5 -w " %{http_code}" -X POST -H "Content-Type: application/json" -H "X-Service-Token: $AUTH_SERVICE_TOKEN" -d "{}" "$AUTH_INTERNAL_URL/internal/password-reset"' 2>&1 || true)"
+if [ "$j" = '{"error":"app_not_allowed"} 403' ]; then ok "lokakelas POST /internal/password-reset -> 403 app_not_allowed"; else tidak "lokakelas POST /internal/password-reset -> '$j' (seharusnya 403 app_not_allowed)"; fi
+
+echo "24. LokaKelas membaca identitas dan roster hanya lewat view, dan tidak bisa menulis (KONTRAK.md §3, §18)"
+j="$(docker exec -i lokakelas php <<'PHP' 2>&1 || true
+<?php
+mysqli_report(MYSQLI_REPORT_OFF);
+$u = parse_url(getenv('IDENTITY_READER_DSN'));
+$m = @new mysqli($u['host'], $u['user'], $u['pass'], ltrim($u['path'], '/'), $u['port']);
+if ($m->connect_errno) { echo 'koneksi gagal: ', $m->connect_errno; exit; }
+$a = $m->query('SELECT 1 FROM session_identity LIMIT 1') !== false ? 'view-terbaca' : 'view-ditolak-' . $m->errno;
+$b = $m->query('SELECT 1 FROM users LIMIT 1') === false ? 'users-ditolak-' . $m->errno : 'users-TERBACA';
+echo $a, ' ', $b;
+PHP
+)"
+case "$j" in "view-terbaca users-ditolak-1142") ok "lokakelas, identity_reader: $j" ;; *) tidak "lokakelas, identity_reader: $j" ;; esac
+j="$(docker exec -i lokakelas php <<'PHP' 2>&1 || true
+<?php
+mysqli_report(MYSQLI_REPORT_OFF);
+$u = parse_url(getenv('ROSTER_READER_DSN'));
+$m = @new mysqli($u['host'], $u['user'], $u['pass'], ltrim($u['path'], '/'), $u['port']);
+if ($m->connect_errno) { echo 'koneksi gagal: ', $m->connect_errno; exit; }
+$n = [];
+foreach (['roster_academic_years', 'roster_courses', 'roster_classes', 'roster_class_teachers', 'roster_enrollments'] as $v) {
+    $r = $m->query("SELECT COUNT(*) FROM $v");
+    $n[] = $r === false ? 'ditolak-' . $m->errno : $r->fetch_row()[0];
+}
+$tolak = [];
+// WHERE 1 = 0 dan nilai yang tidak mungkin: seandainya hak itu ada pun, tidak ada baris yang berubah.
+foreach (['SELECT 1 FROM enrollments LIMIT 1', "INSERT INTO roster_classes (course_id, academic_year_id, name) SELECT 0, 0, 'smoke' FROM DUAL WHERE 1 = 0", "UPDATE roster_enrollments SET status = status WHERE 1 = 0", 'DELETE FROM roster_class_teachers WHERE 1 = 0'] as $q) {
+    $tolak[] = $m->query($q) === false ? $m->errno : 'DITERIMA';
+}
+echo $u['user'], ' ', ltrim($u['path'], '/'), ' ', implode(',', $n), ' ', implode(',', $tolak);
+PHP
+)"
+read -r siapa skema_r hitung tolak <<< "$j"
+if [ "$siapa" = "roster_reader" ] && [ "$skema_r" = "roster" ] && [[ "$hitung" =~ ^[0-9]+(,[0-9]+){4}$ ]]; then
+	ok "lokakelas membaca kelima view roster sebagai roster_reader di skema roster: $hitung baris"
+else
+	tidak "lokakelas tidak bisa membaca view roster: '$j'"
+fi
+if [[ "$tolak" =~ ^1142,1142,114[23],1142$ ]]; then ok "roster_reader ditolak membaca tabel enrollments dan ditolak INSERT, UPDATE, DELETE pada view ($tolak)"; else tidak "roster_reader seharusnya ditolak empat kali (1142/1143): '$tolak'"; fi
+# Roster TIDAK disalin: skema lokakelas tidak punya tabel atau view roster.
+salinan="$(mysql_root <<< "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='lokakelas' AND (table_name LIKE 'roster%' OR table_name IN ('academic_years','courses','classes','class_teachers','enrollments','enrollment_moves'));")"
+if [ "$salinan" = "0" ]; then ok "skema lokakelas tidak memuat salinan roster (0 tabel atau view roster)"; else tidak "skema lokakelas memuat $salinan tabel/view bernama roster: roster tidak boleh disalin"; fi
+
+echo "25. jalan masuk LokaKelas (KONTRAK.md §4)"
+url="$(nilai_env "$AKAR/apps/lokakelas/.env" APP_URL)"
+login_url="$(nilai_env "$AKAR/apps/lokakelas/.env" AUTH_LOGIN_URL)"
+j="$(tanya portal lokakelas /)"
+if [ "$j" = "200 " ] && isi portal | grep -q '<meta name="robots" content="noindex, nofollow">' && isi portal | grep -q 'href="/beranda"'; then
+	ok "lokakelas GET / tanpa cookie -> 200, halaman depan dengan tombol Masuk, tidak untuk diindeks"
+else
+	tidak "lokakelas GET / tanpa cookie -> '$j' (seharusnya 200 dengan robots noindex dan tautan ke /beranda)"
+fi
+j="$(tanya portal lokakelas /beranda)"
+harap="302 $login_url?next=$(jq -rn --arg u "$url/beranda" '$u|@uri')"
+if [ "$j" = "$harap" ]; then ok "lokakelas GET /beranda tanpa cookie -> $j"; else tidak "lokakelas GET /beranda tanpa cookie -> '$j' (seharusnya '$harap')"; fi
+j="$(tanya portal lokakelas /robots.txt)"
+if [ "$j" = "200 " ] && [ "$(isi portal | tr '\n' '|')" = "User-agent: *|Disallow: /|" ]; then ok "lokakelas GET /robots.txt melarang semuanya"; else tidak "lokakelas GET /robots.txt -> '$j'"; fi
+
+echo "26. volume berkas LokaKelas hanya ada di kontainer lokakelas (KONTRAK.md §9 \"File volume\")"
+VOL_BERKAS=lokandita_lokakelas_berkas
+vol="$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/srv/berkas"}}{{.Type}} {{.Name}}{{end}}{{end}}' lokakelas 2> /dev/null || true)"
+if [ "$vol" = "volume $VOL_BERKAS" ]; then ok "lokakelas: /srv/berkas adalah volume $VOL_BERKAS"; else tidak "lokakelas: /srv/berkas bukan volume $VOL_BERKAS ('$vol')"; fi
+# Setiap kontainer yang ADA (berjalan atau berhenti), bukan hanya yang disebut compose: tidak satu
+# pun selain lokakelas boleh memasang volume itu atau direktorinya di host, dengan nama apa pun.
+jalur_vol="$(docker volume inspect -f '{{.Mountpoint}}' "$VOL_BERKAS" 2> /dev/null || true)"
+pelanggar=""
+diperiksa=0
+while read -r nama; do
+	[ -n "$nama" ] || continue
+	diperiksa=$((diperiksa + 1))
+	[ "$nama" = "lokakelas" ] && continue
+	pasang="$(docker inspect -f '{{range .Mounts}}{{.Name}}|{{.Source}}{{"\n"}}{{end}}' "$nama" 2> /dev/null || true)"
+	if grep -q -e "^$VOL_BERKAS|" -e "|${jalur_vol:-tidak-ada}" -e 'lokakelas_berkas' <<< "$pasang"; then pelanggar="$pelanggar $nama"; fi
+done < <(docker ps -a --format '{{.Names}}')
+if [ -n "$jalur_vol" ] && [ -z "$pelanggar" ]; then ok "$diperiksa kontainer diperiksa: hanya lokakelas yang memasang volume berkas"; else tidak "volume berkas juga dipasang di:${pelanggar:- (volume tidak ditemukan)}"; fi
+# Kontainer judge (label lokandita.judge=true), yang berjalan maupun yang tersisa.
+judge_n=0
+judge_salah=""
+while read -r nama; do
+	[ -n "$nama" ] || continue
+	judge_n=$((judge_n + 1))
+	if docker inspect -f '{{range .Mounts}}{{.Name}}|{{.Source}}|{{.Destination}}{{"\n"}}{{end}}' "$nama" | grep -q -e 'berkas' -e "${jalur_vol:-tidak-ada}"; then judge_salah="$judge_salah $nama"; fi
+done < <(docker ps -a --filter label=lokandita.judge=true --format '{{.Names}}')
+if [ -z "$judge_salah" ]; then ok "kontainer judge: $judge_n ada saat ini, tidak satu pun memasang volume berkas (kasus dengan program jahat sungguhan: infra/tes.sh judge)"; else tidak "kontainer judge memasang volume berkas:$judge_salah"; fi
+# Pengguna judge worker di host tidak bisa membaca direktori volume itu.
+if [ -n "$jalur_vol" ] && ! ls "$jalur_vol" > /dev/null 2>&1; then ok "pengguna $(id -un) (judge worker) tidak bisa membaca direktori volume di host"; else tidak "direktori volume ($jalur_vol) terbaca oleh $(id -un), pengguna judge worker"; fi
+# Berkas uji pemulihan ada dan utuh — dan TIDAK ada alamat yang menjawabnya sebagai berkas.
+j="$(docker exec lokakelas php spark berkas:uji --no-header 2>&1 | grep '^berkas:uji ' || true)"
+if grep -q '^berkas:uji ADA kunci=0\{32\} ' <<< "$j"; then ok "$j"; else tidak "berkas uji pemulihan: '${j:-tidak ada jawaban}' (infra/deploy.sh lokakelas membuatnya)"; fi
+kunci_uji=00000000000000000000000000000000
+bocor=""
+for jalur in "/berkas/anything" "/media/anything" "/berkas/00/$kunci_uji" "/media/00/$kunci_uji" "/srv/berkas/00/$kunci_uji" "/berkas/$kunci_uji"; do
+	j="$(tanya portal lokakelas "$jalur")"
+	case "$j" in "403 " | "404 ") ;; *) bocor="$bocor $jalur($j)" ;; esac
+	if isi portal | grep -q 'berkas uji pemulihan'; then bocor="$bocor $jalur(ISI-BERKAS)"; fi
+done
+if [ -z "$bocor" ]; then ok "lokakelas: /berkas/…, /media/… dan /srv/berkas/… dijawab 403 atau 404, tidak pernah sebuah berkas"; else tidak "lokakelas menjawab alamat berkas:$bocor"; fi
+
+echo "27. skema lokakelas ada dan lokakelas_app tidak punya hak di skema lain (KONTRAK.md §10)"
+ada="$(mysql_root <<< "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='lokakelas';")"
+if [ "$ada" = "1" ]; then ok "skema lokakelas ada"; else tidak "skema lokakelas tidak ada (infra/deploy.sh infra)"; fi
+hak="$(mysql_root <<< "SELECT GROUP_CONCAT(DISTINCT REPLACE(table_schema, '\\\\', '') ORDER BY 1) FROM information_schema.schema_privileges WHERE grantee = \"'lokakelas_app'@'%'\";")"
+lain="$(mysql_root <<< "SELECT (SELECT COUNT(*) FROM information_schema.table_privileges WHERE grantee = \"'lokakelas_app'@'%'\") + (SELECT COUNT(*) FROM information_schema.column_privileges WHERE grantee = \"'lokakelas_app'@'%'\") + (SELECT COUNT(*) FROM information_schema.user_privileges WHERE grantee = \"'lokakelas_app'@'%'\" AND privilege_type <> 'USAGE');")"
+if [ "$hak" = "lokakelas,lokakelas_test" ] && [ "$lain" = "0" ]; then ok "lokakelas_app: hak hanya pada skema $hak; tidak ada hak tabel, kolom atau global"; else tidak "lokakelas_app: hak skema '$hak', hak lain $lain (seharusnya lokakelas,lokakelas_test dan 0)"; fi
+j="$(docker exec -i lokakelas php <<'PHP' 2>&1 || true
+<?php
+mysqli_report(MYSQLI_REPORT_OFF);
+$u = parse_url(getenv('DB_DSN'));
+$m = @new mysqli($u['host'], $u['user'], $u['pass'], ltrim($u['path'], '/'), $u['port']);
+if ($m->connect_errno) { echo 'koneksi gagal: ', $m->connect_errno; exit; }
+$t = [];
+foreach (['SELECT 1 FROM roster.enrollments LIMIT 1', 'SELECT 1 FROM roster.roster_enrollments LIMIT 1', 'SELECT 1 FROM identity.users LIMIT 1', 'SELECT 1 FROM lokakode.submissions LIMIT 1', 'SELECT 1 FROM lokaujian.answers LIMIT 1', 'SELECT 1 FROM portal.foto LIMIT 1'] as $q) {
+    $t[] = $m->query($q) === false ? $m->errno : 'TERBACA';
+}
+echo $u['user'], ' ', implode(',', $t);
+PHP
+)"
+if [ "$j" = "lokakelas_app 1142,1142,1142,1142,1142,1142" ]; then ok "dari kontainer lokakelas, DB_DSN: roster, identity, lokakode, lokaujian dan portal ditolak (1142)"; else tidak "lokakelas_app seharusnya ditolak di enam tabel skema lain: '$j'"; fi
+
+echo "28. batas unggah PHP: LokaKelas 64M / 128M, aplikasi lain tetap 24M / 25M (KONTRAK.md §10)"
+batas() { docker exec "$1" php -r 'echo ini_get("upload_max_filesize"), " ", ini_get("post_max_size");' 2> /dev/null || true; }
+# Dibaca lewat php CLI di kontainer yang berjalan; Apache (mod_php) memuat direktori conf.d yang sama.
+# Unggahan sungguhan lewat Apache baru ada di tahap K3.
+j="$(batas lokakelas)"
+if [ "$j" = "64M 128M" ]; then ok "lokakelas: upload_max_filesize dan post_max_size = $j"; else tidak "lokakelas: '$j' (seharusnya 64M 128M)"; fi
+for a in auth lokakode portal lokaujian; do
+	j="$(batas "$a")"
+	if [ "$j" = "24M 25M" ]; then ok "$a: tetap $j"; else tidak "$a: '$j' (seharusnya tetap 24M 25M)"; fi
+	if docker exec "$a" test -e /srv/berkas 2> /dev/null; then tidak "$a: punya direktori /srv/berkas (hanya lokakelas yang boleh)"; fi
+done
+
+echo "29. ruang disk bebas (SPEC-LOKAKELAS.md §14)"
+# Berkas LokaKelas hanya bertambah, dan backupnya ada di disk yang sama. Peringatan di bawah 30 GB,
+# GAGAL di bawah 15 GB.
+bebas="$(df -BG --output=avail "$AKAR" | tail -n 1 | tr -dc '0-9')"
+if [ -z "$bebas" ]; then
+	tidak "ruang disk bebas tidak terbaca"
+elif [ "$bebas" -lt 15 ]; then
+	tidak "ruang disk bebas $bebas GB — di bawah 15 GB: unggahan dan backup terancam"
+elif [ "$bebas" -lt 30 ]; then
+	ok "ruang disk bebas $bebas GB — PERINGATAN: di bawah 30 GB, satu semester berkas LokaKelas dan backupnya butuh sekitar 28 GB"
+else
+	ok "ruang disk bebas $bebas GB (peringatan di bawah 30 GB, gagal di bawah 15 GB)"
 fi
 
 echo

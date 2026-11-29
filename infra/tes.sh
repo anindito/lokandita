@@ -2,7 +2,7 @@
 # Menjalankan PHPUnit sebuah aplikasi di dalam kontainer, terhadap MySQL, Redis
 # dan HTTP antar-kontainer yang sungguhan. Tidak ada mock.
 #
-#   infra/tes.sh <auth|lokakode|portal|lokaujian> [argumen phpunit…]
+#   infra/tes.sh <auth|lokakode|portal|lokaujian|lokakelas> [argumen phpunit…]
 #   infra/tes.sh judge [argumen pytest…]     worker Python: pytest di host, dengan
 #                                            Docker, lokakode_test dan Redis DB 15
 #
@@ -22,6 +22,8 @@
 # roster dipindahkan ke roster_test (KONTRAK.md §18), tempat roster_reader diberi haknya:
 # LokaUjian membaca kelas dan pendaftaran hanya lewat lima view kontrak di sana.
 # LokaKode sendiri tidak dilayani.
+# Untuk lokakelas hal yang sama: roster_test dalam tata letak produksi, dibaca sebagai roster_reader.
+# Kontainer tes TIDAK memasang volume berkas produksi: /srv/berkas-nya adalah direktori image itu.
 # Setiap kali lokakode_test dibuat ulang, roster_test ikut dibuat ulang (skema_lokakode_tes).
 #
 # Hanya skema berakhiran _test yang disentuh; skrip menolak nama lain.
@@ -29,7 +31,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cd "$AKAR"
 
 app="${1:-}"
-case "$app" in auth | lokakode | portal | lokaujian | judge) ;; *) gagal "pemakaian: $0 <auth|lokakode|portal|lokaujian|judge> [argumen]" ;; esac
+case "$app" in auth | lokakode | portal | lokaujian | lokakelas | judge) ;; *) gagal "pemakaian: $0 <auth|lokakode|portal|lokaujian|lokakelas|judge> [argumen]" ;; esac
 shift
 
 tmp="$(mktemp -d)"
@@ -113,7 +115,7 @@ if [ "$app" != "auth" ]; then
 	fi
 	# LokaUjian membaca roster dari lima view kontrak di skema inti (KONTRAK.md §18): tabelnya
 	# dibuat migrasi LokaKode, lalu dipindahkan ke roster_test seperti di produksi.
-	if [ "$app" = "lokaujian" ]; then
+	if [ "$app" = "lokaujian" ] || [ "$app" = "lokakelas" ]; then
 		bangun lokakode
 		env_tes lokakode
 		skema_lokakode_tes

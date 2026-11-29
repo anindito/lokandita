@@ -11,6 +11,8 @@
 #   portal,   portal_test    -> portal_app
 #   lokaujian, lokaujian_test -> lokaujian_app (tidak ada hak pada skema lain; roster dibaca
 #                               sebagai roster_reader)
+#   lokakelas, lokakelas_test -> lokakelas_app (tidak ada hak pada skema lain; roster dibaca
+#                               sebagai roster_reader, yang TIDAK mendapat view atau hak baru)
 #   identity_reader          -> dibuat TANPA hak; hak SELECT pada view
 #                               diberikan oleh infra/mysql-hak-reader.sh (KONTRAK.md §3)
 #   judge_worker             -> dibuat TANPA hak; hak pada judge_jobs diberikan
@@ -31,7 +33,7 @@ buat_pengguna() { # <pengguna> <KUNCI kata sandi>
 	tambah "ALTER USER '$1'@'%' IDENTIFIED BY '$sandi';"
 }
 
-for pasangan in "identity:auth_app:DB_PASSWORD_AUTH" "lokakode:lokakode_app:DB_PASSWORD_LOKAKODE" "portal:portal_app:DB_PASSWORD_PORTAL" "lokaujian:lokaujian_app:DB_PASSWORD_LOKAUJIAN"; do
+for pasangan in "identity:auth_app:DB_PASSWORD_AUTH" "lokakode:lokakode_app:DB_PASSWORD_LOKAKODE" "portal:portal_app:DB_PASSWORD_PORTAL" "lokaujian:lokaujian_app:DB_PASSWORD_LOKAUJIAN" "lokakelas:lokakelas_app:DB_PASSWORD_LOKAKELAS"; do
 	IFS=: read -r skema pengguna kunci <<< "$pasangan"
 	buat_pengguna "$pengguna" "$kunci"
 	for s in "$skema" "${skema}_test"; do
@@ -58,5 +60,5 @@ SELECT schema_name AS skema, default_collation_name AS kolasi
  WHERE schema_name NOT IN ('mysql','sys','information_schema','performance_schema')
  ORDER BY 1;
 SELECT user AS pengguna, host FROM mysql.user
- WHERE user IN ('auth_app','lokakode_app','portal_app','lokaujian_app','identity_reader','judge_worker','roster_reader') ORDER BY 1;
+ WHERE user IN ('auth_app','lokakode_app','portal_app','lokaujian_app','lokakelas_app','identity_reader','judge_worker','roster_reader') ORDER BY 1;
 SQL

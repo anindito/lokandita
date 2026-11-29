@@ -1,4 +1,4 @@
-# Satu Dockerfile untuk ketiga aplikasi CI4. Konteks build = akar repositori,
+# Satu Dockerfile untuk semua aplikasi CI4. Konteks build = akar repositori,
 # supaya paket bersama packages/lokandita-auth ikut tersalin.
 # Dibangun hanya lewat infra/deploy.sh (yang mengisi APP dan GIT_COMMIT).
 
@@ -117,6 +117,24 @@ RUN ln -s /srv/lokandita/apps/${APP} /srv/app \
  && chown -R www-data:www-data writable \
  && mkdir -p /srv/media/hero && chown -R www-data:www-data /srv/media \
  && chmod 755 /usr/local/bin/mulai.sh
+
+# HANYA LokaKelas (KONTRAK.md §9 "File volume", §10 "Upload limits"):
+#   /srv/berkas  tempat volume lokandita_lokakelas_berkas dipasang. Di luar akar dokumen dan
+#                TIDAK disebut konfigurasi Apache mana pun: tidak ada berkasnya yang dijawab
+#                sebagai berkas statis. Image aplikasi lain tidak punya direktori ini.
+#   batas unggah materi 50 MB dan kiriman 20 MB per berkas diperiksa aplikasi; batas PHP sengaja
+#                di atasnya (64M per berkas, 128M per permintaan) supaya berkas yang sedikit
+#                terlalu besar ditolak aplikasi dengan pesannya sendiri. Berkasnya bernama zz-…
+#                supaya dibaca SESUDAH lokandita.ini (24M / 25M), yang tetap berlaku bagi auth,
+#                lokakode, portal dan lokaujian. Build gagal bila nilainya tidak berlaku.
+RUN if [ "$APP" = "lokakelas" ]; then \
+        mkdir -p /srv/berkas && chown www-data:www-data /srv/berkas && chmod 750 /srv/berkas \
+     && printf 'upload_max_filesize = 64M\npost_max_size = 128M\n' > "$PHP_INI_DIR/conf.d/zz-lokakelas-unggah.ini" \
+     && php -r 'ini_get("upload_max_filesize") === "64M" && ini_get("post_max_size") === "128M" || exit(1);'; \
+    else \
+        php -r 'ini_get("upload_max_filesize") === "24M" && ini_get("post_max_size") === "25M" || exit(1);' \
+     && test ! -e /srv/berkas; \
+    fi
 
 ARG GIT_COMMIT
 ENV LOKANDITA_APP=${APP} \

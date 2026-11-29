@@ -14,11 +14,12 @@ Every item in this file must be covered by a test that runs against **real conta
 ├── apps/lokakode/              CodeIgniter 4 — LokaKode
 ├── apps/portal/                CodeIgniter 4 — Portal
 ├── apps/lokaujian/             CodeIgniter 4 — LokaUjian (`SPEC-LOKAUJIAN.md`)
-├── packages/lokandita-auth/    Composer path package used by all four apps (session check, account menu, SEB §8, roster connection §18)
+├── apps/lokakelas/             CodeIgniter 4 — LokaKelas (`SPEC-LOKAKELAS.md`)
+├── packages/lokandita-auth/    Composer path package used by all five apps (session check, account menu, SEB §8, roster connection §18)
 ├── judge/                      Python worker, images, seccomp profile, tests
 ├── infra/                      compose files, Caddyfile, scripts
 ├── docs/                       PETA-KONSEP.md, silabus/, branding/
-├── SPEC.md  SPEC-LOKAUJIAN.md  KONTRAK.md  CLAUDE.md  PROGRESS.md  DECISIONS.md
+├── SPEC.md  SPEC-LOKAUJIAN.md  SPEC-LOKAKELAS.md  KONTRAK.md  CLAUDE.md  PROGRESS.md  DECISIONS.md
 
 /srv/lokandita-data/            NOT in Git: CSV of accounts, enrollments, backups
 ```
@@ -65,7 +66,7 @@ users
   last_login_at DATETIME NULL        created_by CHAR(36) NULL
   created_at, updated_at
 
-app_access      (user_id, app ENUM('portal','lokakode','lokaujian','lokasiber'), enabled, granted_by, granted_at)  PK(user_id, app)
+app_access      (user_id, app ENUM('portal','lokakode','lokaujian','lokasiber','lokakelas'), enabled, granted_by, granted_at)  PK(user_id, app)
 sessions        (id CHAR(36) PK, token_hash CHAR(64) UNIQUE, user_id, created_at, expires_at, last_seen_at, ip, user_agent, revoked_at NULL)
 password_history(user_id, password_hash, created_at)
 mfa_backup_codes(user_id, code_hash, used_at NULL)
@@ -74,6 +75,8 @@ audit_log       (id BIGINT PK, actor_id, action, target_id, app, detail JSON, ip
 ```
 
 All times are stored in UTC. Display uses Asia/Jakarta.
+
+`app_access.app` gained the value `lokakelas` in LokaKelas stage K1 (LokaAuth migration `2026-11-29-000001`, the value appended at the end, so no existing row changes). The migration grants nothing: a superadmin gives the access in Akun Lokandita, one account or many at once. The account import (`akun:impor`) gives a row without an `apps` column `portal`, `lokakode`, `lokaujian` and `lokasiber` as before — **not** `lokakelas`, until the owner decides who gets it (`SPEC-LOKAKELAS.md` §17 point 8).
 
 ### Read-only view for client apps
 
@@ -132,12 +135,15 @@ Routes that need no session. They never read the session or the identity databas
 | Portal | `/`, `/tentang`, `/privasi`, `/ketentuan`, `/sitemap.xml`, `/robots.txt`; `/kontak` answers `301` to `/tentang` (the contact page became part of Tentang) |
 | LokaKode | `/` (public landing), `/robots.txt`, `/seb`, `/seb/periksa`, `/seb/keluar`, `/seb/unduh/<course code>.seb` (§8) |
 | LokaUjian | `/` (a short page with the way in, since stage U1), `/robots.txt` (static: disallows everything); since stage U4 `/seb`, `/seb/periksa`, `/seb/keluar` (§23) — instructions and a header check that read no database and name no exam; there is **no** public download |
+| LokaKelas | `/` (a short page with the way in, since stage K1), `/robots.txt` (static: disallows everything) |
 | every app | `/healthz`, `GET /bahasa/{id\|en\|ar}` |
 
-- `GET /` in the Portal, in LokaKode and in LokaUjian looks only at whether a `lokandita_sid` cookie **is present**: with one it redirects to `/beranda` (where §4 decides whether the session is alive), without one it shows the landing page. The value of the cookie is not read.
+- `GET /` in the Portal, in LokaKode, in LokaUjian and in LokaKelas looks only at whether a `lokandita_sid` cookie **is present**: with one it redirects to `/beranda` (where §4 decides whether the session is alive), without one it shows the landing page. The value of the cookie is not read.
 - `GET /bahasa/{locale}?kembali=<local path>` (`Lokandita\Auth\Controllers\Bahasa`, registered by `Lokandita\Auth\Routes::publik()`; LokaAuth uses the same controller) sets `__Host-bahasa` (§2) for one year and redirects to `kembali`, which is honoured only as a path on the same host (`Akun::kembali`); otherwise `/`. An unknown locale sets nothing. For a user with a session the language of the account wins (§3 `locale`).
-- Public pages are indexable, **except in LokaUjian, where every page is `noindex, nofollow`**, its `/` included (`Publik::data(…, indeks: false)`: the page keeps the "Masuk" button and the language choice, and carries no canonical link and no Open Graph tags); every page behind a session carries `noindex, nofollow` and `Cache-Control: no-store`. The "Masuk" button of a public page is a link to `/beranda` of the same app.
+- Public pages are indexable, **except in LokaUjian and LokaKelas, where every page is `noindex, nofollow`**, their `/` included (`Publik::data(…, indeks: false)`: the page keeps the "Masuk" button and the language choice, and carries no canonical link and no Open Graph tags); every page behind a session carries `noindex, nofollow` and `Cache-Control: no-store`. The "Masuk" button of a public page is a link to `/beranda` of the same app.
 - `GET /beranda` in the Portal (session, any role) shows name, role and one card per app in `app_access` with `enabled = 1`: an app that is built (`lokakode`, address from `LOKAKODE_URL`; since LokaUjian stage U6 `lokaujian`, address from `LOKAUJIAN_URL`) as a link to its `/beranda`, one that is not built yet (`lokasiber`) as "segera" without a link. `portal` itself is not a card.
+
+**LokaKelas (since stage K1)** authenticates with app name `lokakelas` (filter `masuk`, account routes from `Routes::akun()`). Its only page behind a session in K1 is `GET /beranda`, a placeholder that greets the user and reads neither the roster nor LokaKelas's schema; a session without `app_access` for `lokakelas` gets `403` there. `apps/lokakelas/tests/Policy/MatriksAksesTest.php` fails when a route registered in `Config/Routes.php` is missing from its matrix.
 
 Client apps read names and nomor induk from `user_directory`, and app access from `app_access`, through `Lokandita\Auth\UserDirectory` (same `identity_reader` connection as the session check, `Lokandita\Auth\ReaderDb`). They do not copy this data into their own schema; a `user_id` stored by a client app is `users.id`.
 
@@ -147,7 +153,7 @@ Client apps read names and nomor induk from `user_directory`, and app access fro
 |---|---|
 | Base URL from other containers | `http://auth-internal:8080` (`AUTH_INTERNAL_URL`) |
 | Network | Docker network `internal` only |
-| Authentication | Header `X-Service-Token: <token>`; LokaAuth holds `SERVICE_TOKEN_PORTAL`, `SERVICE_TOKEN_LOKAKODE`, `SERVICE_TOKEN_LOKAUJIAN`; each client holds its own as `AUTH_SERVICE_TOKEN` |
+| Authentication | Header `X-Service-Token: <token>`; LokaAuth holds `SERVICE_TOKEN_PORTAL`, `SERVICE_TOKEN_LOKAKODE`, `SERVICE_TOKEN_LOKAUJIAN`, `SERVICE_TOKEN_LOKAKELAS`; each client holds its own as `AUTH_SERVICE_TOKEN` |
 | Content type | `application/json` both ways |
 | From the internet | Edge Caddy answers `404` for `/internal/*` on every host |
 
@@ -175,9 +181,11 @@ Details that callers rely on:
 - A wrong HTTP method on a known path is answered like an unknown path.
 - Written to `audit_log`: every denial (`internal.denied`), `revoke` (`logout`), `prefs` (`prefs.changed`) and `password-reset` (`password.reset`). `touch`, `users/{id}` and `lookup` are read-like and only appear in the container log.
 
-The service token identifies the app; the audit log stores it as `app` (`portal`, `lokakode`, `lokaujian`).
+The service token identifies the app; the audit log stores it as `app` (`portal`, `lokakode`, `lokaujian`, `lokakelas`).
 
 LokaUjian uses only `session/touch`, `session/revoke` and `session/prefs`. It does not reset passwords: `POST /internal/password-reset` with LokaUjian's token is answered `403 {"error":"app_not_allowed"}` before the body is read, and written to `audit_log` as `internal.denied` with reason `app_not_allowed`.
+
+LokaKelas (since stage K1) is the same: it uses only `session/touch`, `session/revoke` and `session/prefs`, and `POST /internal/password-reset` with its token is answered `403 {"error":"app_not_allowed"}` and audited.
 
 ## 6. Web ↔ judge worker
 
@@ -524,27 +532,47 @@ LokaKode's implementation is `App\Libraries\SumberSeb`, which reads LokaKode's o
 
 | Network | Members | Purpose |
 |---|---|---|
-| `edge` | caddy, auth, lokakode, portal, lokaujian | Public HTTP from Caddy to apps |
-| `internal` | auth (alias `auth-internal`), lokakode, portal, lokaujian | App-to-LokaAuth calls |
-| `data` | auth, lokakode, portal, lokaujian, lokaujian-jadwal, mysql, redis | Database and cache |
+| `edge` | caddy, auth, lokakode, portal, lokaujian, lokakelas | Public HTTP from Caddy to apps |
+| `internal` | auth (alias `auth-internal`), lokakode, portal, lokaujian, lokakelas | App-to-LokaAuth calls |
+| `data` | auth, lokakode, portal, lokaujian, lokaujian-jadwal, lokakelas, mysql, redis | Database and cache |
 
-- Container names: `caddy`, `mysql`, `redis`, `auth`, `lokakode`, `portal`, `lokaujian`, `lokaujian-jadwal`.
+- Container names: `caddy`, `mysql`, `redis`, `auth`, `lokakode`, `portal`, `lokaujian`, `lokaujian-jadwal`, `lokakelas`. LokaKelas has no scheduler and no worker.
 - Every app container serves HTTP on port **8080**. No app publishes a port to the host.
 - `lokaujian-jadwal` (since stage U3) is the scheduler of §21: the image `lokandita/lokaujian:aktif`, the same `.env` as `lokaujian`, on `data` only, no HTTP, no volume.
 - Caddy reaches apps by container name on `edge`. Apps reach LokaAuth **only** by `auth-internal` on `internal`.
 - MySQL `3306` and Redis `6379` are published on `127.0.0.1` only, for the worker and for CLI use.
-- MySQL runs with `max_connections = 500` (`infra/compose.yml`; since LokaUjian stage U6). The default of 151 is not enough: every app container has up to 150 Apache workers and one request of a client app holds up to three connections (its own schema, `identity_reader`, and for LokaUjian `roster_reader`). The roster move of stage A1 added no connection: LokaKode reads the roster on the connection of its own schema. `infra/smoke.sh` fails when the running server allows fewer than 500.
-- Named volumes (Compose project `lokandita`): `lokandita_mysql_data`, `lokandita_redis_data`, `lokandita_caddy_data`, `lokandita_caddy_config`, `lokandita_portal_media` (the Portal's uploaded hero photos, §16), and `lokandita_lokaujian_media` (Compose name `lokaujian_media`; LokaUjian's question pictures, §20, mounted at `/srv/media` in `lokaujian` only).
+- MySQL runs with `max_connections = 500` (`infra/compose.yml`; since LokaUjian stage U6). The default of 151 is not enough: every app container has up to 150 Apache workers and one request of a client app holds up to three connections (its own schema, `identity_reader`, and for LokaUjian and LokaKelas `roster_reader`). The roster move of stage A1 added no connection: LokaKode reads the roster on the connection of its own schema. `infra/smoke.sh` fails when the running server allows fewer than 500.
+- Named volumes (Compose project `lokandita`): `lokandita_mysql_data`, `lokandita_redis_data`, `lokandita_caddy_data`, `lokandita_caddy_config`, `lokandita_portal_media` (the Portal's uploaded hero photos, §16), and `lokandita_lokaujian_media` (Compose name `lokaujian_media`; LokaUjian's question pictures, §20, mounted at `/srv/media` in `lokaujian` only), and `lokandita_lokakelas_berkas` (LokaKelas's files, "File volume" below).
 - LokaAuth must not decide trust from the caller's IP or subnet.
 - The `internal` network is created with `internal: true`: it has no route out of the host.
 - Compose project name is `lokandita`; the file is `infra/compose.yml`. App images are `lokandita/<app>:<commit>`, and the one in use also carries the tag `aktif`.
 
+### File volume (LokaKelas, since stage K1)
+
+| Item | Value |
+|---|---|
+| Volume | `lokandita_lokakelas_berkas` (Compose name `lokakelas_berkas`) |
+| Mounted at | `/srv/berkas` in `lokakelas` — deliberately not `/srv/media`, which Apache's shared configuration serves under `/media/`. No Apache configuration names `/srv/berkas`; the directory exists only in LokaKelas's image, owned by `www-data`, mode 750 |
+| Mounted in | **`lokakelas` only** |
+| Must NOT mount it | `auth`, `lokakode`, `portal`, `lokaujian`, `lokaujian-jadwal`, `caddy`, `mysql`, `redis`, every test container (of any app, LokaKelas included), and **every judge container** (label `lokandita.judge=true`) |
+| Judge worker | a process on the host, user `deploy`. It passes exactly one mount to a judge container, the job directory read-only at `/src` (§6), and cannot read the volume's directory under `/var/lib/docker` (root, mode 710) |
+| Name of a file | `<first two characters of the key>/<key>`; the key is 32 random hexadecimal characters, never derived from an upload; no extension |
+| Content | written once, never changed or deleted; mode 440. A file being written sits in `/srv/berkas/.sementara/` and gets its name only when complete (`link()`, which cannot overwrite) |
+| Way in and out | only `App\Libraries\Berkas\Penyimpanan` in LokaKelas. No file is answered as a static file: `/berkas/…`, `/media/…` and `/srv/berkas/…` of `lokakelas` answer `403` or `404` |
+| Test file | key `00000000000000000000000000000000`, 65 bytes of fixed text, no person's data. `php spark berkas:uji` creates it once and afterwards only verifies it; `infra/deploy.sh lokakelas` runs it. It exists so that every backup and every restore test verifies at least one real file (§11). It is never removed |
+| Tests | test containers have no volume; their `/srv/berkas` is the image's own directory |
+
+**A known limit, accepted by the owner on 2026-11-29:** the backup of these files (§11) lies in `BACKUP_DIR`, owned by `deploy` like every database dump and every `.env` — the user the judge worker runs as. Judge *containers* cannot see it; the worker *process* could read it, as it could already read the dumps. Changing that needs root on the host and is outside this stage.
+
+Proven by `infra/smoke.sh` check 26 (the mounts of every existing container), `infra/tes-infra.sh` A5, and `judge/tests/test_kotak_jahat.py` (a real hostile program inside a judge container, and the container's mounts read from Docker while it runs).
+
 ### Edge (Caddy)
 
-- Public hosts are derived from `DOMAIN`: `DOMAIN` → `portal`, `www.DOMAIN` → 301 to `DOMAIN`, `auth.DOMAIN` → `auth`, `lokakode.DOMAIN` → `lokakode`, `lokaujian.DOMAIN` → `lokaujian`.
-- `/internal` and `/internal/*` are answered `404` by Caddy on all five hosts before anything else, whether the host is open or in maintenance.
-- A host is in **maintenance** unless the file `infra/caddy/bendera/<app>.buka` exists (`infra/pemeliharaan.sh <auth|lokakode|portal|lokaujian> on|off`, `status`). The flag is server state and is git-ignored. A fresh checkout is therefore fully in maintenance.
+- Public hosts are derived from `DOMAIN`: `DOMAIN` → `portal`, `www.DOMAIN` → 301 to `DOMAIN`, `auth.DOMAIN` → `auth`, `lokakode.DOMAIN` → `lokakode`, `lokaujian.DOMAIN` → `lokaujian`, `lokakelas.DOMAIN` → `lokakelas`.
+- `/internal` and `/internal/*` are answered `404` by Caddy on all six hosts before anything else, whether the host is open or in maintenance.
+- A host is in **maintenance** unless the file `infra/caddy/bendera/<app>.buka` exists (`infra/pemeliharaan.sh <auth|lokakode|portal|lokaujian|lokakelas> on|off`, `status`). The flag is server state and is git-ignored. A fresh checkout is therefore fully in maintenance. `lokakelas` stays in maintenance until the owner opens it; no script opens it.
 - Maintenance answers every path with `503`, `Retry-After: 3600` and the static page in `infra/caddy/situs/`; its assets live under `/_pemeliharaan/`.
+- Caddy sets no limit on the size of a request body; upload limits are PHP's and the app's (§10 "Upload limits").
 - Caddy sets `Strict-Transport-Security` on every response. All other security headers are set by Caddy only on the maintenance page; on an open host they are the app's job (`SPEC.md` §16).
 
 ## 10. Environment variables
@@ -553,30 +581,30 @@ One `.env` per component, in the component's own directory, git-ignored, mode 60
 
 Each app validates its required variables at start and exits naming the missing one.
 
-| Variable | auth | lokakode | portal | lokaujian | judge |
-|---|---|---|---|---|---|
-| `APP_URL` | ✔ | ✔ | ✔ | ✔ | |
-| `CONTACT_EMAIL` | ✔ | ✔ | ✔ | ✔ | |
-| `COOKIE_DOMAIN` (`.lokandita.com`) | ✔ | ✔ | ✔ | ✔ | |
-| `ALLOWED_HOSTS` (comma list; holds the host of every app) | ✔ | | | | |
-| `PORTAL_URL` | ✔ | ✔ | ✔ | ✔ | |
-| `LOKAKODE_URL` (address of LokaKode for links from the Portal) | | | ✔ | | |
-| `LOKAUJIAN_URL` (address of LokaUjian for links from the Portal; since LokaUjian stage U6) | | | ✔ | | |
-| `DB_DSN` (own schema) | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `IDENTITY_READER_DSN` | | ✔ | ✔ | ✔ | |
-| `ROSTER_READER_DSN` (§18) | | | | ✔ | |
-| `ROSTER_SCHEMA` (§18; `roster`) | ✔ (since A2) | | | | |
-| `REDIS_URL` | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `JUDGE_QUEUE_REDIS_URL` (the Redis DB that holds the judge queues, §6; read-only use) | | | | ✔ (since U6) | |
-| `AUTH_PUBLIC_URL`, `AUTH_LOGIN_URL` | | ✔ | ✔ | ✔ | |
-| `AUTH_INTERNAL_URL` (`http://auth-internal:8080`) | | ✔ | ✔ | ✔ | |
-| `AUTH_SERVICE_TOKEN` | | ✔ | ✔ | ✔ | |
-| `SERVICE_TOKEN_PORTAL`, `SERVICE_TOKEN_LOKAKODE`, `SERVICE_TOKEN_LOKAUJIAN` | ✔ | | | | |
-| `MFA_ENCRYPTION_KEY` | ✔ | | | | |
-| `INSTANCE_SECRET` | | ✔ | | | |
-| `SEB_ENCRYPTION_KEY` | | ✔ | | ✔ (since U4) | |
-| `SEB_ENFORCEMENT` | | ✔ | | ✔ (since U3) | |
-| `JUDGE_CONCURRENCY` | | | | | ✔ |
+| Variable | auth | lokakode | portal | lokaujian | lokakelas | judge |
+|---|---|---|---|---|---|---|
+| `APP_URL` | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `CONTACT_EMAIL` | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `COOKIE_DOMAIN` (`.lokandita.com`) | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `ALLOWED_HOSTS` (comma list; holds the host of every app) | ✔ | | | | | |
+| `PORTAL_URL` | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| `LOKAKODE_URL` (address of LokaKode for links from the Portal) | | | ✔ | | | |
+| `LOKAUJIAN_URL` (address of LokaUjian for links from the Portal; since LokaUjian stage U6) | | | ✔ | | | |
+| `DB_DSN` (own schema) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `IDENTITY_READER_DSN` | | ✔ | ✔ | ✔ | ✔ | |
+| `ROSTER_READER_DSN` (§18) | | | | ✔ | ✔ | |
+| `ROSTER_SCHEMA` (§18; `roster`) | ✔ (since A2) | | | | | |
+| `REDIS_URL` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `JUDGE_QUEUE_REDIS_URL` (the Redis DB that holds the judge queues, §6; read-only use) | | | | ✔ (since U6) | | |
+| `AUTH_PUBLIC_URL`, `AUTH_LOGIN_URL` | | ✔ | ✔ | ✔ | ✔ | |
+| `AUTH_INTERNAL_URL` (`http://auth-internal:8080`) | | ✔ | ✔ | ✔ | ✔ | |
+| `AUTH_SERVICE_TOKEN` | | ✔ | ✔ | ✔ | ✔ | |
+| `SERVICE_TOKEN_PORTAL`, `SERVICE_TOKEN_LOKAKODE`, `SERVICE_TOKEN_LOKAUJIAN`, `SERVICE_TOKEN_LOKAKELAS` (since LokaKelas K1) | ✔ | | | | | |
+| `MFA_ENCRYPTION_KEY` | ✔ | | | | | |
+| `INSTANCE_SECRET` | | ✔ | | | | |
+| `SEB_ENCRYPTION_KEY` | | ✔ | | ✔ (since U4) | | |
+| `SEB_ENFORCEMENT` | | ✔ | | ✔ (since U3) | | |
+| `JUDGE_CONCURRENCY` | | | | | | ✔ |
 
 LokaUjian has `SEB_ENFORCEMENT` since stage U3 and its own `SEB_ENCRYPTION_KEY` since U4 (§23): a secret of LokaUjian alone, different from LokaKode's, which must not change while configurations exist and is included in every backup. `lokaujian-jadwal` uses `apps/lokaujian/.env`, the same file as `lokaujian`; its entrypoint runs the same check of required variables and exits with code 78 when one is missing.
 
@@ -588,14 +616,14 @@ LokaUjian has `SEB_ENFORCEMENT` since stage U3 and its own `SEB_ENCRYPTION_KEY` 
 | `CONTACT_EMAIL` | Shown on the maintenance page |
 | `ACME_EMAIL`, `ACME_CA` | Let's Encrypt account address and directory URL |
 | `MYSQL_ROOT_PASSWORD` | MySQL root; used only by `infra/` scripts through `docker exec` |
-| `DB_PASSWORD_AUTH`, `DB_PASSWORD_LOKAKODE`, `DB_PASSWORD_PORTAL`, `DB_PASSWORD_LOKAUJIAN`, `DB_PASSWORD_IDENTITY_READER`, `DB_PASSWORD_JUDGE`, `DB_PASSWORD_ROSTER_READER` | Passwords of the MySQL users below; each must equal the password inside the matching DSN |
+| `DB_PASSWORD_AUTH`, `DB_PASSWORD_LOKAKODE`, `DB_PASSWORD_PORTAL`, `DB_PASSWORD_LOKAUJIAN`, `DB_PASSWORD_LOKAKELAS`, `DB_PASSWORD_IDENTITY_READER`, `DB_PASSWORD_JUDGE`, `DB_PASSWORD_ROSTER_READER` | Passwords of the MySQL users below; each must equal the password inside the matching DSN |
 | `REDIS_PASSWORD` | Redis `requirepass`; must equal the password inside every `REDIS_URL` |
 | `BACKUP_DIR`, `BACKUP_RETENTION_DAYS` | `infra/backup.sh` |
 
 Formats:
 
 - `DB_DSN`, `IDENTITY_READER_DSN`, `ROSTER_READER_DSN`: `MySQLi://<user>:<password>@mysql:3306/<schema>`. Apps parse it with `Lokandita\Auth\Dsn`, never through CI4's own DSN parser.
-- `REDIS_URL`: `redis://:<password>@redis:6379/<db>`. Redis DB `0` = lokakode (and the judge queue, §6), `1` = auth, `2` = portal, `3` = lokaujian, `15` = tests (§12).
+- `REDIS_URL`: `redis://:<password>@redis:6379/<db>`. Redis DB `0` = lokakode (and the judge queue, §6), `1` = auth, `2` = portal, `3` = lokaujian, `4` = lokakelas, `15` = tests (§12).
 - `JUDGE_QUEUE_REDIS_URL` (LokaUjian only): the same form, with the DB of the judge queues — `0` in production. `infra/tes.sh` rewrites it to DB `15` like `REDIS_URL` and refuses anything else, so a test never reads the production queue.
 - Secrets are lowercase hex (`openssl rand -hex 32`), so they are safe inside a URL without escaping.
 
@@ -607,6 +635,7 @@ MySQL schemas and users, created by `infra/mysql-init.sh` (idempotent, never tou
 | `lokakode_app` | all on `lokakode`, `lokakode_test`; on the six roster tables in `roster` the table rights of §18, from `infra/mysql-pindah-roster.sh` |
 | `portal_app` | all on `portal`, `portal_test` |
 | `lokaujian_app` | all on `lokaujian`, `lokaujian_test`; nothing on any other schema |
+| `lokakelas_app` (since LokaKelas K1) | all on `lokakelas`, `lokakelas_test`; nothing on any other schema — it cannot read or write the roster, the identity schema or another app's schema |
 | `identity_reader` | none from `mysql-init.sh`; `SELECT` on the three objects of §3 from `infra/mysql-hak-reader.sh` |
 | `judge_worker` | none from `mysql-init.sh`; `SELECT, UPDATE` on `judge_jobs` from `infra/mysql-hak-judge.sh` (§6) |
 | `roster_reader` | none from `mysql-init.sh`; `SELECT` on the five views of §18 in `roster` from `infra/mysql-hak-roster.sh` |
@@ -625,14 +654,29 @@ Rules:
 
 `ROSTER_SCHEMA` (LokaAuth only, since stage A2) is the name of the roster schema, `roster`. LokaAuth reaches the roster on the connection of `DB_DSN` (user `auth_app`), with this name in front of every roster table; it accepts only `roster` and, in tests, `roster_test` (`infra/tes.sh` rewrites it and refuses anything else).
 
+LokaKelas (since stage K1) has no variable of its own beyond those every client app has. `LOKAKELAS_URL` (Portal) does not exist yet: it comes when the Portal's card becomes a link (K7), as `LOKAUJIAN_URL` did. There is **no variable for the storage path or the upload limits**: both are fixed by this contract.
+
+### Upload limits
+
+| Kind | Limit per file | Checked by |
+|---|---|---|
+| Materi, announcement attachment (LokaKelas, from K3) | 50 MB | the app, with its own message |
+| Kiriman, feedback file (LokaKelas, from K4) | 20 MB | the app, with the advice to send a link |
+| PHP in `lokakelas` | `upload_max_filesize = 64M`, `post_max_size = 128M` | `conf.d/zz-lokakelas-unggah.ini`, written by `infra/docker/app.Dockerfile` only when `APP=lokakelas`; above the app's limits on purpose, so that a slightly larger file gets the app's message instead of being dropped by PHP |
+| PHP in `auth`, `lokakode`, `portal`, `lokaujian` | `24M` / `25M`, unchanged | `conf.d/lokandita.ini`; the image build fails when another app's image has other values or a `/srv/berkas` directory |
+| Caddy | no request body limit | |
+
+`infra/smoke.sh` check 28 reads the values from every running container. **Not measured yet:** how PHP's `max_input_time` (60 s) treats a slow upload; that is measured with a throttled real upload in K3, where the first upload endpoint exists.
+
 `ROSTER_READER_DSN` is `MySQLi://roster_reader:<password>@mysql:3306/roster` — the schema that holds the roster views (until stage A1 it was `lokakode`). The schema name appears nowhere in a reader's code, which connects through `Lokandita\Auth\RosterDb` and names only the views. Every reader app carries the same variable with the same value.
 
 Values are written without quotes.
 
 ## 11. Deploy and verification
 
-- `infra/deploy.sh <auth|lokakode|portal|lokaujian>` builds the image tagged with the current Git commit, runs the app's migrations from that image (and for `auth` the reader grants of §3), starts it, and fails unless the running container reports that commit at `GET /healthz` (`{ "app": "...", "commit": "..." }`).
+- `infra/deploy.sh <auth|lokakode|portal|lokaujian|lokakelas>` builds the image tagged with the current Git commit, runs the app's migrations from that image (and for `auth` the reader grants of §3), starts it, and fails unless the running container reports that commit at `GET /healthz` (`{ "app": "...", "commit": "..." }`).
 - `infra/deploy.sh lokaujian` also recreates `lokaujian-jadwal` from the new image and fails unless the scheduler's heartbeat (§21) carries the deployed commit **and was written by the new container** (`nama` begins with its host name) — a heartbeat outlives its writer by up to 60 seconds, so on a redeploy of the same commit the commit alone proves nothing. It waits up to 90 seconds, because a new scheduler watches an old heartbeat for up to 25 seconds before taking over.
+- `infra/deploy.sh lokakelas` (since LokaKelas K1) also fails unless `/srv/berkas` of the new container is the volume `lokandita_lokakelas_berkas` and `php spark berkas:uji` finds the test file intact (§9 "File volume"). LokaKelas has no migration in K1; its schema is created empty by `infra/mysql-init.sh`.
 - `infra/deploy.sh infra` starts MySQL, Redis and Caddy, runs `infra/mysql-init.sh`, and reloads the Caddyfile.
 - `infra/deploy.sh lokakode` runs `infra/mysql-hak-judge.sh` after LokaKode's migrations, because `judge_jobs` lives in LokaKode's schema, and `infra/mysql-pindah-roster.sh pasang lokakode` (§18), which puts the old-name views, the contract views and their grants in place again. It never moves tables: with the roster tables still in `lokakode` (a new server) it fails and names the command. The `roster` schema and `roster_reader` must exist first (`infra/deploy.sh infra`).
 - `deploy.sh` refuses to run when the working tree has uncommitted or untracked changes, runs `infra/cek-env.sh` first, and warns when the commit is not on `origin`.
@@ -649,7 +693,7 @@ Values are written without quotes.
   9. the Portal's hero photo (stage 11c, §16), asked the same way: the first AVIF file named by the landing page answers `200 image/avif`, and `/media/hero/smoke.php` answers `403`.
   10. Safe Exam Browser (stage 10a, §8), asked the same way: `GET /seb` of `lokakode` answers `200` and names the state of enforcement that the running container has; `GET /seb/periksa` answers `200` and reports no SEB header; `SEB_ENFORCEMENT` in the running container equals the value in `apps/lokakode/.env`. `disabled` passes, with a warning line that says students are not required to use SEB.
   11. integrity and communication (stage 10b, §17): the `lokakode` schema has the tables `notifications`, `clarifications` and `announcements`; asked as in check 8, `GET /notifikasi`, `/pengumuman`, `/kelas/1/integritas`, `/kelas/1/klarifikasi` and `/kelas/1/pengumuman` of `lokakode` without a cookie each redirect to `AUTH_LOGIN_URL` with `next` equal to that address (the route exists in the running code); `GET /ketentuan` of `portal` in Indonesian holds the sentence on unusual typing — it fails when a text override (§15) of that page lacks the sentence. Since LokaUjian stage U6 also: `GET /privasi` of `portal` in Indonesian names LokaUjian and says that exam answers are not deleted automatically (`SPEC-LOKAUJIAN.md` §13).
-  12. brand (§16 "Brand files"), asked as in check 8: `auth`, `portal`, `lokakode` and `lokaujian` each answer `200` for `/favicon.ico`, `/merek/icon-{16,32,180,192,512}.png`, `/merek/logo-{terang,gelap}.webp` and a `/merek/site.webmanifest` that is JSON with a name and two icons; `GET /` of `portal` carries the six app cards in the order of §16, and — since LokaUjian stage U6 — the card of `lokaujian` is a link to the host of LokaUjian; no public page of `portal` and not the landing of `lokakode` contains "LokaAuth" — it fails when a text override (§15) brings the name back.
+  12. brand (§16 "Brand files"), asked as in check 8: `auth`, `portal`, `lokakode`, `lokaujian` and (since LokaKelas K1) `lokakelas` each answer `200` for `/favicon.ico`, `/merek/icon-{16,32,180,192,512}.png`, `/merek/logo-{terang,gelap}.webp` and a `/merek/site.webmanifest` that is JSON with a name and two icons; `GET /` of `portal` carries the six app cards in the order of §16, and — since LokaUjian stage U6 — the card of `lokaujian` is a link to the host of LokaUjian; no public page of `portal` and not the landing of `lokakode` contains "LokaAuth" — it fails when a text override (§15) brings the name back.
   13. roster views (§18), through `ROSTER_READER_DSN` from inside `lokaujian`: the user is `roster_reader`; `SELECT COUNT(*)` works on each of the five views; `SELECT` on `enrollments` and on `submissions` and `INSERT` into `roster_classes` are each refused with error 1142; the count of each view equals the count of its table, asked through `lokakode` by the table's old name. Only counts are printed.
   14. the way into LokaUjian (stage U1, §19), asked as in check 8 from inside `portal`: `GET /` of `lokaujian` without a cookie answers `200` with `noindex, nofollow` and a link to `/beranda`; `GET /beranda`, `/mata-kuliah`, `/mata-kuliah/1` and `/kelas/1` without a cookie each redirect to `AUTH_LOGIN_URL` with `next` equal to that address.
   15. question pictures of LokaUjian (stage U2, §20), asked as in check 8 from inside `portal`: `GET /media/soal/smoke.png` and `/media/soal/smoke.php` of `lokaujian` answer `403`; `GET /gambar/<32 zeros>`, `/mata-kuliah/1/bank` and `/mata-kuliah/1/ujian` without a cookie each redirect to `AUTH_LOGIN_URL` with `next` equal to that address; `/srv/media` of the running `lokaujian` container is the volume `lokandita_lokaujian_media`.
@@ -659,16 +703,34 @@ Values are written without quotes.
   19. MySQL allows at least 500 connections (§9; since LokaUjian stage U6).
   20. the roster in the core (stage A1, §18), asked as MySQL root: the six roster tables are the only tables of `roster`; in `lokakode` the six old names are `SQL SECURITY INVOKER` views and there is no other view; the five contract views in `roster` have definer `auth_app`; six foreign keys of `lokakode` point into `roster`; the table privileges in `roster` are exactly `lokakode_app`'s `SELECT` on the six tables (stage A2) and `roster_reader`'s `SELECT` on the five views; `roster_reader` has no privilege in any other schema; only `auth_app` has schema-wide rights on `roster`; `ROSTER_READER_DSN` in the running `lokaujian` and `lokaujian-jadwal` containers names the schema `roster`.
   21. the roster screens of Akun Lokandita (stage A2, §18), asked at the public address of LokaAuth: `GET /admin/roster`, `/admin/tahun-ajaran`, `/admin/tahun-ajaran/baru`, `/admin/mata-kuliah`, `/admin/mata-kuliah/1` and `/admin/kelas/1` without a cookie each redirect to `/login` with `next` equal to that address; `ROSTER_SCHEMA` in the running `auth` container is `roster`. From inside the `lokakode` container, with its own `DB_DSN`: the six roster tables can be read and eight write statements (each with `WHERE 1 = 0`, by the old names and directly) are refused with 1142 or 1356. `spark list` shows `data:pengajar` and `data:pendaftaran` in `auth` and not in `lokakode`. Every roster row of `lokakode.audit_log` has its copy in `identity.audit_log` (`infra/mysql-salin-audit-roster.sh hitung`).
+  22. LokaKelas behind its maintenance page (stage K1, §9): `lokakelas.DOMAIN/beranda` answers `503` unless the owner has opened the host, in which case the check says so; the container runs on `data`, `edge` and `internal`. Checks 0, 1 and 2 cover LokaKelas through `infra/lib.sh` (commit, HTTPS, `/internal` → `404`).
+  23. from inside `lokakelas`: `POST auth-internal:8080/internal/session/touch` with its token and a bogus `sid` answers 422 or 404-with-JSON, with a wrong token 401; `POST /internal/password-reset` answers `403 {"error":"app_not_allowed"}` (§5).
+  24. through `IDENTITY_READER_DSN` of `lokakelas`: `session_identity` can be read, `users` cannot. Through its `ROSTER_READER_DSN`: the user is `roster_reader`, the schema is `roster`, each of the five views can be counted, and `SELECT` on `enrollments` and an `INSERT`, `UPDATE` and `DELETE` on the views (each with `WHERE 1 = 0`) are refused with 1142 or 1143. The schema `lokakelas` holds no table or view named like the roster: the roster is not copied. Only counts are printed.
+  25. the way into LokaKelas (§4), asked as in check 8 from inside `portal`: `GET /` without a cookie answers `200` with `noindex, nofollow` and a link to `/beranda`; `GET /beranda` redirects to `AUTH_LOGIN_URL` with `next` equal to that address; `/robots.txt` disallows everything.
+  26. **the file volume** (§9 "File volume"): `/srv/berkas` of the running `lokakelas` container is the volume `lokandita_lokakelas_berkas`; **no other existing container, running or stopped, has that volume or its host directory among its mounts**; no container with the label `lokandita.judge=true` has any mount of it; user `deploy` cannot read the volume's directory on the host; `php spark berkas:uji` reports the test file intact; `GET /berkas/anything`, `/media/anything` and four addresses that name the test file answer `403` or `404` and never the file's content.
+  27. the schema `lokakelas` exists; `lokakelas_app` has schema rights on `lokakelas` and `lokakelas_test` only, no table, column or global right; asked from inside `lokakelas` with its `DB_DSN`, one table each of `roster` (a table and a view), `identity`, `lokakode`, `lokaujian` and `portal` is refused with 1142.
+  28. upload limits (§10): `upload_max_filesize` and `post_max_size` are `64M` / `128M` in the running `lokakelas` container and still `24M` / `25M` in `auth`, `lokakode`, `portal` and `lokaujian`, none of which has a `/srv/berkas` directory.
+  29. free disk space, printed in GB: a warning line below 30 GB, a failure below 15 GB (`SPEC-LOKAKELAS.md` §14).
 - `smoke.sh` additionally checks (as check 0) that every app container reports the current `HEAD` at `/healthz`.
 - In check 1 a host in maintenance must answer `503`, an open host `2xx`/`3xx`, and `www` a `301` to the apex; the certificate must validate.
 - Checks 3–5 become active in stage 5, check 6 in stage 7 and check 7 in stage 8, by a switch at the top of `smoke.sh`. Until then each prints `BELUM AKTIF`, is counted separately, and is not reported as passed.
 - `infra/tes-infra.sh` tests §9, §10 and the deploy verification against the running containers.
-- `infra/backup.sh` dumps the schemas `identity`, `roster`, `lokakode`, `portal` and `lokaujian` — `roster` before `lokakode`, whose views and foreign keys point into it — and every `.env`; `infra/uji-restore.sh` compares the tables and views of the five schemas with the live database (`docs/RESTORE.md`). Since stage A1 it also prints the rows of the six roster tables in the restored database next to the live one, and fails unless the old-name views of `lokakode` are readable there with the same counts, the six foreign keys from `lokakode` into `roster` came back, and `enrollments` and `enrollment_moves` hold no more rows than live. `roster` and `lokakode` are restored together, never one without the other. The two picture volumes are written next to the dump: `media.tar.gz` (§16) and `media-lokaujian.tar.gz` (§20). Since LokaUjian stage U6 `uji-restore.sh` also prints the number of rows of LokaUjian's tables in the restored database next to the live one, fails when a table whose rows are never deleted (`attempts`, `answers`, `integrity_events`, `images`, `audit_log`) holds more rows in the backup than live, and — when no attempt is in progress and the numbers of attempts and answers are equal — fails unless `CHECKSUM TABLE` of `answers` and `attempts` is the same in both: every answer comes back exactly.
+- `infra/backup.sh` dumps the schemas `identity`, `roster`, `lokakode`, `portal`, `lokaujian` and (since LokaKelas K1) `lokakelas` — `roster` before `lokakode`, whose views and foreign keys point into it — and every `.env`, `apps/lokakelas/.env` included; `infra/uji-restore.sh` compares the tables and views of the six schemas with the live database (`docs/RESTORE.md`). Since stage A1 it also prints the rows of the six roster tables in the restored database next to the live one, and fails unless the old-name views of `lokakode` are readable there with the same counts, the six foreign keys from `lokakode` into `roster` came back, and `enrollments` and `enrollment_moves` hold no more rows than live. `roster` and `lokakode` are restored together, never one without the other. The two picture volumes are written next to the dump: `media.tar.gz` (§16) and `media-lokaujian.tar.gz` (§20). Since LokaUjian stage U6 `uji-restore.sh` also prints the number of rows of LokaUjian's tables in the restored database next to the live one, fails when a table whose rows are never deleted (`attempts`, `answers`, `integrity_events`, `images`, `audit_log`) holds more rows in the backup than live, and — when no attempt is in progress and the numbers of attempts and answers are equal — fails unless `CHECKSUM TABLE` of `answers` and `attempts` is the same in both: every answer comes back exactly.
+- **Backup coverage of LokaKelas's files (since stage K1; `infra/lib-berkas.sh`).** The files are not written as an archive into every backup — about 14 GB a semester, fourteen times over, does not fit the disk (`SPEC-LOKAKELAS.md` §14). A file is written once under a random name and never changes, so:
+  - `BACKUP_DIR/berkas-lokakelas/<2 hex>/<32 hex>` is the **store**: each file once, for ever, mode 400, the directory 700. `BACKUP_DIR/berkas-lokakelas/INDEKS` holds one line `<sha256> TAB <bytes> TAB <name>` per stored file and is only appended to.
+  - Each backup folder holds `berkas-lokakelas.daftar`: the `INDEKS` line of every file that was in the volume when that backup was made, listed in `SHA256SUMS`. **A backup is its folder plus the store**; the list and the store together give back exactly the files of that moment. The dump is taken first and files are never deleted, so every file a `dokumen` row of the dump names is in the list.
+  - A run copies only files that are not in `INDEKS` yet, read through `docker exec lokakelas tar` (the volume is mounted nowhere else and its host directory is not touched). The SHA-256 is computed on both sides and must agree before a file is recorded.
+  - A backup **fails** when the volume holds anything that is not a regular file named by a key in its own two-character directory (files in `.sementara/` are being written and are skipped), or when a file already recorded has another size.
+  - The 14-day retention removes old backup folders — dumps and lists — and never a file of the store.
+  - **No copy leaves the server automatically** (the owner's decision of 2026-11-29, replacing the earlier "a copy off the server"): the owner downloads backups by hand from time to time. Every run of `infra/backup.sh` says so, and names the two things to download: the backup folder and the store. Until that is done, data and backups share one disk.
+  - Measured on 2026-11-29: copying out of a container runs at about 10 MB/s (512 MB in 54 s), so a first 14 GB takes about 25 minutes and a 2 GB deadline night about 3.5 minutes; hashing runs at about 1 GB/s. Disk cost is once the size of the files.
+- `infra/uji-restore.sh` for LokaKelas: it restores the `lokakelas` schema with the others; refuses a list line whose name is not a key; checks **every file of the list against the store by size and SHA-256**; requires the test file (§9) in the list, copies it out of the store and compares it with the fixed content and with the live volume; requires every file of the list to exist in the live volume with the same content; and, once the tables exist, checks every row of the restored `dokumen` table (columns `kunci`, `byte`, `sha256` — a commitment for stage K3) against its line in the list, and fails when a table whose rows are never deleted (`kiriman`, `presensi`, `dokumen`, `log_audit`) holds more rows in the backup than live. **Until K3 there is no `dokumen` table and the script says in its output that this one check was skipped.** A backup made before K1 has no list and is refused.
+- `infra/tes-cadangan-berkas.sh` tests the mechanism with real files on a temporary Docker volume and a temporary store, never the production ones: first, unchanged and incremental runs; an old backup still giving back exactly its own files; a restored copy equal byte for byte; and the cases that must fail — one changed byte, a changed size, a missing file, a list without the test file, a foreign name, a symbolic link, a file changed after it was backed up.
 - A stage is not finished until `smoke.sh` passes after deploy.
 
 ## 12. Tests
 
-- `infra/tes.sh <auth|lokakode|portal|lokaujian>` is the only way to run PHPUnit. It builds `lokandita/<app>:tes`, recreates the `*_test` schemas from nothing, runs the LokaAuth migrations on `identity_test`, and refuses any schema whose name does not end in `_test`.
+- `infra/tes.sh <auth|lokakode|portal|lokaujian|lokakelas>` is the only way to run PHPUnit. It builds `lokandita/<app>:tes`, recreates the `*_test` schemas from nothing, runs the LokaAuth migrations on `identity_test`, and refuses any schema whose name does not end in `_test`.
 - A second LokaAuth named `auth-tes` runs for the duration of the tests on `identity_test` and Redis DB `15`. Its alias on the `internal` network is `auth-internal-tes`; client apps under test use `AUTH_INTERNAL_URL=http://auth-internal-tes:8080`. When a client app is tested it is also served as `<app>-tes`.
 - Tests talk to these containers over real HTTP (`Lokandita\Auth\Testing\Http`) and to MySQL directly. Nothing is mocked.
 - Redis DB `15` is reserved for tests and is flushed at the start of every run.
@@ -686,7 +748,8 @@ Values are written without quotes.
   - **The gate — no lost answer:** every save the server answered `200 ok` is compared with `answers` (`answers.counter` not below the confirmed counter, and the stored value exactly the value sent with that counter), a reopened page must show counters not below the confirmed ones, the long CSV must hold N × 40 rows with the stored text answers, and the scheduler must mark and score every attempt within 60 seconds of the end. Response times, status codes and machine figures (MySQL connections, Apache workers, CPU, memory) are reported, not asserted.
   - **Production is on the same machine.** The script refuses to start when the last 15 minutes hold a LokaKode submission, an unfinished judge job or a production LokaUjian attempt in progress; it checks again every 30 seconds and stops the run at the first LokaKode submission or judge job; the load generator is limited to one CPU core. It must not run together with `infra/tes.sh`.
   - Not proven by it: a real browser, a real SEB client, TLS, and the campus network.
-- `infra/tes.sh judge` is the only way to run the worker's tests (pytest, on the host, in `judge/.venv`). It recreates `lokakode_test` through the LokaKode migrations, gives `judge_worker` its grant there, and runs the tests against real MySQL, Redis DB `15` and real Docker. The tests refuse any schema not ending in `_test` and any Redis DB other than `15`, fail when Docker is unavailable, and fail when a test is skipped.
+- **LokaKelas (since stage K1):** `infra/tes.sh lokakelas` builds `lokakelas_test` (empty: no migration yet) and, as for LokaUjian, `lokakode_test` and `roster_test` in the production layout, and serves `auth-tes` and `lokakelas-tes`; LokaKode itself is not served. The shared client test runs in its suite. `apps/lokakelas/tests/RosterTest.php` proves that `roster_reader` reads the five views and nothing else, cannot write, and that `lokakelas_app` cannot touch the roster schema; `tests/KerangkaTest.php` holds the public routes, the three languages and that no address answers a file of the volume; `tests/Berkas/PenyimpananTest.php` writes real files to the test container's own `/srv/berkas` (it fails if that directory is a mount) and proves key, layout, mode, write-once and the test file; `tests/Policy/MatriksAksesTest.php` holds every route, every role, and an account without `lokakelas` access. **There is no cross-class case yet: K1 has no address that carries an id**; it comes with the first such route in K2. No browser test yet: the two pages use the shared layout and are not measured in Arabic or dark mode.
+- `infra/tes.sh judge` is the only way to run the worker's tests (pytest, on the host, in `judge/.venv`). It recreates `lokakode_test` through the LokaKode migrations, gives `judge_worker` its grant there, and runs the tests against real MySQL, Redis DB `15` and real Docker. The tests refuse any schema not ending in `_test` and any Redis DB other than `15`, fail when Docker is unavailable, and fail when a test is skipped. Since LokaKelas K1 the isolation tests include the file volume (§9): a real hostile program inside a judge container looks for LokaKelas's files by the mount path, by the volume's host path, in the mount table and by walking the file system, and finds nothing, while the test reads from Docker that the running container's only mounts are the job directory (read-only) and the `/box` tmpfs; the worker's argument list holds exactly one `--volume`; and the worker's user cannot read the volume's directory on the host.
 
 ## 13. Production data (`SPEC.md` §17)
 
@@ -708,7 +771,7 @@ Everything in this section is a `spark` command that previews by default and wri
 `docker exec -i [-e SANDI_AWAL] auth php spark akun:impor --oleh <nomor induk> [--jalankan] [--format csv|xlsx] [--apps a,b] [--nama <file name>] < file`
 
 - The file comes in on standard input, so `/srv/lokandita-data/` is never mounted into a container. Columns as on `/admin/impor` (`SPEC.md` §4.1): `nomor_induk`, `nama`, `global_role` required; `email`, `apps` optional; comma or semicolon; at most 2000 rows. Classification and creation are `Importer::analyse` and `Importer::run`, the same code as the web page.
-- Only `mahasiswa` rows are created. `dosen` rows are skipped and counted; a `superadmin` row is a bad row. A row with an empty `apps` gets `--apps` (default: all four apps).
+- Only `mahasiswa` rows are created. `dosen` rows are skipped and counted; a `superadmin` row is a bad row. A row with an empty `apps` gets `--apps` (default: `portal`, `lokakode`, `lokaujian`, `lokasiber` — not `lokakelas`, §3).
 - The shared initial password is read from the environment variable `SANDI_AWAL` (passed by name with `docker exec -e SANDI_AWAL`, never as an argument), must pass the password policy, and is never printed or audited. Every account is created with `must_change_password = 1`.
 - Any bad row refuses the whole write, so that the number of accounts can equal the file. An account that already exists is left untouched, password included.
 - Output holds counts, line numbers and reason codes only — no name and no nomor induk. Audit: `user.created` per account (`via: import`) and one `user.imported` with the counts and `lewat: cli`.
@@ -905,7 +968,7 @@ The shared layout (`tata_letak.php`) writes the icon links, the manifest link, `
 
 The apps the Portal shows are data: `apps/portal/app/Config/Aplikasi.php`, one entry per app in display order — `nama`, `status` (`aktif` = a link to the address in the environment variable named by `alamat`; `segera` = not a link, badge "Segera"), `ikon` (file name under `/merek/aplikasi/`, or `null`). The one-line description is `Portal.aplikasi.<kode>` in the three language files and can be overridden as page `aplikasi` (§15). Adding an app is one entry plus one line per language; no view changes. An entry without an icon, or whose icon file is missing, is drawn with a neutral ring of the same size.
 
-Order since 2026-11-22: `lokakode`, `lokaujian`, `lokakelas`, `lokasiber`, `lokaretas`, `lokadata`. `lokakode` is `aktif`; `lokaujian` is `aktif` since LokaUjian stage U6 (`alamat = LOKAUJIAN_URL`); the other four are `segera`. `/beranda` (§4) still shows only the apps `app_access` allows; `lokakelas`, `lokaretas` and `lokadata` are not values of `app_access.app`, and nothing in §3 changed.
+Order since 2026-11-22: `lokakode`, `lokaujian`, `lokakelas`, `lokasiber`, `lokaretas`, `lokadata`. `lokakode` is `aktif`; `lokaujian` is `aktif` since LokaUjian stage U6 (`alamat = LOKAUJIAN_URL`); the other four are `segera`. `/beranda` (§4) still shows only the apps `app_access` allows; `lokaretas` and `lokadata` are not values of `app_access.app`. `lokakelas` is one since LokaKelas stage K1 (§3) and stays `segera` here until K7, when it becomes `aktif` with `alamat = LOKAKELAS_URL`.
 
 ### Icons
 
@@ -1072,7 +1135,7 @@ What a reader may rely on:
 | `roster_reader` | `SELECT` on the five contract views. Nothing on any table, no write privilege, nothing in any other schema |
 | every other user | nothing |
 
-- **A reader app** (today LokaUjian; next LokaKelas) connects with `ROSTER_READER_DSN` (§10), a connection separate from its own schema's: `Lokandita\Auth\RosterDb` in the shared package. **Adding a reader app needs no new view and no new grant:** it gets the same `ROSTER_READER_DSN`.
+- **A reader app** (LokaUjian, and since stage K1 LokaKelas) connects with `ROSTER_READER_DSN` (§10), a connection separate from its own schema's: `Lokandita\Auth\RosterDb` in the shared package. **Adding a reader app needs no new view and no new grant:** it gets the same `ROSTER_READER_DSN`.
 - A reader stores `class_id`, `course_id`, `academic_year_id` as plain BIGINT UNSIGNED and `user_id` as CHAR(36), without foreign keys, and never joins its own schema with the roster: it first reads the ids it may see, then binds its own queries to them.
 - **LokaKode is not a reader app in that sense.** Its queries join the roster with its own tables, so it reads the roster on the connection of its own schema, through the old-name views, with the read-only table rights above.
 - What cannot go through an old-name view: a foreign key (hence the six cross-schema keys above) and DDL (`ALTER TABLE`, `TRUNCATE`). A change to the shape of a roster table is not a LokaKode migration; it is LokaAuth's.
@@ -1116,6 +1179,8 @@ All under `https://auth.lokandita.com/admin/`, behind the filter `sesi:superadmi
 The tables are still **created** by LokaKode's migration `000001` in LokaKode's schema; a new server and every test run reach this layout by LokaKode's migrations followed by `pindah`. `infra/tes.sh` builds `lokakode_test` and `roster_test` that way each time (`skema_lokakode_tes`), so tests run on the production layout; tests of every app write their roster rows as `auth_app` on `roster_test` (`TES_ROSTER_TULIS_DSN`, §12).
 
 `apps/lokakode/tests/Schema/ViewRosterTest.php` holds, against real MySQL: the columns and types above, read as `roster_reader`; that the old names are views of all columns; that `lokakode_app` reads all six tables and is refused every `INSERT`, `UPDATE` and `DELETE` on each of them, by the old name and directly; and that it can neither read the contract views nor change the shape of a roster table. `infra/smoke.sh` checks 13, 20 and 21 hold the same for production.
+
+**LokaKelas is the second reader app (since stage K1).** It carries the same `ROSTER_READER_DSN` as LokaUjian, reads the five views with the columns above and nothing else of the roster, never writes it and never copies it: no new view, no new grant, and no table of `lokakelas` holds roster rows. `apps/lokakelas/tests/RosterTest.php` and `infra/smoke.sh` check 24 prove it. The list of reader apps that Akun Lokandita shows next to an enrolment (`App\Libraries\Roster::PEMBACA`) does not name LokaKelas yet: who gets `lokakelas` access is undecided (`SPEC-LOKAKELAS.md` §17 point 8).
 
 ## 19. LokaUjian — access and scope (stage U1, `SPEC-LOKAUJIAN.md` §3, §4)
 

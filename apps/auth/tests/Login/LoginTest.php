@@ -230,7 +230,8 @@ final class LoginTest extends AuthCase
         $user = $this->user(['global_role' => 'dosen']);
 
         // lokaujian.lokandita.com masuk ALLOWED_HOSTS sejak LokaUjian tahap U0 (KONTRAK.md §10).
-        foreach (['https://lokakode.lokandita.com/kelas/3?tab=nilai', 'https://auth.lokandita.com/', 'https://lokandita.com/apa', 'https://lokaujian.lokandita.com/beranda'] as $next) {
+        // lokakelas.lokandita.com sejak LokaKelas tahap K1.
+        foreach (['https://lokakode.lokandita.com/kelas/3?tab=nilai', 'https://auth.lokandita.com/', 'https://lokandita.com/apa', 'https://lokaujian.lokandita.com/beranda', 'https://lokakelas.lokandita.com/beranda'] as $next) {
             $this->assertRedirect($this->login($user, $next), $next, $next);
         }
 
@@ -250,6 +251,8 @@ final class LoginTest extends AuthCase
             // Subdomain Lokandita yang aplikasinya belum ada tetap ditolak.
             'https://lokasiber.lokandita.com/',
             'https://lokaujian.lokandita.com.evil.example/',
+            'https://lokakelas.lokandita.com.evil.example/',
+            'http://lokakelas.lokandita.com/beranda',
         ];
         foreach ($jahat as $next) {
             $this->assertRedirect($this->login($user, $next), self::PORTAL, 'harus ke Portal: ' . json_encode($next));

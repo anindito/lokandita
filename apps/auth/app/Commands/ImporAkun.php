@@ -43,7 +43,7 @@ final class ImporAkun extends BaseCommand
         '--oleh'     => 'Nomor induk superadmin yang aktif; tercatat sebagai pelaku (wajib).',
         '--jalankan' => 'Membuat akun. Tanpa ini hanya pratinjau. Membutuhkan SANDI_AWAL di lingkungan.',
         '--format'   => 'csv (bawaan) atau xlsx.',
-        '--apps'     => 'Akses aplikasi untuk baris yang kolom apps-nya kosong. Bawaan: portal,lokakode,lokaujian,lokasiber.',
+        '--apps'     => 'Akses aplikasi untuk baris yang kolom apps-nya kosong. Bawaan: portal,lokakode,lokaujian,lokasiber (lokakelas hanya bila disebut).',
         '--nama'     => 'Nama berkas sumber, hanya untuk catatan audit.',
     ];
 
@@ -51,7 +51,7 @@ final class ImporAkun extends BaseCommand
     {
         $oleh   = (string) (CLI::getOption('oleh') ?? '');
         $format = strtolower((string) (CLI::getOption('format') ?? 'csv'));
-        $apps   = array_values(array_filter(explode(',', strtolower((string) (CLI::getOption('apps') ?? implode(',', UserAdmin::APPS))))));
+        $apps   = array_values(array_filter(explode(',', strtolower((string) (CLI::getOption('apps') ?? implode(',', UserAdmin::APPS_IMPOR))))));
         $tulis  = CLI::getOption('jalankan') !== null;
         if ($oleh === '' || $oleh === '1' || ! in_array($format, ['csv', 'xlsx'], true) || $apps === [] || array_diff($apps, UserAdmin::APPS) !== []) {
             return $this->gagal('pemakaian: ' . $this->usage);
