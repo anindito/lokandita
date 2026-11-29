@@ -149,6 +149,22 @@ services:
       start_period: 45s
     <<: *log
 
+  # LokaKelas (SPEC-LOKAKELAS.md; KONTRAK.md §9 "File volume"). Tidak ada penjadwal dan tidak ada
+  # worker: semua yang bergantung pada waktu dihitung dari jam server pada setiap permintaan.
+  lokakelas:
+    image: lokandita/lokakelas:aktif
+    container_name: lokakelas
+    env_file: ../apps/lokakelas/.env
+    networks: [edge, internal, data]
+    volumes:
+      # Berkas unggahan LokaKelas: materi, kiriman tugas, lampiran. Volume ini dipasang HANYA di
+      # kontainer ini — tidak di aplikasi lain, tidak di caddy, dan tidak pernah di kontainer judge
+      # (infra/smoke.sh cek 26 memeriksa semua kontainer yang berjalan). Sengaja BUKAN /srv/media,
+      # yang disajikan Apache di bawah /media/: tidak ada berkas di sini yang dijawab sebagai berkas
+      # statis. Ikut infra/backup.sh secara inkremental.
+      - lokakelas_berkas:/srv/berkas
+    <<: *app
+
   portal:
     image: lokandita/portal:aktif
     container_name: portal
@@ -176,3 +192,4 @@ volumes:
   redis_data:
   portal_media:
   lokaujian_media:
+  lokakelas_berkas:

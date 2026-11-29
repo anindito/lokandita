@@ -311,8 +311,8 @@ final class ClientAppTest extends TestCase
         $tamu = new Http((string) getenv('APP_TES_URL'));
         $r    = $tamu->get('/');
         $this->assertSame(200, $r->status);
-        if ($this->app === 'lokaujian') {
-            // LokaUjian tidak punya halaman untuk dicari: halaman depannya publik tetapi noindex.
+        if (in_array($this->app, ['lokaujian', 'lokakelas'], true)) {
+            // LokaUjian dan LokaKelas tidak punya halaman untuk dicari: halaman depannya publik tetapi noindex.
             $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow">', $r->body);
             $this->assertStringNotContainsString('rel="canonical"', $r->body);
         } else {

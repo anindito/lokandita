@@ -139,7 +139,7 @@ return [
         'emailGanda'           => 'هذا البريد مكرر في الملف.',
         'peran'                => 'يجب أن يكون الدور dosen أو mahasiswa (أو superadmin عبر النموذج).',
         'superadminLewatImpor' => 'لا يمكن إنشاء مدير النظام بالاستيراد. استخدم نموذج «إضافة مستخدم».',
-        'apps'                 => 'اسم تطبيق غير معروف. المعروف: portal و lokakode و lokaujian و lokasiber.',
+        'apps'                 => 'اسم تطبيق غير معروف. المعروف: portal و lokakode و lokaujian و lokasiber و lokakelas.',
         'diriSendiri'          => 'لا يمكنك تغيير دور حسابك أو حالته.',
         'superadminTerakhir'   => 'هذا هو مدير النظام النشط الوحيد، فلا يمكن تعطيله أو تخفيض دوره.',
         'status'               => 'حالة غير معروفة.',

@@ -289,6 +289,13 @@ final class UserAdminTest extends AuthCase
         $this->assertSame(0, (int) $this->row("SELECT COUNT(*) n FROM app_access WHERE app = 'lokakode' AND enabled = 1 AND user_id IN ('" . implode("','", $ids) . "')")['n']);
         $http->post('/admin/pengguna/massal', ['csrf' => $csrf, 'aksi' => 'akses:+:lokaujian', 'ids' => $ids, 'yakin' => '1']);
         $this->assertSame(3, (int) $this->row("SELECT COUNT(*) n FROM app_access WHERE app = 'lokaujian' AND enabled = 1 AND user_id IN ('" . implode("','", $ids) . "')")['n']);
+        // `lokakelas` adalah nilai app_access sejak LokaKelas tahap K1 (KONTRAK.md §3): superadmin bisa
+        // memberi dan mencabutnya; tidak ada yang mendapatkannya tanpa tindakan itu.
+        $this->assertSame(0, (int) $this->row("SELECT COUNT(*) n FROM app_access WHERE app = 'lokakelas'")['n']);
+        $http->post('/admin/pengguna/massal', ['csrf' => $csrf, 'aksi' => 'akses:+:lokakelas', 'ids' => $ids, 'yakin' => '1']);
+        $this->assertSame(3, (int) $this->row("SELECT COUNT(*) n FROM app_access WHERE app = 'lokakelas' AND enabled = 1 AND user_id IN ('" . implode("','", $ids) . "')")['n']);
+        $http->post('/admin/pengguna/massal', ['csrf' => $csrf, 'aksi' => 'akses:-:lokakelas', 'ids' => $ids, 'yakin' => '1']);
+        $this->assertSame(0, (int) $this->row("SELECT COUNT(*) n FROM app_access WHERE app = 'lokakelas' AND enabled = 1")['n']);
 
         foreach (['hapus', 'status:dihapus', 'akses:+:gelap', ''] as $aksi) {
             $this->assertRedirect($http->post('/admin/pengguna/massal', ['csrf' => $csrf, 'aksi' => $aksi, 'ids' => $ids, 'yakin' => '1']), '/admin/pengguna?pesan=massal-kosong', $aksi);

@@ -2,11 +2,13 @@
 # Satu-satunya cara men-deploy (KONTRAK.md §11).
 #
 #   infra/deploy.sh infra                    MySQL, Redis, Caddy, skema dan pengguna
-#   infra/deploy.sh <auth|lokakode|portal|lokaujian>
+#   infra/deploy.sh <auth|lokakode|portal|lokaujian|lokakelas>
 #                                            build image dari commit sekarang, jalankan,
 #                                            lalu GAGAL kecuali /healthz melaporkan commit itu;
 #                                            lokaujian: juga penjadwalnya (lokaujian-jadwal),
-#                                            GAGAL kecuali denyutnya melaporkan commit itu
+#                                            GAGAL kecuali denyutnya melaporkan commit itu;
+#                                            lokakelas: juga GAGAL kecuali /srv/berkas adalah
+#                                            volumenya dan berkas uji pemulihan ada dan utuh
 #   infra/deploy.sh judge                    venv, image judge, layanan systemd pengguna;
 #                                            GAGAL kecuali denyut worker melaporkan commit itu
 #   infra/deploy.sh --verifikasi <app> <commit>   hanya pemeriksaan /healthz
@@ -61,7 +63,7 @@ if [ "${1:-}" = "--verifikasi" ]; then
 fi
 
 sasaran="${1:-}"
-case "$sasaran" in infra | auth | lokakode | portal | lokaujian | judge) ;; *) gagal "pemakaian: $0 <infra|auth|lokakode|portal|lokaujian|judge>" ;; esac
+case "$sasaran" in infra | auth | lokakode | portal | lokaujian | lokakelas | judge) ;; *) gagal "pemakaian: $0 <infra|auth|lokakode|portal|lokaujian|lokakelas|judge>" ;; esac
 
 kotor="$(git status --porcelain)"
 if [ -n "$kotor" ]; then
@@ -191,6 +193,15 @@ if [ "$sasaran" = "lokaujian" ]; then
 	fi
 	echo "verifikasi lokaujian-jadwal: denyut -> $denyut"
 	echo "verifikasi lokaujian-jadwal: LULUS, penjadwal menjalankan commit $commit"
+fi
+# LokaKelas (KONTRAK.md §9 "File volume", §11 "Backup coverage"): tanpa volume, berkas hilang pada
+# deploy berikutnya; dan berkas uji pemulihan harus ada supaya setiap backup memeriksa sekurangnya
+# satu berkas sungguhan. `berkas:uji` membuatnya bila belum ada, dan sesudah itu hanya memeriksa.
+if [ "$sasaran" = "lokakelas" ]; then
+	vol="$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/srv/berkas"}}{{.Name}}{{end}}{{end}}' lokakelas)"
+	[ "$vol" = "lokandita_lokakelas_berkas" ] || gagal "deploy lokakelas: /srv/berkas bukan volume lokandita_lokakelas_berkas ('$vol')"
+	echo "verifikasi lokakelas: /srv/berkas adalah volume $vol"
+	docker exec lokakelas php spark berkas:uji --no-header | grep '^berkas:uji ' || gagal "deploy lokakelas: berkas uji pemulihan tidak ada atau tidak utuh"
 fi
 # Image lama aplikasi ini tidak dipakai lagi; kembali ke versi lama = checkout lalu deploy.
 docker images --format '{{.Repository}}:{{.Tag}}' "lokandita/$sasaran" \

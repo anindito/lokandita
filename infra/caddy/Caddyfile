@@ -86,3 +86,7 @@ lokakode.{$DOMAIN} {
 lokaujian.{$DOMAIN} {
 	import situs lokaujian
 }
+
+lokakelas.{$DOMAIN} {
+	import situs lokakelas
+}

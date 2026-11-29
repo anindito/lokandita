@@ -24,7 +24,7 @@ bersih() {
 trap bersih EXIT
 
 echo "A. kontainer, jaringan, port (§9)"
-for c in caddy mysql redis auth lokakode portal lokaujian; do
+for c in caddy mysql redis auth lokakode portal lokaujian lokakelas; do
 	sama "$c berjalan" "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null || echo tidak-ada)" "true"
 done
 jaringan() { docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$1" | xargs -n 1 | sort | xargs; }
@@ -75,6 +75,30 @@ sama "denyut penjadwal membawa commit HEAD" "$(denyut_jadwal | jq -r '.commit' 2
 sama "denyut penjadwal ditulis kontainer yang berjalan" "$(denyut_jadwal | jq -r '.nama' 2>/dev/null | cut -d: -f1)" "$(docker inspect -f '{{.Config.Hostname}}' lokaujian-jadwal)"
 sama "penjadwal tidak melayani HTTP" "$(docker exec lokaujian-jadwal sh -c 'curl -s -o /dev/null --max-time 2 -w "%{http_code}" http://127.0.0.1:8080/healthz || true')" "000"
 
+echo "A5. volume berkas LokaKelas (§9 \"File volume\") dan batas unggah (§10)"
+# Tes ini TIDAK menulis apa pun ke volume berkas: berkas di sana tidak pernah dihapus.
+berkas() { docker inspect -f '{{range .Mounts}}{{if eq .Destination "/srv/berkas"}}{{.Name}}{{end}}{{end}}' "$1" 2> /dev/null || true; }
+sama "lokakelas: /srv/berkas adalah volume" "$(berkas lokakelas)" "lokandita_lokakelas_berkas"
+sama "lokakelas tidak memasang /srv/media" "$(volume lokakelas)" ""
+for c in caddy mysql redis auth lokakode portal lokaujian lokaujian-jadwal; do
+	sama "$c tanpa volume berkas" "$(docker inspect -f '{{range .Mounts}}{{.Name}} {{.Source}} {{.Destination}}{{"\n"}}{{end}}' "$c" | grep -c -e berkas || true)" "0"
+done
+for c in auth lokakode portal lokaujian lokaujian-jadwal; do
+	sama "$c: image-nya tidak punya /srv/berkas" "$(docker exec "$c" sh -c 'test -e /srv/berkas && echo ada || echo tidak-ada')" "tidak-ada"
+	sama "$c: batas unggah tetap" "$(docker exec "$c" php -r 'echo ini_get("upload_max_filesize"), " ", ini_get("post_max_size");')" "24M 25M"
+done
+sama "lokakelas: batas unggah" "$(docker exec lokakelas php -r 'echo ini_get("upload_max_filesize"), " ", ini_get("post_max_size");')" "64M 128M"
+sama "lokakelas: /srv/berkas milik www-data, tertutup bagi yang lain" "$(docker exec lokakelas stat -c '%U %a' /srv/berkas)" "www-data 750"
+sama "lokakelas: www-data bisa menulis ke /srv/berkas" "$(docker exec lokakelas sh -c 'test -w /srv/berkas && echo ya || echo tidak')" "ya"
+sama "lokakelas: berkas uji pemulihan ada, hanya-baca" "$(docker exec lokakelas stat -c '%a %s' /srv/berkas/00/00000000000000000000000000000000 2>&1)" "440 65"
+# /srv/berkas tidak disebut konfigurasi Apache mana pun, dan berkas yang ADA di sana tidak terjawab.
+sama "lokakelas: Apache tidak mengenal /srv/berkas" "$(docker exec lokakelas sh -c 'grep -rl "srv/berkas" /etc/apache2 | wc -l')" "0"
+for jalur in /berkas/00/00000000000000000000000000000000 /media/00/00000000000000000000000000000000 /srv/berkas/00/00000000000000000000000000000000 /berkas/ /media/; do
+	k="$(docker exec lokakelas curl -s -o /tmp/tes-infra-berkas -w '%{http_code}' -H 'X-Forwarded-Proto: https' "http://127.0.0.1:8080$jalur")"
+	if { [ "$k" = "403" ] || [ "$k" = "404" ]; } && ! docker exec lokakelas grep -q 'berkas uji pemulihan' /tmp/tes-infra-berkas; then ok "lokakelas GET $jalur -> $k, bukan isi berkas"; else tidak "lokakelas GET $jalur -> $k"; fi
+done
+sama "pengguna $(id -un) tidak bisa membaca direktori volume di host" "$(ls "$(docker volume inspect -f '{{.Mountpoint}}' lokandita_lokakelas_berkas)" > /dev/null 2>&1 && echo terbaca || echo ditolak)" "ditolak"
+
 echo "B. /healthz dan commit (§11)"
 for a in "${APLIKASI[@]}"; do
 	sama "$a /healthz" "$(docker exec "$a" curl -fsS --max-time 3 http://127.0.0.1:8080/healthz 2>&1 || true)" "{\"app\":\"$a\",\"commit\":\"$head\"}"
@@ -92,7 +116,7 @@ else
 fi
 
 echo "C. HTTP antar-kontainer (§5, §9)"
-for a in lokakode portal lokaujian; do
+for a in lokakode portal lokaujian lokakelas; do
 	sama "$a -> http://auth-internal:8080/healthz" "$(docker exec "$a" sh -c 'curl -fsS --max-time 3 "$AUTH_INTERNAL_URL/healthz"' 2>&1 | jq -r .app 2>&1 || true)" "auth"
 done
 if docker exec caddy sh -c 'nc -z -w 3 mysql 3306' > /dev/null 2>&1; then tidak "caddy bisa mencapai mysql"; else ok "caddy tidak bisa mencapai mysql"; fi
@@ -130,6 +154,7 @@ PHP
 sama "auth" "$(uji_db auth lokakode)" "identity tulis-test-ok lain-ditolak-1142 +00:00"
 sama "lokakode" "$(uji_db lokakode identity)" "lokakode tulis-test-ok lain-ditolak-1142 +00:00"
 sama "portal" "$(uji_db portal identity)" "portal tulis-test-ok lain-ditolak-1142 +00:00"
+sama "lokakelas" "$(uji_db lokakelas roster)" "lokakelas tulis-test-ok lain-ditolak-1142 +00:00"
 
 echo "F. Redis: wajib kata sandi, terjangkau dari tiap aplikasi"
 for a in "${APLIKASI[@]}"; do
@@ -191,12 +216,12 @@ kode() { curl -sS -o /dev/null --max-time 15 -w '%{http_code}' "$1" 2>&1 || true
 harapan_host() { if sudah_buka "$1"; then echo 200; else echo 503; fi; }
 keadaan_host() { if sudah_buka "$1"; then echo dibuka; else echo pemeliharaan; fi; }
 declare -A sebelum
-for a in lokakode portal lokaujian; do sebelum[$a]="$(kode "https://$(host_aplikasi "$a")/healthz")"; done
+for a in lokakode portal lokaujian lokakelas; do sebelum[$a]="$(kode "https://$(host_aplikasi "$a")/healthz")"; done
 infra/pemeliharaan.sh auth off > /dev/null
 sleep 1
 sama "auth dibuka: https://$h/healthz" "$(curl -sS --max-time 15 "https://$h/healthz" 2>&1 | jq -r .app 2>&1 || true)" "auth"
 sama "auth dibuka: /internal/x tetap 404 dari internet" "$(kode "https://$h/internal/x")" "404"
-for a in lokakode portal lokaujian; do
+for a in lokakode portal lokaujian lokakelas; do
 	sesudah="$(kode "https://$(host_aplikasi "$a")/healthz")"
 	sama "auth dibuka: $a ($(keadaan_host "$a")) menjawab sesuai benderanya" "$sesudah" "$(harapan_host "$a")"
 	sama "auth dibuka: jawaban $a tidak berubah" "$sesudah" "${sebelum[$a]}"

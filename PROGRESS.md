@@ -2517,3 +2517,55 @@ Open:
 - Everything listed as open after A2, A1 and U6 is still open.
 
 Next: LokaKelas stage K1 (contract and skeleton), in a fresh session. Not started.
+
+## LokaKelas K1 — contract and skeleton (2026-11-29)
+
+**State: deployed at `2c62707` on branch `k1-lokakelas`, behind the maintenance page. The owner's gate has not been run; there is no tag `lokakelas-k1` yet.**
+
+The owner approved the plan with one change: **no automatic copy off the server** — he downloads the backups by hand from time to time. Everything else in the plan was approved (a permanent test file in the production volume, the backup store readable by `deploy`, 64M/128M upload limits for LokaKelas only, disk thresholds 30 GB warning / 15 GB failure).
+
+What exists now:
+
+- `apps/lokakelas`: a CodeIgniter 4 skeleton — `/healthz`, a landing page, `/beranda` behind the login filter, texts in `id`, `en`, `ar`. **No tables, no migrations, no feature.** It reads identity through `identity_reader` and the roster through the five `roster_*` views as `roster_reader`; `lokakelas_app` has rights on `lokakelas` and `lokakelas_test` only.
+- The file volume `lokandita_lokakelas_berkas`, mounted at `/srv/berkas` in the `lokakelas` container and nowhere else. `Penyimpanan` writes a file once under a random key. One permanent test file (`00/000…0`, 65 bytes of fixed text, not user data) is in the production volume; `php spark berkas:uji` checks it.
+- LokaAuth: `app_access.app` accepts `lokakelas` (migration `2026-11-29-000001`, value appended to the ENUM), `SERVICE_TOKEN_LOKAKELAS`, `ALLOWED_HOSTS` includes the LokaKelas host. The account import does **not** grant `lokakelas`. No account has `lokakelas` access.
+- Infra: Caddy host, compose service, `deploy.sh`, `smoke.sh` checks 22–29, `tes.sh`, `tes-infra.sh` section A5, `mysql-init.sh`, per-app PHP limits.
+- Backup: the dump includes `lokakelas`; files are backed up incrementally (store `BACKUP_DIR/berkas-lokakelas/` + `INDEKS` + a list per backup). `uji-restore.sh` checks them; `tes-cadangan-berkas.sh` tests the failure cases on a temporary volume.
+- `KONTRAK.md`: the additions of `SPEC-LOKAKELAS.md` §19, in the same commit as the code. `DECISIONS.md`: five entries. `docs/RESTORE.md`: the store, the manual download, the restore commands.
+
+Evidence (commands run by the agent on 2026-11-29):
+
+- Tests before deploy, `infra/tes.sh <app>`: auth `OK (133 tests, 3134 assertions)`; lokakelas `OK (47 tests, 316 assertions)`; lokaujian `OK (127 tests, 14445 assertions)`; portal `OK (104 tests, 15000 assertions)`; lokakode `OK (269 tests, 16552 assertions)`; judge `262 passed`. The counts of lokakode, lokaujian and portal are the same as before K1; auth has one more test, judge three more.
+- **One failure on the way, fixed:** `Tests\Login\Merek` failed in the first auth run, because LokaAuth's CSP `form-action` list is built from `ALLOWED_HOSTS` and now ends with `https://lokakelas.lokandita.com`. That is a real change of a header LokaAuth sends, it follows from the contract, and the expected value in the test was updated. The CSP of the other apps does not use `ALLOWED_HOSTS`.
+- Before deploy: every judge job `DONE` (two submissions of 2026-11-24 are `MENUNGGU` with their job `DONE` — the known unsettled case), 0 exam attempts open, 0 sessions seen in the last 60 minutes. Sunday 14:20 WIB.
+- Deploy order: `infra` → `lokakelas` → `backup.sh` + `uji-restore.sh` → `auth` → `lokakode` → `portal` → `lokaujian` → `judge`. Each `deploy.sh` ended `SELESAI` with `/healthz` (or the heartbeat) showing `2c62707`.
+- **Unchanged behaviour of the live apps:** SHA-256 of every file in the images of `lokakode`, `portal` and `lokaujian` before and after: the only files that differ are `vendor/lokandita/auth/src/Aplikasi.php` (one more name in a lookup table used with the app's own code) and `vendor/lokandita/auth/tests/ClientAppTest.php`. PHP limits in those images: `upload_max_filesize 24M`, `post_max_size 25M`, as before; the list of ini files is identical. `auth` differs in the files of the LokaAuth change above.
+- `curl https://lokakelas.lokandita.com/` → `HTTP/2 503`, `retry-after: 3600`, title "Lokandita — sedang disiapkan"; `/healthz` from outside → 503. `infra/pemeliharaan.sh status` → the four old hosts `DIBUKA`, `lokakelas.lokandita.com pemeliharaan (503)`. The first request, seconds after the Caddy reload, failed with a TLS error while the certificate was being issued; it was issued within ten seconds.
+- `infra/smoke.sh` → `140 lulus, 0 gagal, 0 belum aktif`. Checks 22–29 include: LokaKelas reaches LokaAuth's internal API with its own token (422; wrong token 401; password reset 403 `app_not_allowed`); reads the five roster views (1, 3, 11, 11, 238 rows) and cannot write; schema `lokakelas` holds no roster copy; `lokakelas_app` is refused in every other schema (1142); 9 containers inspected, only `lokakelas` mounts the file volume; limits 64M/128M in LokaKelas and 24M/25M elsewhere; 86 GB free.
+- `docker inspect` of every running container: the volume appears in `lokakelas` only. Judge: three new tests with a real hostile program — it cannot see `/srv/berkas` or the volume's host path, the worker passes exactly one `--volume`, and user `deploy` cannot read the volume's directory.
+- `infra/tes-infra.sh` → `131 lulus, 0 gagal`. `infra/tes-cadangan-berkas.sh` → `38 lulus, 0 gagal` (a changed byte, a missing file and a foreign name each make the check fail).
+- `infra/backup.sh` → `lokandita-20261129-072122`, "1 berkas LokaKelas (65 byte) terdaftar; 1 baru disalin ke gudang". `infra/uji-restore.sh` → `LULUS — 76 skema/tabel pulih …; 12 berkas foto, 1 berkas gambar soal dan 1 berkas LokaKelas pulih`; the test file was copied out of the store and equals the fixed text and the live volume.
+- `identity.app_access`: column is `enum('portal','lokakode','lokaujian','lokasiber','lokakelas')`; rows per app 241 / 241 / 241 / 239, none for `lokakelas`.
+
+Not done, not verified:
+
+- **No browser saw the two pages** (landing, `/beranda`): not in Arabic/RTL, not in dark mode, not on a phone. The Arabic texts were not read by a speaker.
+- **`/beranda` after login is proven by tests only.** No account has `lokakelas` access and the host is in maintenance, so no real login was made.
+- **No real upload exists.** The 64M/128M limits are PHP settings read back from the container; no 64 MB request was sent through Caddy. `max_input_time` and upload duration are unmeasured. Upload comes in K3.
+- `uji-restore.sh` **skips** the row-to-file check and says so: the table `lokakelas.dokumen` does not exist until K3. Today it proves the list against the store and the volume only.
+- The restore of files into a volume was run on a temporary volume (`tes-cadangan-berkas.sh`), never on the production volume.
+- The backups and the file store are on the same disk as the data. Nothing leaves the server unless the owner downloads it.
+- The branch `k1-lokakelas` is pushed and deployed but not merged into `main`.
+
+Owner's gate for K1:
+
+1. Open `https://lokakelas.lokandita.com/` → the maintenance page. LokaKode, LokaUjian, the Portal and login work as before.
+2. Read the diff of `KONTRAK.md` and `DECISIONS.md`.
+3. Download once, to see that it works: the newest `lokandita-<date>` folder **and** `/srv/lokandita-data/backups/berkas-lokakelas/` (`docs/RESTORE.md`).
+4. Say when the branch may be merged and tagged `lokakelas-k1`. Do not open the host; nothing is behind it yet.
+
+Open, the owner's, before K2: which accounts get `lokakelas` access (`SPEC-LOKAKELAS.md` §17 point 8); course content per academic year (§18 point 6).
+
+Next: the owner's gate, then K2 in a fresh session. Not started.
+
+**2026-11-29, later — closed on the owner's instruction.** "merge and tag now": `k1-lokakelas` merged into `main`, tag `lokakelas-k1`. The owner did not report the gate items one by one; the instruction is what is recorded. The containers still run `2c62707`; the commits after it hold documents only, so smoke check 0 fails until the next deploy. The two decisions for K2 are answered and written into `SPEC-LOKAKELAS.md` (§17 point 8, §18 point 6) and `DECISIONS.md`: `lokakelas` access for superadmin and dosen accounts (not granted yet — K2; students have none); course content per academic year, with a copy of materials from the previous year (the agent's reading, to confirm in K2's plan). LokaKelas stays in maintenance.

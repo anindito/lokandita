@@ -12,7 +12,14 @@ namespace App\Libraries;
  */
 final class UserAdmin
 {
-    public const APPS = ['portal', 'lokakode', 'lokaujian', 'lokasiber'];
+    public const APPS = ['portal', 'lokakode', 'lokaujian', 'lokasiber', 'lokakelas'];
+
+    /**
+     * Akses yang diberikan impor akun kepada baris tanpa kolom apps. `lokakelas` sengaja TIDAK
+     * ikut: siapa yang mendapat akses LokaKelas belum diputuskan pemilik (SPEC-LOKAKELAS.md §17
+     * butir 8); sampai itu diputuskan, akses itu hanya diberikan dengan sengaja oleh superadmin.
+     */
+    public const APPS_IMPOR = ['portal', 'lokakode', 'lokaujian', 'lokasiber'];
 
     public const PERAN = ['superadmin', 'dosen', 'mahasiswa'];
 

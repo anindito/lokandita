@@ -9,7 +9,7 @@ namespace Lokandita\Auth;
  */
 final class Aplikasi
 {
-    private const NAMA = ['auth' => 'Akun Lokandita', 'lokakode' => 'LokaKode', 'lokaujian' => 'LokaUjian', 'portal' => 'Lokandita'];
+    private const NAMA = ['auth' => 'Akun Lokandita', 'lokakode' => 'LokaKode', 'lokaujian' => 'LokaUjian', 'lokakelas' => 'LokaKelas', 'portal' => 'Lokandita'];
 
     public static function kode(): string
     {

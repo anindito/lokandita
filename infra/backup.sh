@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # Backup harian (SPEC.md §16): semua skema aplikasi + semua .env + foto unggahan Portal
-# + gambar soal LokaUjian.
-# Hasil: $BACKUP_DIR/lokandita-YYYYmmdd-HHMMSS/{db.sql.gz,env.tar.gz,media.tar.gz,media-lokaujian.tar.gz,SHA256SUMS}
-# Backup yang lebih tua dari BACKUP_RETENTION_DAYS hari dihapus.
+# + gambar soal LokaUjian + berkas LokaKelas.
+# Hasil: $BACKUP_DIR/lokandita-YYYYmmdd-HHMMSS/{db.sql.gz,env.tar.gz,media.tar.gz,media-lokaujian.tar.gz,
+#        berkas-lokakelas.daftar,SHA256SUMS}
+#        $BACKUP_DIR/berkas-lokakelas/   gudang berkas LokaKelas: setiap berkas SATU kali, inkremental
+#                                        (infra/lib-berkas.sh). Sebuah backup = direktorinya + gudang ini.
+# Backup yang lebih tua dari BACKUP_RETENTION_DAYS hari dihapus; isi gudang TIDAK PERNAH dihapus.
 #
 # Isi backup: data pribadi dan rahasia (termasuk INSTANCE_SECRET dan
 # SEB_ENCRYPTION_KEY). Direktori bermode 700 dan TIDAK dienkripsi.
-# Backup berada di disk yang sama dengan datanya.
+# Backup berada di disk yang sama dengan datanya, dan TIDAK ada salinan otomatis ke luar server:
+# pemilik mengunduhnya sendiri dari waktu ke waktu (keputusannya, 2026-11-29; docs/RESTORE.md).
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+source "$AKAR/infra/lib-berkas.sh"
 umask 077
 
 ENV="$AKAR/infra/.env"
@@ -26,7 +31,7 @@ echo "[$(date -u +%FT%TZ)] backup -> $tujuan"
 # dan keduanya hanya bisa dipulihkan bersama.
 docker exec mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysqldump -uroot \
 	--single-transaction --routines --events --triggers --set-gtid-purged=OFF \
-	--databases identity roster lokakode portal lokaujian' | gzip > "$tujuan/db.sql.gz"
+	--databases identity roster lokakode portal lokaujian lokakelas' | gzip > "$tujuan/db.sql.gz"
 
 # mysqldump menulis baris ini hanya bila selesai tanpa terputus.
 zcat "$tujuan/db.sql.gz" | tail -n 1 | grep -q '^-- Dump completed' \
@@ -52,11 +57,23 @@ docker exec lokaujian tar -C /srv/media -czf - . > "$tujuan/media-lokaujian.tar.
 	|| gagal "volume gambar LokaUjian tidak dapat dibaca; backup di $tujuan tidak lengkap"
 jumlah_gambar="$(tar -tzf "$tujuan/media-lokaujian.tar.gz" | grep -c -v '/$' || true)"
 
-(cd "$tujuan" && sha256sum db.sql.gz env.tar.gz media.tar.gz media-lokaujian.tar.gz > SHA256SUMS)
+# Berkas LokaKelas (KONTRAK.md §9 "File volume", §11 "Backup coverage"): hanya berkas yang BARU
+# sejak backup terakhir disalin ke gudang; daftar backup ini menyebut setiap berkas yang ada di
+# volume sekarang. Dump di atas diambil lebih dulu dan berkas tidak pernah dihapus, jadi setiap
+# berkas yang disebut dump itu ada di daftar ini.
+cadang_berkas lokakelas "$dir/berkas-lokakelas" "$tujuan/berkas-lokakelas.daftar" \
+	|| gagal "berkas LokaKelas tidak tercadangkan; backup di $tujuan tidak lengkap"
+
+(cd "$tujuan" && sha256sum db.sql.gz env.tar.gz media.tar.gz media-lokaujian.tar.gz berkas-lokakelas.daftar > SHA256SUMS)
 echo "  db.sql.gz    $(stat -c %s "$tujuan/db.sql.gz") byte"
 echo "  env.tar.gz   $(stat -c %s "$tujuan/env.tar.gz") byte, ${#berkas_env[@]} berkas .env"
 echo "  media.tar.gz $(stat -c %s "$tujuan/media.tar.gz") byte, $jumlah_media berkas foto"
 echo "  media-lokaujian.tar.gz $(stat -c %s "$tujuan/media-lokaujian.tar.gz") byte, $jumlah_gambar berkas gambar soal"
+echo "  berkas-lokakelas.daftar $BERKAS_JUMLAH berkas LokaKelas ($BERKAS_BYTE byte) terdaftar; $BERKAS_BARU baru disalin ke gudang"
+echo "  gudang berkas LokaKelas: $(du -sh "$dir/berkas-lokakelas" | cut -f 1), $(wc -l < "$dir/berkas-lokakelas/INDEKS") berkas"
+echo "  disk: $(df -BG --output=avail "$dir" | tail -n 1 | tr -d ' ') bebas"
+echo "  PERINGATAN: backup ini dan gudang berkas berada di disk yang SAMA dengan datanya, dan tidak ada"
+echo "              salinan otomatis ke luar server. Unduh $tujuan DAN $dir/berkas-lokakelas secara berkala."
 
 # Retensi.
 find "${dir:?}" -maxdepth 1 -type d -name 'lokandita-????????-??????' -mtime "+$hari" -print -exec rm -rf {} + \

@@ -139,7 +139,7 @@ return [
         'emailGanda'           => 'Email ini muncul lebih dari sekali di berkas.',
         'peran'                => 'Peran harus dosen atau mahasiswa (atau superadmin lewat form).',
         'superadminLewatImpor' => 'Superadmin tidak bisa dibuat lewat impor. Buat lewat form Tambah pengguna.',
-        'apps'                 => 'Nama aplikasi tidak dikenal. Yang dikenal: portal, lokakode, lokaujian, lokasiber.',
+        'apps'                 => 'Nama aplikasi tidak dikenal. Yang dikenal: portal, lokakode, lokaujian, lokasiber, lokakelas.',
         'diriSendiri'          => 'Anda tidak bisa mengubah peran atau status akun Anda sendiri.',
         'superadminTerakhir'   => 'Ini satu-satunya superadmin yang aktif, jadi tidak bisa dinonaktifkan atau diturunkan.',
         'status'               => 'Status tidak dikenal.',
