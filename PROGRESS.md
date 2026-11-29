@@ -1,6 +1,8 @@
 # Progress
 
-**Platform stage A1 — the roster in the core schema `roster` (`KONTRAK.md` §18) — closed on 2026-11-28, tags `tahap-a1` on `c9b5eac` (the deployed commit) and `roster-a1` on the commit that holds this entry. The owner sent the gate report with its three blanks unfilled; the agent filled the two it could measure (enrolments 235 → 238 explained, smoke 99 pass, 0 fail) and checked the backup and the four exams; **the browser items are the owner's statement, not seen by the agent, and "anything that looked wrong" was left blank.** See "Gate result for stage A1" at the end of this file. Next: A2, not started.**
+**Platform stage A2 — only Akun Lokandita writes the roster (`KONTRAK.md` §18 "Management screens") — closed on 2026-11-29 after the owner's gate, tag `tahap-a2` on `217b141` (the deployed commit); `a2-roster` is merged into `main`. The browser items of the gate are the owner's statement, not seen by the agent. The commit that holds this entry was not redeployed (text only), so `infra/smoke.sh` check 0 fails until the next deploy. See "Gate result for stage A2" at the end of this file. Next: LokaKelas K0 (`LOKAKELAS-PLAN.md`), not started.**
+
+**Platform stage A1 — the roster in the core schema `roster` (`KONTRAK.md` §18) — closed on 2026-11-28, tags `tahap-a1` on `c9b5eac` (the deployed commit) and `roster-a1` on the commit that holds this entry. The owner sent the gate report with its three blanks unfilled; the agent filled the two it could measure (enrolments 235 → 238 explained, smoke 99 pass, 0 fail) and checked the backup and the four exams; **the browser items are the owner's statement, not seen by the agent, and "anything that looked wrong" was left blank.** See "Gate result for stage A1" at the end of this file.**
 
 **LokaUjian stage U6 — readiness (`SPEC-LOKAUJIAN.md` §14, §15) — **closed on the owner's instruction on 2026-11-28: all five components are deployed at the commit that holds this entry, `lokaujian.lokandita.com` is open, the Portal card is a link, and the tag `lokaujian-u6` goes on that commit once smoke passes there.** The gate passed on 2026-11-27: 110 simulated students at once, 8,872 saves confirmed, none lost; again with the app restarted mid-exam; restore test passed. MySQL's connection limit is 500 (it was hit at 151 by 250 simulated students, and by a real LokaKode class on 2026-11-23). Owner's decisions: answers are kept (privacy page says so), all 241 accounts keep access. **Closed with the owner's own checks NOT done** (Arabic and dark-mode screenshots, Excel, a scored exam, reopening, correction, release in SEB, `/audit`, `/data-saya`), and four test exams still published in production. See "LokaUjian U6", "Load test results and what followed" and "LokaUjian U6 closed on the owner's instruction" at the end of this file.**
 
@@ -2466,3 +2468,20 @@ Not verified by the agent (no account, no browser): the redirect of a logged-in 
 For LokaKelas: a new reader needs no new grant or view (`ROSTER_READER_DSN`). Two things it must know: an empty class can be deleted in Akun although a reader has stored something for it (a reader has no foreign key); and a reader that caches by class must key its cache on the enrolments' state or keep it short, as LokaKode's leaderboard now does.
 
 Open: the owner's gate; then tag `tahap-a2`, merge of `a2-roster`, and "A2 done" in `LOKAKELAS-PLAN.md`. Unused language keys of the removed LokaKode screens are still in `Kode.php`.
+
+### Gate result for stage A2 (2026-11-29, about 12:30 WIB)
+
+The owner's answers in the session, to the five items the agent could not see for lack of an account:
+
+1. Old LokaKode addresses as superadmin: "it opened the pages" (the pages under `auth.lokandita.com/admin/`).
+2. Read-only class and course pages: no management buttons. The owner first wrote "no password reset in superadmin"; after being told the button is in the last column of the student table on `/kelas/3`, wrote "reset sandi is there". Whether the pages were also opened as a dosen was not said.
+3. Copied history on `/admin/audit`: "okay".
+4. Enrolling from a list, withdrawing, graduating and undo: "okay".
+5. Arabic right-to-left and dark mode: "lulus". The Arabic of the fifteen new sentences is still not read by an Arabic speaker.
+
+Measured by the agent on 2026-11-29 (counts and states only):
+
+- `infra/smoke.sh` → `smoke: 103 lulus, 6 gagal, 0 belum aktif`. All six are the commit check: `auth`, `lokakode`, `portal`, `lokaujian`, the judge worker and the LokaUjian scheduler answer `217b141` while `HEAD` was `0ffc491`, a `PROGRESS.md`-only commit that was not deployed. Every other check passes.
+- For item 2: the deployed view has the button (`docker exec lokakode grep -c "reset-sandi" app/Views/kelas_lihat.php` → `2`); class 3 has 26 enrolments `AKTIF`, none without an account; `infra/tes.sh lokakode --filter ResetSandiTest` → `OK (5 tests, 80 assertions)`, one of which finds the button on the class page as pengajar, pengampu and superadmin. No code was changed.
+
+Open after A2: unused language keys of the removed LokaKode screens are still in `Kode.php`. Everything listed as open after A1 and U6 is still open.

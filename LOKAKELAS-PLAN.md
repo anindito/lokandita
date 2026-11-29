@@ -166,7 +166,7 @@ Ini risiko utama LokaKelas di VPS yang ada. Perkiraan kasar satu semester: 235 m
 | P1 | **Hubungan dengan sistem resmi kampus — Ditetapkan: tidak berkaitan.** LokaKelas berdiri sendiri; tidak ada sinkronisasi atau format khusus untuk SIAKAD | — |
 | P2 | **Ambang kehadiran** dan aturan Izin/Sakit yang berlaku di prodi | Menentukan rekap dan tanda peringatan |
 | P3 | **Masa retensi** kiriman tugas dan presensi | Teks privasi dan rencana penyimpanan |
-| P4 | Roster sudah di inti Lokandita (A1 dan A2 selesai) | LokaKelas membaca roster dari sana sejak awal, sehingga tidak perlu memindah view lagi |
+| P4 | Roster sudah di inti Lokandita (A1 dan A2 selesai — **A2 selesai 2026-11-29**, tag `tahap-a2`) | LokaKelas membaca roster dari sana sejak awal, sehingga tidak perlu memindah view lagi |
 
 ---
 
