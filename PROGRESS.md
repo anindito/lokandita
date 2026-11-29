@@ -2485,3 +2485,35 @@ Measured by the agent on 2026-11-29 (counts and states only):
 - For item 2: the deployed view has the button (`docker exec lokakode grep -c "reset-sandi" app/Views/kelas_lihat.php` → `2`); class 3 has 26 enrolments `AKTIF`, none without an account; `infra/tes.sh lokakode --filter ResetSandiTest` → `OK (5 tests, 80 assertions)`, one of which finds the button on the class page as pengajar, pengampu and superadmin. No code was changed.
 
 Open after A2: unused language keys of the removed LokaKode screens are still in `Kode.php`. Everything listed as open after A1 and U6 is still open.
+
+## LokaKelas — specification and K0 (2026-11-29)
+
+A session of documents only, on the owner's instruction: no code, configuration, schema or container was changed, nothing was deployed, `KONTRAK.md` is unchanged. Decisions: `DECISIONS.md`, 2026-11-29.
+
+Done:
+
+- `SPEC-LOKAKELAS.md` written from `LOKAKELAS-PLAN.md` after the owner approved its outline: 19 sections, stages K0–K7 with K4b and the plan's gates unchanged, twelve conflicts with the repository (§18), thirteen points for the owner to confirm (§17), and what K1 adds to `KONTRAK.md` (§19).
+- The owner then answered the three points that blocked K1 (§18 points 1–3): files backed up incrementally with a copy off the server; the upload limit raised for LokaKelas only; K1 may change LokaAuth. They are written into the specification.
+
+Measured by the agent on 2026-11-29 (read-only; counts and sizes only, no row of a person):
+
+- Tags `tahap-a1` and `tahap-a2` exist; `GET /healthz` inside `auth`, `lokakode`, `portal` and `lokaujian` → commit `217b141`, the commit of `tahap-a2`. `infra/pemeliharaan.sh status` → all four hosts `DIBUKA`.
+- Schema `roster`, as MySQL root: six tables, five contract views with definer `auth_app` and the columns of `KONTRAK.md` §18; `roster_reader` has `SELECT` on the five views only. Rows: 1 / 3 / 11 / 11 / 238 (years, courses, classes, teachers, enrolments), 237 `AKTIF`, 236 students.
+- `df` → 145 GB, 58 GB used, 87 GB free. `du` of `BACKUP_DIR` → 216 MB in 55 backups, about 7.8 MB each. `docker system df` → about 17 GB of build cache, 12 GB of volumes and 4 GB of images reclaimable; **nothing was removed.**
+- MySQL: `max_connections` 500, `Threads_connected` 4, `Max_used_connections` 17 since the restart 35 hours earlier.
+- PHP in the running containers: `upload_max_filesize` 24M, `post_max_size` 25M.
+
+Not done, not verified:
+
+- **`infra/smoke.sh` was not run** — it creates a judge job and this session changed nothing. Its check 0 fails anyway until the next deploy: the containers run `217b141` and `HEAD` is ahead by commits that hold only documents.
+- The estimate of one semester (about 14 GB of files) rests on the plan's 10 tugas × 5 MB per student and on 2 GB of materi assumed by the agent; nothing measured.
+- No backup or restore test was made in this session.
+
+Open:
+
+- For K1's plan: the destination of the off-server copy of files; the values of the upload limit and how one image definition gives LokaKelas its own.
+- Before K2: course content per academic year (§18 point 6); which accounts get `lokakelas` access. Before K5: the Portal badge (§18 point 5). Before K6: P2, the attendance threshold. Before K7: P3, retention.
+- The thirteen points of §17 are written as the simplest behaviour and are the owner's to overrule.
+- Everything listed as open after A2, A1 and U6 is still open.
+
+Next: LokaKelas stage K1 (contract and skeleton), in a fresh session. Not started.

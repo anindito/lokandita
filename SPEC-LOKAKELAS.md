@@ -4,6 +4,8 @@ Product specification of **LokaKelas**, the online classroom of Lokandita: mater
 
 Written 2026-11-29 from `LOKAKELAS-PLAN.md` (revision 2 of 2026-11-27). Items marked *Ditetapkan* there are settled and applied here (§16). Items marked *Usulan* are accepted as written, except where they do not fit what exists in the repository and on the server: every such point is listed in §18 and is **not resolved in this file**. Points this file had to settle beyond the plan are listed in §17 for the owner to confirm. What stage K1 will add to `KONTRAK.md` is in §19; `KONTRAK.md` itself is unchanged.
 
+**Revised 2026-11-29 (2):** the owner answered §18 points 1, 2 and 3 ("do all your recommendations so I can start K1"): files are backed up incrementally, each file stored once, with a copy off the server; the PHP upload limit is raised for LokaKelas only; K1 may change LokaAuth. The three points stay listed in §18 with their answer; §14, §15 and §19 follow.
+
 Domain words are kept in Indonesian because they are the names users see: *pertemuan* (meeting), *materi* (material), *tugas* (assignment), *kiriman* (one submission), *tenggat* (deadline), *perpanjangan* (extension), *kelompok* (group), *set kelompok* (a set of groups of one class), *pengumuman* (announcement), *presensi* (attendance), *lembar presensi* (the attendance sheet of one class at one meeting), *dokumen* (one stored file).
 
 ---
@@ -304,8 +306,8 @@ Settled: there are group assignments, and groups are formed by students or by th
 **One semester of LokaKelas**, estimated: 236 students × about 10 tugas × about 5 MB ≈ 12 GB of kiriman, plus materi and old versions, assumed 2 GB — about **14 GB of files**. Uploaded files (PDF, Office, ZIP) do not shrink under gzip.
 
 - The files themselves fit: 14 GB of 87 GB free.
-- **They do not fit if they are backed up the way the picture volumes are** (a full archive in every backup): 14 nightly copies of 14 GB are about 196 GB. The disk would be full when the files reach about 5.8 GB — around week 6 or 7 of 16 at even growth, sooner with the backups made before deploys. This is §18 point 1 and must be settled before K1 writes the backup.
-- Stored once and backed up incrementally, files cost about twice their size: about 28 GB for the first semester.
+- **They do not fit if they are backed up the way the picture volumes are** (a full archive in every backup): 14 nightly copies of 14 GB are about 196 GB. The disk would be full when the files reach about 5.8 GB — around week 6 or 7 of 16 at even growth, sooner with the backups made before deploys. This is §18 point 1; the owner's answer of 2026-11-29 is the next line.
+- **Settled:** files are stored once in the backup and backed up incrementally, which costs about twice their size on this disk: about 28 GB for the first semester. A copy also goes off the server, because data and backups share one disk; where to is not named yet (§19).
 - Docker holds about 33 GB that is not in use (build cache, orphaned volumes, old images). Nothing was removed.
 
 **MySQL connections.** The server runs with `max_connections = 500` (since LokaUjian U6; `infra/smoke.sh` check 19), not the default 151. Measured: 4 connections at rest, a peak of 17 in the 35 hours since MySQL last started, 265 in the load test of 250 LokaUjian students. A request of LokaKelas holds up to three connections (own schema, `identity_reader`, `roster_reader`), so its 150 Apache workers can ask for 450. A deadline rush of one cohort of the size of that load test leaves about 235 free. An exam of that size **and** such a rush together would ask for about 530. Therefore:
@@ -353,7 +355,7 @@ The order K3–K6 is settled: materi, tugas (K4 individual, K4b group), pengumum
 | P2, attendance threshold and the rules for Izin/Sakit | **Open** — the owner's (§17 point 5) |
 | P3, retention of kiriman and attendance | **Open** — the owner's (§17 point 7) |
 
-P2 is needed before K6 and P3 before K7; neither blocks K1. The backup of files (§18 point 1) and the upload limit (§18 point 2) must be answered before K1.
+P2 is needed before K6 and P3 before K7; neither blocks K1. The backup of files (§18 point 1), the upload limit (§18 point 2) and the change to LokaAuth (§18 point 3) were answered by the owner on 2026-11-29; **K1 can start.** Still open and needed later: course content per academic year (§18 point 6) before K2, the Portal badge (§18 point 5) before K5.
 
 ## 16. Decisions applied
 
@@ -399,9 +401,9 @@ Points where an accepted *Usulan* of the plan, or a figure in it, does not fit w
 
 | # | The plan says | What exists | Consequence |
 |---|---|---|---|
-| 1 | §5: "Cadangan mencakup berkas, bukan hanya basis data" | `infra/backup.sh` writes each media volume as a **full** `tar.gz` into every backup (through `docker exec <app> tar`), 14 days kept, on the same disk as the data; `infra/uji-restore.sh` hashes the whole live volume | At about 14 GB of files this method needs about 196 GB of 87 GB free (§14). Files need another way of backup (stored once, incremental) or another place. Also: data and backups share one disk. **To answer before K1** |
-| 2 | L5: materi 50 MB, kiriman 20 MB, several files per kiriman | `infra/docker/app.Dockerfile`, shared by every app, sets `upload_max_filesize = 24M`, `post_max_size = 25M` (`max_file_uploads = 20`, `memory_limit = 128M`) | A 50 MB materi cannot reach the app, and two 20 MB files in one request are dropped by PHP before the app can answer. The limit must be raised for all apps or made per app. **To answer before K1** |
-| 3 | §1, §4: login through Akun Lokandita | `identity.app_access.app` is `ENUM('portal','lokakode','lokaujian','lokasiber')`; there is no `SERVICE_TOKEN_LOKAKELAS`; `ALLOWED_HOSTS` does not hold the host; `KONTRAK.md` §16 says `lokakelas` "is not a value of `app_access.app`" | K1 needs a LokaAuth migration on the `identity` schema, a new token and a redeploy of `auth`. Not a LokaKelas-only stage |
+| 1 | §5: "Cadangan mencakup berkas, bukan hanya basis data" | `infra/backup.sh` writes each media volume as a **full** `tar.gz` into every backup (through `docker exec <app> tar`), 14 days kept, on the same disk as the data; `infra/uji-restore.sh` hashes the whole live volume | At about 14 GB of files this method needs about 196 GB of 87 GB free (§14). Files need another way of backup (stored once, incremental) or another place. Also: data and backups share one disk. **Answered by the owner on 2026-11-29:** incremental, each file stored once, and a copy off the server. The destination of that copy is not named yet; K1 asks for it in its plan |
+| 2 | L5: materi 50 MB, kiriman 20 MB, several files per kiriman | `infra/docker/app.Dockerfile`, shared by every app, sets `upload_max_filesize = 24M`, `post_max_size = 25M` (`max_file_uploads = 20`, `memory_limit = 128M`) | A 50 MB materi cannot reach the app, and two 20 MB files in one request are dropped by PHP before the app can answer. The limit must be raised for all apps or made per app. **Answered by the owner on 2026-11-29:** for LokaKelas only; the other apps keep 24 MB / 25 MB |
+| 3 | §1, §4: login through Akun Lokandita | `identity.app_access.app` is `ENUM('portal','lokakode','lokaujian','lokasiber')`; there is no `SERVICE_TOKEN_LOKAKELAS`; `ALLOWED_HOSTS` does not hold the host; `KONTRAK.md` §16 says `lokakelas` "is not a value of `app_access.app`" | K1 needs a LokaAuth migration on the `identity` schema, a new token and a redeploy of `auth`. Not a LokaKelas-only stage. **Answered by the owner on 2026-11-29:** K1 may do it, at a quiet time and after a fresh backup |
 | 4 | §4: "Jalur unggah aman yang sudah ada (tipe dari isi, encode ulang, metadata dibuang)" | It exists twice, as `App\Libraries\Gambar` in `apps/portal` and in `apps/lokaujian`, for JPEG, PNG and WebP only, and not in the shared package | It can serve pictures. A PDF, PPTX, DOCX, XLSX or ZIP cannot be re-encoded: such files are stored as uploaded, with their metadata. A third copy of `Gambar`, or a move into the shared package, is a choice |
 | 5 | §2.4, §4: badge on the Portal, a card "Kelas saya" on `lokandita.com`; and §4: "Yang dibagikan ke aplikasi lain: tidak ada" | The Portal reads `identity` and its own schema only. The only channel between apps is app → LokaAuth on the `internal` network. `/beranda` of the Portal shows one card per app from `app_access` | A Portal badge needs something new in the contract (a read-only view for the Portal, or an internal endpoint of LokaKelas), which contradicts "nothing shared". K5 cannot build it without that decision |
 | 6 | §2.1: content at course level; "salin dari tahun akademik sebelumnya"; §8: tables keyed by `course_id` | `roster_courses` has no academic year: a course is the same row every year; only `roster_classes` carries `academic_year_id`. There is one academic year in the roster | Course-level content keyed by `course_id` alone would be shared by every year, and there would be nothing to copy from. It needs `academic_year_id` next to `course_id`, or another rule. The copy can be proven only with test fixtures until a second year exists |
@@ -414,11 +416,11 @@ Points where an accepted *Usulan* of the plan, or a figure in it, does not fit w
 
 ## 19. Tambahan KONTRAK.md
 
-What stage K1 adds to `KONTRAK.md`, in the same commit as the code. Nothing here is in `KONTRAK.md` yet. Items marked **(waits)** depend on a point of §18.
+What stage K1 adds to `KONTRAK.md`, in the same commit as the code. Nothing here is in `KONTRAK.md` yet. Since the owner's answers of 2026-11-29 no item waits for a decision; where a value or a method is left to K1's plan, the item says so.
 
 **§1 Repository layout.** `apps/lokakelas/` — CodeIgniter 4, LokaKelas (`SPEC-LOKAKELAS.md`); `SPEC-LOKAKELAS.md` in the list of root documents; the shared package is used by five apps.
 
-**§3 Identity.** `app_access.app` gains the value `lokakelas` (LokaAuth migration) **(waits, point 3)**.
+**§3 Identity.** `app_access.app` gains the value `lokakelas` (LokaAuth migration; approved by the owner, §18 point 3). It is run at a quiet time after a fresh backup, with `infra/deploy.sh auth`.
 
 **§4 Authentication and public routes.** App name `lokakelas` for filter `masuk`; account routes from `Routes::akun()`. Public routes of LokaKelas: `/` (a short page with the way in; with a `lokandita_sid` cookie it redirects to `/beranda`), `/robots.txt` (disallows everything), `/healthz`, `GET /bahasa/{id|en|ar}`. Every page is `noindex, nofollow`.
 
@@ -488,7 +490,7 @@ What stage K1 adds to `KONTRAK.md`, in the same commit as the code. Nothing here
 |---|---|---|
 | Materi, announcement attachment | **50 MB** | the app, with its own message |
 | Kiriman, feedback file | **20 MB** | the app, with the advice to send a link |
-| PHP (`upload_max_filesize`, `post_max_size`) | above the app's limits, so that a slightly larger file gets the app's message instead of being dropped | **(waits, point 2)**: for all apps or for `lokakelas` only, and the value |
+| PHP (`upload_max_filesize`, `post_max_size`) | above the app's limits, so that a slightly larger file gets the app's message instead of being dropped | **for `lokakelas` only** (§18 point 2); `auth`, `lokakode`, `portal` and `lokaujian` keep `24M` / `25M`. The values, and how one image definition gives one app its own, are in K1's plan |
 | Caddy | no request body limit today; none added | |
 
 **§11 Deploy.** `infra/deploy.sh lokakelas` builds, migrates, starts and verifies the commit at `/healthz` like the other apps; `infra/tes.sh lokakelas` builds `lokakelas_test`, `lokakode_test` and `roster_test` in the production layout and serves `auth-tes` and `lokakelas-tes`.
@@ -501,7 +503,7 @@ What stage K1 adds to `KONTRAK.md`, in the same commit as the code. Nothing here
 25. The way in, asked as in check 8: `GET /` without a cookie answers `200` with `noindex, nofollow` and a link to `/beranda`; `GET /beranda` redirects to `AUTH_LOGIN_URL` with `next` equal to that address.
 26. **The file volume:** `/srv/berkas` of the running `lokakelas` container is the volume `lokandita_lokakelas_berkas`; **no other running container has that volume or its host directory among its mounts**; no container with the label `lokandita.judge=true` has any mount of it; `GET /berkas/anything` and `/media/anything` of `lokakelas` answer `403` or `404`, never a file.
 27. The schema `lokakelas` exists; `lokakelas_app` has no privilege in any other schema.
-28. The upload limits in the running container are the ones this contract states **(waits, point 2)**.
+28. The upload limits in the running `lokakelas` container are the ones this contract states, and `upload_max_filesize` in the running `lokaujian` and `portal` containers is still `24M`.
 29. Free disk space is above a threshold, printed in GB — a warning line below it, a failure below a lower one (values set in K1).
 
 Check 12 (brand files, card order) gains `lokakelas`; check 19 (500 connections) is unchanged. In addition, the judge's isolation tests (`infra/tes.sh judge`) gain one case: a real hostile program inside a judge container tries to read `/srv/berkas` and the volume's host path and fails.
@@ -510,7 +512,9 @@ Check 12 (brand files, card order) gains `lokakelas`; check 19 (500 connections)
 
 - `infra/backup.sh` dumps `lokakelas` with the other schemas, after `roster`, and includes `apps/lokakelas/.env`.
 - **Files are part of every backup**: every file named by a `dokumen` row of the dump can be restored from that backup. The dump is taken first and files are never deleted, as with the picture volumes.
-- **How the files are written (waits, point 1):** not as a full archive per backup. K1 proposes the method and the place, with its measured cost, before writing it.
+- **How the files are written** (§18 point 1, settled): **incrementally, each file stored once** — not as a full archive per backup. A file is written once under a random name and never changes, so a backup adds only the files that are new since the last one, and every backup still restores every file its dump names. The 14-day retention removes old dumps, never a file that a kept dump names.
+- **A copy off the server** is part of the backup. The destination is the owner's to name; K1 asks for it in its plan and builds nothing that sends personal data anywhere before that. Until it exists, `infra/backup.sh` says in its output that the files have no copy outside this disk.
+- K1's plan gives the tool and the measured cost before writing it.
 - `infra/uji-restore.sh` restores `lokakelas`, refuses any file whose name is not a random key, and checks every row of the restored `dokumen` table against its file (size and SHA-256). It fails when a table whose rows are never deleted (`kiriman`, `presensi`, `dokumen`, `log_audit`) holds more rows in the backup than live.
 - `docs/RESTORE.md` gains the section for LokaKelas's files.
 
