@@ -2569,3 +2569,5 @@ Open, the owner's, before K2: which accounts get `lokakelas` access (`SPEC-LOKAK
 Next: the owner's gate, then K2 in a fresh session. Not started.
 
 **2026-11-29, later — closed on the owner's instruction.** "merge and tag now": `k1-lokakelas` merged into `main`, tag `lokakelas-k1`. The owner did not report the gate items one by one; the instruction is what is recorded. The containers still run `2c62707`; the commits after it hold documents only, so smoke check 0 fails until the next deploy. The two decisions for K2 are answered and written into `SPEC-LOKAKELAS.md` (§17 point 8, §18 point 6) and `DECISIONS.md`: `lokakelas` access for superadmin and dosen accounts (not granted yet — K2; students have none); course content per academic year, with a copy of materials from the previous year (the agent's reading, to confirm in K2's plan). LokaKelas stays in maintenance.
+
+**2026-11-29, later still.** The owner added "lokakelas for mahasiswa too": `lokakelas` access goes to every account (superadmin, dosen, mahasiswa). Nothing is granted yet; K2 does it. Written into `SPEC-LOKAKELAS.md` §17 point 8 and `DECISIONS.md`.

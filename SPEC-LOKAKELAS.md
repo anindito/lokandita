@@ -390,7 +390,7 @@ P2 is needed before K6 and P3 before K7; neither blocks K1. The backup of files 
 | 5 | **P2 — attendance threshold** and how Izin and Sakit count | **Open.** Written as: a threshold per course, empty until the pengampu sets it, and no mark while it is empty; the percentage counts `HADIR` and `TERLAMBAT` as present and shows `IZIN` and `SAKIT` separately (§10) | K6 |
 | 6 | A full quota | Refuses new materi of that course, never a student's kiriman (§11) | K3 |
 | 7 | **P3 — retention** of kiriman and attendance | **Open.** Until decided, nothing is removed, as in LokaUjian (§13) | K7 |
-| 8 | Which accounts get `lokakelas` access | **Answered by the owner on 2026-11-29:** superadmin and dosen accounts. Students get none until he says so. Granted in K2, not before | K2 |
+| 8 | Which accounts get `lokakelas` access | **Answered by the owner on 2026-11-29:** superadmin and dosen accounts; later the same day: **mahasiswa too** — so every account, as in LokaUjian. Granted in K2, not before | K2 |
 | 9 | Links | `https` only, stored as typed, opened in a new tab (§6, §7) | K3 |
 | 10 | What is marked when there are several versions | The last kiriman before the deadline that applied; a late one only where late work is accepted (§7) | K4 |
 | 11 | Changing a mark after release | Allowed, audited with old and new value (§7) | K4 |
