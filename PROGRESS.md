@@ -2571,3 +2571,43 @@ Next: the owner's gate, then K2 in a fresh session. Not started.
 **2026-11-29, later — closed on the owner's instruction.** "merge and tag now": `k1-lokakelas` merged into `main`, tag `lokakelas-k1`. The owner did not report the gate items one by one; the instruction is what is recorded. The containers still run `2c62707`; the commits after it hold documents only, so smoke check 0 fails until the next deploy. The two decisions for K2 are answered and written into `SPEC-LOKAKELAS.md` (§17 point 8, §18 point 6) and `DECISIONS.md`: `lokakelas` access for superadmin and dosen accounts (not granted yet — K2; students have none); course content per academic year, with a copy of materials from the previous year (the agent's reading, to confirm in K2's plan). LokaKelas stays in maintenance.
 
 **2026-11-29, later still.** The owner added "lokakelas for mahasiswa too": `lokakelas` access goes to every account (superadmin, dosen, mahasiswa). Nothing is granted yet; K2 does it. Written into `SPEC-LOKAKELAS.md` §17 point 8 and `DECISIONS.md`.
+
+## LokaKelas K2 — access and structure (2026-11-30)
+
+Branch `k2-lokakelas`, code commit `45bf257`, deployed 2026-11-30 13:36–13:45 WIB. The host stays behind the maintenance page. **Not merged, not tagged: the owner's gate is open.**
+
+Built: login through LokaAuth; roles and class scope read from the roster (`roster_*` views as `roster_reader`, read only, nothing copied); home page for staff and for students; course page per academic year with pertemuan 1–16; schedule per class; copy of the pertemuan from an earlier academic year; audit log. Tables `log_audit`, `matkul_tahun`, `pertemuan`, `jadwal_pertemuan`. `KONTRAK.md` §25 and the changes to §3, §4, §9, §11, §12, §13, §18 are in the same commit. No upload, materi, tugas or presensi.
+
+Evidence:
+
+- `infra/tes.sh lokakelas` → `OK (73 tests, 3798 assertions)`. `MatriksAksesTest` fails when a route has no entry in the access matrix; `LingkupKelasTest` holds the cross-class cases (a pengajar with another class's id in the URL; a student with a class they are not enrolled in). `auth` → `OK (136 tests, 3199 assertions)`; `lokakode` → `OK (269 tests, 16503 assertions)`; `lokaujian` → `OK (127 tests, 14445 assertions)`; `portal` → `OK (104 tests, 15000 assertions)`; `judge` → `262 passed`.
+- Failures on the way: LokaKelas 6 tests in the first run (one real page bug: the staff class page overflowed at 360 px), 1 in the second; LokaAuth 1 (an old test assumed no account anywhere has `lokakelas`).
+- LokaKode's assertion count differs between runs with untouched code (16508 and 16552 in earlier entries, 16503 now). Which test varies was not looked for.
+- Quiet check before the deploy (13:34 WIB): 0 open attempts, 0 submissions in 60 minutes, 0 unfinished judge jobs. It was midday, not the evening named in the plan; the owner said "run".
+- `infra/cek-env.sh` → `LULUS`. `infra/backup.sh` before the deploy. `infra/deploy.sh` infra, lokakelas, auth, lokakode, portal, lokaujian, judge: each verified commit `45bf257…`.
+- **LokaKode, LokaUjian, Portal unchanged:** `git diff --stat lokakelas-k1..HEAD -- apps/lokakode apps/lokaujian apps/portal packages/lokandita-auth judge` prints nothing; `infra/sidik-tetap.sh` before the deploy, after the deploy and after the grant gives three identical files; Caddy, MySQL and Redis were not restarted (`docker ps`: up 10 days / 2 days); their containers were rebuilt from the same files and restarted once each.
+- `infra/smoke.sh` before the deploy: 135 passed, 12 failed (7 "old commit running", 5 "K2 not deployed"). After the deploy: `147 lulus, 0 gagal`. After the gate pass and the grant: `150 lulus, 0 gagal, 0 belum aktif`.
+- **Grant** (owner's "go" after the preview; backup `lokandita-20261130-064017` taken first): `docker exec auth php spark akses:beri lokakelas --oleh <superadmin> --jalankan` → `DITULIS: 241 baris akses lokakelas, 241 baris audit`. `app_access` 962 → 1203; `lokakelas` 0 → 241 (all enabled); other apps' rows 962 with checksum `2043258586575` before and after; `audit_log` 3537 → 3778. Second run: `DITULIS: 0`. The suspended student has a row too and still cannot log in.
+- `infra/backup.sh` after the grant → `backup SELESAI`; `infra/uji-restore.sh` → `LULUS — 80 skema/tabel pulih dan sama dengan yang hidup`.
+- Gate pass: `infra/pemeliharaan.sh lokakelas gerbang`; smoke check 32: right cookie reaches the app, wrong cookie and wrong link get 503. Without a pass `https://lokakelas.lokandita.com/` answers 503.
+
+Not done, not verified:
+
+- **No logged-in request was made in production.** Every page behind login is proven by tests only; the agent has no account. The owner's gate is the first real use.
+- **The copy from an earlier academic year cannot run in production**: the roster has one academic year. It is proven by `SalinTest` only.
+- The Arabic texts were not read by a speaker. No real phone saw the pages (headless Chromium at 360 px only).
+- An account created by a web import whose rows name their apps without `lokakelas` gets no access; smoke check 31 warns, and `akses:beri` can be repeated.
+- Every account now sees a "LokaKelas — Segera" card on the Portal home page.
+- `uji-restore.sh` still skips the row-to-file check (`lokakelas.dokumen` comes in K3).
+- Deviation from the plan: the gate pass is a secret file in the flag directory, not an environment variable (`DECISIONS.md`).
+
+Owner's gate for K2 (host closed; use the pass):
+
+1. In your terminal: `echo "https://lokakelas.lokandita.com/_gerbang/$(cat /srv/lokandita/infra/caddy/bendera/lokakelas.gerbang)"`. Open the link once in each browser profile used below (12 hours each). Do not share it.
+2. As a dosen who teaches one class: the home page shows only that dosen's classes and courses. Put another class's id in `/kelas/<id>` → "tidak ditemukan".
+3. As a student (another profile): the home page shows only the classes the student is enrolled in. Another class's id → "tidak ditemukan"; `/mata-kuliah/…` and `/audit` → refused.
+4. As superadmin or pengampu: prepare one course, change one pertemuan, set one schedule on a class, and see the rows in `/audit`.
+5. LokaKode and LokaUjian work as before.
+6. Say when the branch may be merged and tagged `lokakelas-k2`. To withdraw the pass: `infra/pemeliharaan.sh lokakelas gerbang-cabut`.
+
+Next: the owner's gate. K3 not started.
