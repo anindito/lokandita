@@ -705,6 +705,50 @@ else
 	ok "ruang disk bebas $bebas GB (peringatan di bawah 30 GB, gagal di bawah 15 GB)"
 fi
 
+# ---- LokaKelas tahap K2 (SPEC-LOKAKELAS.md §3–§5; KONTRAK.md §25) -------------------------------
+echo "30. LokaKelas: tabel dan rute tahap K2 (KONTRAK.md §25)"
+tabel="$(mysql_root <<< "SELECT GROUP_CONCAT(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema='lokakelas' AND table_name IN ('jadwal_pertemuan','log_audit','matkul_tahun','pertemuan');")"
+if [ "$tabel" = "jadwal_pertemuan,log_audit,matkul_tahun,pertemuan" ]; then ok "skema lokakelas punya tabel $tabel"; else tidak "skema lokakelas: tabel '$tabel' (seharusnya jadwal_pertemuan,log_audit,matkul_tahun,pertemuan — infra/deploy.sh lokakelas)"; fi
+for jalur in /kelas/1 /mata-kuliah/1/1 /mata-kuliah/1/1/salin /audit; do
+	j="$(tanya portal lokakelas "$jalur")"
+	harap="302 $login_url?next=$(jq -rn --arg u "$url$jalur" '$u|@uri')"
+	if [ "$j" = "$harap" ]; then ok "lokakelas GET $jalur tanpa cookie -> ke halaman masuk"; else tidak "lokakelas GET $jalur tanpa cookie -> '$j' (seharusnya '$harap')"; fi
+done
+
+echo "31. akses lokakelas untuk setiap akun (KONTRAK.md §3)"
+# Hanya jumlah yang dicetak. Akun tanpa BARIS akses berarti belum pernah diberi (akun baru lewat
+# jalur yang tidak memberikannya); akses yang sengaja dimatikan punya baris dengan enabled = 0.
+hit="$(mysql_root <<< "SELECT CONCAT((SELECT COUNT(*) FROM identity.users), ' ', (SELECT COUNT(*) FROM identity.app_access WHERE app='lokakelas' AND enabled=1), ' ', (SELECT COUNT(*) FROM identity.app_access WHERE app='lokakelas' AND enabled=0), ' ', (SELECT COUNT(*) FROM identity.users u WHERE NOT EXISTS (SELECT 1 FROM identity.app_access a WHERE a.user_id=u.id AND a.app='lokakelas')));")"
+read -r n_akun n_nyala n_mati n_tanpa <<< "$hit"
+if [ -z "${n_tanpa:-}" ]; then
+	tidak "akses lokakelas tidak terbaca: '$hit'"
+elif [ "$n_tanpa" = "0" ]; then
+	ok "$n_akun akun: akses lokakelas menyala $n_nyala, dimatikan $n_mati, tanpa baris 0"
+else
+	ok "$n_akun akun: akses lokakelas menyala $n_nyala, dimatikan $n_mati — PERINGATAN: $n_tanpa akun TANPA baris akses lokakelas (docker exec auth php spark akses:beri lokakelas --oleh <nomor induk>)"
+fi
+
+echo "32. izin gerbang LokaKelas (KONTRAK.md §9 \"Edge\")"
+# Rahasianya tidak pernah dicetak dan tidak pernah masuk ke daftar proses: curl membacanya dari stdin.
+f_gerbang="$AKAR/infra/caddy/bendera/lokakelas.gerbang"
+h="$(host_aplikasi lokakelas)"
+dengan_cookie() { printf 'header = "Cookie: __Host-gerbang=%s"\n' "$1" | curl -sS -K - -o /dev/null --max-time 15 -w '%{http_code}' "https://$h$2" 2>&1 || true; }
+if sudah_buka lokakelas; then
+	if [ -e "$f_gerbang" ]; then tidak "host lokakelas sudah dibuka tetapi izin gerbang masih ada: infra/pemeliharaan.sh lokakelas gerbang-cabut"; else ok "host lokakelas dibuka; tidak ada izin gerbang"; fi
+elif [ ! -e "$f_gerbang" ]; then
+	k="$(dengan_cookie "$(printf '%064d' 0)" /beranda)"
+	if [ "$k" = "503" ]; then ok "tidak ada izin gerbang: cookie izin apa pun tetap mendapat 503"; else tidak "tanpa berkas izin, cookie izin mendapat $k (seharusnya 503)"; fi
+else
+	mode="$(stat -c '%a' "$f_gerbang")"
+	if [ "$mode" = "600" ] && grep -q -E '^[0-9a-f]{64}$' "$f_gerbang"; then ok "berkas izin gerbang: mode 600, 64 karakter heksadesimal"; else tidak "berkas izin gerbang: mode $mode atau isinya bukan 64 karakter heksadesimal"; fi
+	k="$(dengan_cookie "$(cat "$f_gerbang")" /beranda)"
+	case "$k" in 302 | 303) ok "dengan cookie izin: /beranda -> $k (diteruskan ke aplikasi, yang meminta login)" ;; *) tidak "dengan cookie izin: /beranda -> $k (seharusnya 302 ke halaman masuk)" ;; esac
+	k="$(dengan_cookie "$(openssl rand -hex 32)" /beranda)"
+	if [ "$k" = "503" ]; then ok "dengan cookie izin yang salah: /beranda -> 503"; else tidak "dengan cookie izin yang salah: /beranda -> $k (seharusnya 503)"; fi
+	k="$(kode "https://$h/_gerbang/$(openssl rand -hex 32)")"
+	if [ "$k" = "503" ]; then ok "tautan izin dengan rahasia yang salah -> 503"; else tidak "tautan izin dengan rahasia yang salah -> $k (seharusnya 503)"; fi
+fi
+
 echo
 echo "smoke: $lulus lulus, $gagal_n gagal, $tunda belum aktif"
 if [ "$gagal_n" -gt 0 ]; then

@@ -43,7 +43,7 @@ final class ImporAkun extends BaseCommand
         '--oleh'     => 'Nomor induk superadmin yang aktif; tercatat sebagai pelaku (wajib).',
         '--jalankan' => 'Membuat akun. Tanpa ini hanya pratinjau. Membutuhkan SANDI_AWAL di lingkungan.',
         '--format'   => 'csv (bawaan) atau xlsx.',
-        '--apps'     => 'Akses aplikasi untuk baris yang kolom apps-nya kosong. Bawaan: portal,lokakode,lokaujian,lokasiber (lokakelas hanya bila disebut).',
+        '--apps'     => 'Akses aplikasi untuk baris yang kolom apps-nya kosong. Bawaan: portal,lokakode,lokaujian,lokasiber,lokakelas.',
         '--nama'     => 'Nama berkas sumber, hanya untuk catatan audit.',
     ];
 

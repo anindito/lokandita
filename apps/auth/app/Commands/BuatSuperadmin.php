@@ -70,7 +70,8 @@ final class BuatSuperadmin extends BaseCommand
             'updated_at'           => Clock::now(),
         ]);
         Passwords::set($id, $sandi, true);
-        foreach (['portal', 'lokakode'] as $app) {
+        // `lokakelas` sejak LokaKelas tahap K2: setiap akun mendapat akses itu (KONTRAK.md §3).
+        foreach (['portal', 'lokakode', 'lokakelas'] as $app) {
             $db->table('app_access')->insert(['user_id' => $id, 'app' => $app, 'enabled' => 1, 'granted_at' => Clock::now()]);
         }
         $db->transComplete();

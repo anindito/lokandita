@@ -96,7 +96,7 @@ final class Pengguna extends BaseController
 
     public function baru(): ResponseInterface
     {
-        return $this->form(null, ['nomor_induk' => '', 'nama' => '', 'email' => '', 'global_role' => 'mahasiswa', 'apps' => ['portal', 'lokakode']], []);
+        return $this->form(null, ['nomor_induk' => '', 'nama' => '', 'email' => '', 'global_role' => 'mahasiswa', 'apps' => UserAdmin::APPS_FORM], []);
     }
 
     public function simpan(): ResponseInterface

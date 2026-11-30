@@ -8,6 +8,8 @@ Written 2026-11-29 from `LOKAKELAS-PLAN.md` (revision 2 of 2026-11-27). Items ma
 
 **Revised 2026-11-29 (3), stage K1:** the owner approved K1's plan with one change — **no automatic copy off the server**; he downloads backups by hand from time to time. He also approved: a permanent test file in the file volume, the backup store being readable by user `deploy`, PHP limits of 64 MB / 128 MB for LokaKelas, and the disk thresholds of 30 GB (warning) and 15 GB (failure). §14, §18 point 1 and §19 follow; §19 is now applied to `KONTRAK.md`, which is the text that counts.
 
+**Revised 2026-11-30 (4), stage K2:** the owner approved K2's plan in full ("approve all"). Settled with it: the form of course content per academic year (§5.3, §18 point 6) — key `course_id` + `academic_year_id`, a course is *belum disiapkan* in a year until its pengampu starts it empty or copies it; only the **active** academic year can be written (§3); §17 points 2 and 3 confirmed; `lokakelas` access granted to every account, the suspended one included (§17 point 8). `KONTRAK.md` §25 is the text that counts.
+
 Domain words are kept in Indonesian because they are the names users see: *pertemuan* (meeting), *materi* (material), *tugas* (assignment), *kiriman* (one submission), *tenggat* (deadline), *perpanjangan* (extension), *kelompok* (group), *set kelompok* (a set of groups of one class), *pengumuman* (announcement), *presensi* (attendance), *lembar presensi* (the attendance sheet of one class at one meeting), *dokumen* (one stored file).
 
 ---
@@ -66,7 +68,7 @@ Rules that hold for all of them:
 - `course_id`, `class_id`, `academic_year_id` are stored as plain BIGINT UNSIGNED and `user_id` as CHAR(36). There is no foreign key across schemas and no join across them.
 - Times are stored in UTC and shown in Asia/Jakarta.
 - History is kept by adding rows, not by overwriting: versions of a material, versions of a kiriman, membership of a kelompok (`bergabung_pada`, `keluar_pada`), corrections of attendance.
-- The model of the plan keys course-level content by `course_id` alone. That does not fit the roster (§18 point 6) and is open.
+- The model of the plan keys course-level content by `course_id` alone. That does not fit the roster (§18 point 6); since K2 course-level content is keyed by `course_id` + `academic_year_id` (§5.3).
 
 ## 3. Roles
 
@@ -107,7 +109,7 @@ Permission matrix (one policy layer, applied in queries, never only in views):
 - A student never sees another student's kiriman, mark or attendance — except the kiriman of their own kelompok (§8). A student sees and joins only kelompok of their own class; those of another class do not exist for them.
 - A pengajar may change a class-level item of their own class; a course-level item is the pengampu's. A pengajar sees course-level items and what students of their own classes did with them.
 - Every endpoint has an authorisation test with a cross-class (IDOR) case, against real containers.
-- In an archived academic year, and in an archived class, staff can read and export but change nothing.
+- In an archived academic year, and in an archived class, staff can read and export but change nothing. **A new academic year that has not been activated yet has the same status `archived` in the roster** — the views cannot tell it from a past year — so it cannot be written either: content for a new year is prepared after the superadmin has activated it (the owner's decision at K2's plan).
 
 ## 4. Roster
 
@@ -161,7 +163,8 @@ Rules:
 
 ### 5.1 Pertemuan
 
-- A course has pertemuan **1–16**. By default pertemuan 8 is of kind `UTS` and 16 of kind `UAS`, the others `BIASA`; the pengampu can change kind and title.
+- A course has pertemuan **1–16** in each academic year. By default pertemuan 8 is of kind `UTS` and 16 of kind `UAS`, the others `BIASA`; the pengampu can change kind and title. The sixteen are fixed: none is added or removed, and their order is their number.
+- A course is *belum disiapkan* in an academic year until its pengampu (or a superadmin) either starts it empty — the sixteen pertemuan with the default kinds — or copies it from an earlier year (§5.3).
 - Materi, tugas and attendance hang on a pertemuan. A materi or a tugas may also stand outside any pertemuan (general to the course or class).
 - LokaKelas holds this list itself. Titles are typed here; they are not read from LokaKode (§18 point 10).
 
@@ -173,7 +176,16 @@ Rules:
 
 ### 5.3 Copy from an earlier academic year
 
-A course can be copied from a previous academic year: the pertemuan, the materi (their current versions) and the tugas. **Never copied:** kiriman, marks, groups, extensions, attendance, announcements, access trails, dates. Everything arrives as `DRAF`. Files are not duplicated on disk: the copy points at the same dokumen. The copy is audited. See §18 point 6 for what this needs from the model.
+A course can be copied from a previous academic year: the pertemuan, the materi (their current versions) and the tugas. **Never copied:** kiriman, marks, groups, extensions, attendance, announcements, access trails, dates. Everything arrives as `DRAF`. Files are not duplicated on disk: the copy points at the same dokumen. The copy is audited.
+
+The exact form, approved by the owner with K2's plan (2026-11-30):
+
+- **Key.** Course-level content belongs to a course **in one academic year**: every course-level row carries `course_id` + `academic_year_id`; class-level rows carry `class_id`.
+- **Who.** The pengampu of the course and a superadmin. A pengajar cannot.
+- **Source.** The same course only, in any earlier academic year in which it was prepared; the most recent is offered first.
+- **When.** Only into the active year, and only while the target has no materi and no tugas, so that a copy never duplicates content. Until materi exist (K3) it can therefore be repeated, and it then replaces kind and title of the pertemuan; the old values go into the audit log.
+- **What.** K2: number, kind and title of the pertemuan. K3 adds course-level materi (current version, not `ARSIP`, as `DRAF`, the same dokumen). K4 adds course-level tugas (`DRAF`, without dates). Class-level content, schedules and every date are never copied.
+- **Proof.** The production roster has one academic year, so the copy cannot be tried there; it is proven by tests with several years in the test roster (`KONTRAK.md` §12, §25) until a second year exists.
 
 ## 6. Materi
 
@@ -384,13 +396,13 @@ P2 is needed before K6 and P3 before K7; neither blocks K1. The backup of files 
 | # | Point | Written as | Before |
 |---|---|---|---|
 | 1 | Malware scanning (L3) | None. Stated on the instructions for lecturers as a limit (§1) | K3 |
-| 2 | Things that happen at a time (scheduled publishing, deadlines, lock of a set, correction window) | Derived from the server's time on every request; no scheduler container (§2) | K2 |
-| 3 | Who may do what between pengampu and pengajar | Course-level items are the pengampu's; a pengajar adds and changes only class-level items of their own class, and marks, extends, releases, groups and announces for their own classes (§3) | K2 |
+| 2 | Things that happen at a time (scheduled publishing, deadlines, lock of a set, correction window) | Derived from the server's time on every request; no scheduler container (§2). **Confirmed by the owner on 2026-11-30 (K2's plan)** | K2 |
+| 3 | Who may do what between pengampu and pengajar | Course-level items are the pengampu's; a pengajar adds and changes only class-level items of their own class, and marks, extends, releases, groups and announces for their own classes (§3). **Confirmed by the owner on 2026-11-30 (K2's plan).** In K2: a pengajar sets the schedule of their own classes and cannot change kind or title of a pertemuan, prepare a course or copy it | K2 |
 | 4 | Correction window of attendance | 7 days after the date of the sheet for a pengajar; afterwards the pengampu or a superadmin (§10). The plan gives 7 days as an example | K6 |
 | 5 | **P2 — attendance threshold** and how Izin and Sakit count | **Open.** Written as: a threshold per course, empty until the pengampu sets it, and no mark while it is empty; the percentage counts `HADIR` and `TERLAMBAT` as present and shows `IZIN` and `SAKIT` separately (§10) | K6 |
 | 6 | A full quota | Refuses new materi of that course, never a student's kiriman (§11) | K3 |
 | 7 | **P3 — retention** of kiriman and attendance | **Open.** Until decided, nothing is removed, as in LokaUjian (§13) | K7 |
-| 8 | Which accounts get `lokakelas` access | **Answered by the owner on 2026-11-29:** superadmin and dosen accounts; later the same day: **mahasiswa too** — so every account, as in LokaUjian. Granted in K2, not before | K2 |
+| 8 | Which accounts get `lokakelas` access | **Answered by the owner on 2026-11-29:** superadmin and dosen accounts; later the same day: **mahasiswa too** — so every account, as in LokaUjian. Granted in K2, not before. **K2 (2026-11-30):** all accounts, the suspended one included; existing accounts through `akses:beri lokakelas`, new accounts through the defaults of import, form and `akun:superadmin` (`KONTRAK.md` §3, §13) | K2 |
 | 9 | Links | `https` only, stored as typed, opened in a new tab (§6, §7) | K3 |
 | 10 | What is marked when there are several versions | The last kiriman before the deadline that applied; a late one only where late work is accepted (§7) | K4 |
 | 11 | Changing a mark after release | Allowed, audited with old and new value (§7) | K4 |
@@ -408,7 +420,7 @@ Points where an accepted *Usulan* of the plan, or a figure in it, does not fit w
 | 3 | §1, §4: login through Akun Lokandita | `identity.app_access.app` is `ENUM('portal','lokakode','lokaujian','lokasiber')`; there is no `SERVICE_TOKEN_LOKAKELAS`; `ALLOWED_HOSTS` does not hold the host; `KONTRAK.md` §16 says `lokakelas` "is not a value of `app_access.app`" | K1 needs a LokaAuth migration on the `identity` schema, a new token and a redeploy of `auth`. Not a LokaKelas-only stage. **Answered by the owner on 2026-11-29:** K1 may do it, at a quiet time and after a fresh backup |
 | 4 | §4: "Jalur unggah aman yang sudah ada (tipe dari isi, encode ulang, metadata dibuang)" | It exists twice, as `App\Libraries\Gambar` in `apps/portal` and in `apps/lokaujian`, for JPEG, PNG and WebP only, and not in the shared package | It can serve pictures. A PDF, PPTX, DOCX, XLSX or ZIP cannot be re-encoded: such files are stored as uploaded, with their metadata. A third copy of `Gambar`, or a move into the shared package, is a choice |
 | 5 | §2.4, §4: badge on the Portal, a card "Kelas saya" on `lokandita.com`; and §4: "Yang dibagikan ke aplikasi lain: tidak ada" | The Portal reads `identity` and its own schema only. The only channel between apps is app → LokaAuth on the `internal` network. `/beranda` of the Portal shows one card per app from `app_access` | A Portal badge needs something new in the contract (a read-only view for the Portal, or an internal endpoint of LokaKelas), which contradicts "nothing shared". K5 cannot build it without that decision |
-| 6 | §2.1: content at course level; "salin dari tahun akademik sebelumnya"; §8: tables keyed by `course_id` | `roster_courses` has no academic year: a course is the same row every year; only `roster_classes` carries `academic_year_id`. There is one academic year in the roster | Course-level content keyed by `course_id` alone would be shared by every year, and there would be nothing to copy from. It needs `academic_year_id` next to `course_id`, or another rule. The copy can be proven only with test fixtures until a second year exists. **Answered by the owner on 2026-11-29:** "every new academic year new course can be created and copy materials from the previous academic year". Read by the agent as: course-level content belongs to a course **in one academic year**; a new year starts empty and its materials can be copied from the previous year. The exact form (key `course_id` + `academic_year_id`, who may copy, what besides materi is copied) is for K2's plan |
+| 6 | §2.1: content at course level; "salin dari tahun akademik sebelumnya"; §8: tables keyed by `course_id` | `roster_courses` has no academic year: a course is the same row every year; only `roster_classes` carries `academic_year_id`. There is one academic year in the roster | Course-level content keyed by `course_id` alone would be shared by every year, and there would be nothing to copy from. It needs `academic_year_id` next to `course_id`, or another rule. The copy can be proven only with test fixtures until a second year exists. **Answered by the owner on 2026-11-29:** "every new academic year new course can be created and copy materials from the previous academic year". Read by the agent as: course-level content belongs to a course **in one academic year**; a new year starts empty and its materials can be copied from the previous year. The exact form (key `course_id` + `academic_year_id`, who may copy, what besides materi is copied) is for K2's plan. **Settled with K2's plan on 2026-11-30:** §5.3 |
 | 7 | §2.3a, §3: a moved student "membawa kiriman dan presensinya", stays in the group for work already handed in | The views give the current `class_id` only; `enrollment_moves` is outside the contract | LokaKelas must store the class on its own rows at the time of writing, and can show that a student is now elsewhere but not when or by whom they were moved |
 | 8 | §5: "Tidak ada penghapusan permanen" | An empty class (no enrollment, no move history) can be deleted in Akun Lokandita; a reader app has no foreign key, so nothing protects what LokaKelas holds for it (`KONTRAK.md` §18) | Materi, schedule and announcements of a class without students can lose their class. LokaKelas must keep working (§4) |
 | 9 | §2.2: "PDF dan gambar tampil di peramban" | Every app sends `X-Frame-Options: DENY`, `frame-ancestors 'none'` and `object-src 'none'` (`Lokandita\Auth\Filters\SecurityHeaders`) | A PDF cannot be embedded in a LokaKelas page. Opening it in a new tab with `Content-Disposition: inline` works; an embedded viewer would need a change in the shared headers |

@@ -77,9 +77,10 @@ final class ImporAkunCliTest extends AuthCase
             $this->assertSame(['mahasiswa', 'active', '1', '1', $admin['id']],
                 [$b['global_role'], $b['status'], (string) $b['must_change_password'], (string) $b['idle_logout'], $b['created_by']]);
         }
-        // Kolom apps kosong → keempat aplikasi; kolom yang diisi dipakai apa adanya.
+        // Kolom apps kosong → kelima aplikasi (`lokakelas` sejak LokaKelas K2: setiap akun
+        // mendapat akses itu); kolom yang diisi dipakai apa adanya.
         $apps = fn (string $id): array => array_column($this->db->query("SELECT app FROM app_access WHERE user_id = '{$id}' AND enabled = 1 ORDER BY CAST(app AS CHAR)")->fetch_all(MYSQLI_ASSOC), 'app');
-        $this->assertSame(['lokakode', 'lokasiber', 'lokaujian', 'portal'], $apps($baris[0]['id']));
+        $this->assertSame(['lokakelas', 'lokakode', 'lokasiber', 'lokaujian', 'portal'], $apps($baris[0]['id']));
         $this->assertSame(['lokakode', 'portal'], $apps($baris[1]['id']));
 
         // Kata sandi bersama itu benar-benar berlaku, dan login pertama dipaksa menggantinya.
