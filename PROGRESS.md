@@ -2615,3 +2615,50 @@ Next: the owner's gate. K3 not started.
 **2026-12-01 — owner's gate passed; merged and tagged.** The owner reported: the pass link worked in both browsers; a lecturer with one class sees only that class and another class id gives "tidak ditemukan"; a student sees only enrolled classes, another class id gives "tidak ditemukan", `/mata-kuliah/…` and `/audit` are refused; as superadmin a course was prepared, a pertemuan changed and a schedule set on a class, all three in `/audit`; LokaKode and LokaUjian work as before. The line "anything that looked wrong" in his report was left as a blank placeholder: no problem was reported. Production `lokakelas.log_audit` holds exactly those three rows (`matkul.disiapkan` 1, `pertemuan.diubah` 1, `jadwal.diubah` 1) — the first real logged-in use. `k2-lokakelas` merged into `main`, tag `lokakelas-k2`. The running containers stay at `45bf257` (everything after it is documentation). Still unverified: the copy in production, the Arabic texts, a real phone. The host stays closed and the gate pass still exists (`infra/pemeliharaan.sh lokakelas gerbang-cabut` withdraws it).
 
 Next: K3 in a fresh session. Not started.
+
+## LokaKelas K3 — materi (2026-12-01)
+
+Branch `k3-lokakelas`, code commit `2020981`, deployed 2026-12-01 about 12:54 WIB. The host stays behind the maintenance page. **Not merged, not tagged: the owner's gate is open. One fix is committed after `2020981` and NOT deployed (see "Open").**
+
+Built: materi of three kinds (file, https link, short markdown text) at course level or class level, attached to a pertemuan or general; draft, publish now, scheduled (one SQL condition, no scheduler); file versions (students get the latest only); preview for PDF and pictures, download for the rest; access trail "X of Y" with the names of those who have not opened; archive instead of delete; copy of course-level materi into a new academic year; `/data-saya`. Tables `dokumen`, `materi`, `materi_versi`, `akses_materi`. `KONTRAK.md` §26 and the changes to §9, §10, §11, §12, §14, §25 are in the same commit; `SPEC-LOKAKELAS.md` revision 5; `DECISIONS.md` four entries.
+
+Evidence:
+
+- Before the deploy, all at `2020981`: `infra/tes.sh lokakelas` → `OK (90 tests, 14408 assertions)`; `auth` → `OK (136 tests, 3199 assertions)`; `lokaujian` → `OK (127 tests, 14445 assertions)`; `portal` → `OK (104 tests, 15000 assertions)`; `lokakode` → `OK (269 tests, 16517 assertions)`; `judge` → `262 passed`. `MatriksAksesTest` holds every new route; `LingkupKelasTest::testMateriBerkasDanVersiKelasLainDijawabSamaDenganYangTidakAda` is the cross-class test for materi, file and version.
+- Failures on the way: first run 6 failures of 89, all in the tests themselves (JSON key order, three routes expected wrongly, two markdown assertions). The browser tests then found two real page bugs: the staff page of a link materi overflowed at 360 px (long URL) and the student page of a text materi overflowed at 390 px (long code word); both fixed.
+- `infra/tes-cadangan-berkas.sh` → `48 lulus, 0 gagal`.
+- Quiet check 12:53 WIB (counts only): 0 exam attempts in progress, 0 LokaKode submissions in 60 minutes, 0 unfinished judge jobs, 0 sessions seen in 60 minutes. `infra/cek-env.sh` → `LULUS`. `infra/backup.sh` before the deploy → `backup SELESAI`.
+- `infra/deploy.sh` infra, lokakelas, auth, lokakode, portal, lokaujian, judge: each verified commit `20209819…`.
+- **LokaKode, LokaUjian, Portal unchanged:** `git diff --stat lokakelas-k2..2020981 -- apps/lokakode apps/lokaujian apps/portal apps/auth packages judge` prints nothing; `infra/sidik-tetap.sh` before and after the deploy: `diff` prints nothing (74 lines each).
+- `infra/smoke.sh` after the deploy → `166 lulus, 0 gagal, 0 belum aktif` (checks 33 and 34 are new). `infra/tes-infra.sh` → `131 lulus, 0 gagal`.
+- `infra/backup.sh` after the deploy → `backup SELESAI`; `infra/uji-restore.sh` → `LULUS — 84 skema/tabel pulih dan sama dengan yang hidup; 12 berkas foto, 3 berkas gambar soal dan 1 berkas LokaKelas pulih`.
+- Real requests to `https://lokakelas.lokandita.com/kelas/1/materi` with the gate pass, not logged in: 130 MB with `Content-Length` → `413` after 131,072 bytes sent, page in three languages; **130 MB chunked → `413` with the same page** (the case the trial before the deploy could not prove); 10 MB → `403` (CSRF, as expected without a session).
+
+Open — found by those real requests, fixed in the repository, **not deployed**:
+
+- **A 100 MB `POST` that is not `multipart/form-data` gets an empty `500`** (raw body, with `Content-Length` or chunked): PHP holds such a body in memory and runs out (`Allowed memory size of 134217728 bytes exhausted`, in the container log). A browser's file upload is multipart and is not affected; the tests with 49–130 MB multipart uploads pass. Nothing is written by such a request. Fix in the commit after `2020981`: the `lokakelas` site block limits non-multipart bodies to 2 MB (`413`); `caddy validate` → `Valid configuration`; smoke check 34 has three new requests for it. **It has not run in production**: the deploy of an edge rule outside the approved plan was stopped by the agent's permission check, and it is the owner's to approve. Until it is deployed, smoke check 0 reports "old commit running" and the new requests of check 34 fail.
+- Tried first and dropped: `LimitRequestBody` inside an Apache `<If>` in the LokaKelas image; the condition also refused a 49 MB file upload and the cause was not found (`DECISIONS.md`).
+- A stopped throwaway container `coba-badan` (image `lokandita/lokakelas:tes`, no network) is left on the server: its removal was stopped by a safety check. `docker rm coba-badan` removes it.
+
+Not done, not verified:
+
+- **No logged-in request was made in production**; no materi exists there (`materi` 0 rows). Every page behind login is proven by tests only. **The restore test has therefore not seen a production materi file**: it restored the K1 test file only. After the owner's first upload: `infra/backup.sh`, then `infra/uji-restore.sh`.
+- The PDF viewer of a real browser, and what a real browser shows when an upload is cut by a `413` in the middle, were not seen (headless Chromium and curl only).
+- Slow uploads were measured without Caddy in front (`KONTRAK.md` §10).
+- The Arabic texts were not read by a speaker. No real phone saw the pages.
+- The copy of materi into a new academic year cannot run in production (one academic year); `SalinTest` only.
+- LokaKode's assertion count again differs with untouched code (16503 in K2, 16517 now).
+
+Owner's gate for K3 (host closed; use the pass as in K2):
+
+1. Say whether the edge fix above may be deployed (`infra/deploy.sh` for all components at the new commit, with `sidik-tetap.sh` before and after, at a quiet time).
+2. As a dosen: upload a PDF and a PPTX and add a link; publish one, schedule one a few minutes ahead, keep one as draft.
+3. As a student of that class: only the published one is there; the scheduled one appears at its time; the PDF opens in the browser, the PPTX downloads; the link opens in a new tab.
+4. Take the address of a file (`/kelas/<k>/materi/<id>/berkas`) and open it as a student of another class and logged out → "tidak ditemukan" / login. Try the draft's id as the student → "tidak ditemukan".
+5. Replace the PDF: the student gets the new one; the staff page lists both versions.
+6. Read "jejak": X of Y and who has not opened. Archive one materi and restore it. See the rows in `/audit`.
+7. Choose a file above 50 MB: the sentence under the field, with the advice to share a link.
+8. LokaKode and LokaUjian work as before.
+9. Say when the branch may be merged and tagged `lokakelas-k3`.
+
+Next: the owner's answer on the edge fix, then the gate. K4 not started.

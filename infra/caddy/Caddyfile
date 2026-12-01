@@ -110,6 +110,16 @@ lokakelas.{$DOMAIN} {
 		request_body {
 			max_size 128MB
 		}
+		# Badan yang BUKAN multipart/form-data (JSON, urlencoded, mentah, tanpa Content-Type): 2 MB.
+		# PHP memuat badan seperti itu seluruhnya ke memori; 100 MB menghabiskan memory_limit dan
+		# dijawab 500 kosong (ditemukan pada permintaan nyata sesudah deploy K3). Unggahan berkas
+		# selalu multipart dan ditulis PHP ke berkas sementara; isian form terbesar jauh di bawah 2 MB.
+		@bukan_berkas not header Content-Type multipart/form-data*
+		@bukan_berkas_besar expression `!{http.request.header.Content-Type}.startsWith("multipart/form-data") && {http.request.header.Content-Length} != "" && int({http.request.header.Content-Length}) > 2097152`
+		error @bukan_berkas_besar 413
+		request_body @bukan_berkas {
+			max_size 2MB
+		}
 		# Gaya halaman 413 (dan halaman pemeliharaan): statis, juga sesudah host dibuka.
 		@aset_statis path /_pemeliharaan/*
 		handle @aset_statis {
