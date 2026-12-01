@@ -2611,3 +2611,7 @@ Owner's gate for K2 (host closed; use the pass):
 6. Say when the branch may be merged and tagged `lokakelas-k2`. To withdraw the pass: `infra/pemeliharaan.sh lokakelas gerbang-cabut`.
 
 Next: the owner's gate. K3 not started.
+
+**2026-12-01 — owner's gate passed; merged and tagged.** The owner reported: the pass link worked in both browsers; a lecturer with one class sees only that class and another class id gives "tidak ditemukan"; a student sees only enrolled classes, another class id gives "tidak ditemukan", `/mata-kuliah/…` and `/audit` are refused; as superadmin a course was prepared, a pertemuan changed and a schedule set on a class, all three in `/audit`; LokaKode and LokaUjian work as before. The line "anything that looked wrong" in his report was left as a blank placeholder: no problem was reported. Production `lokakelas.log_audit` holds exactly those three rows (`matkul.disiapkan` 1, `pertemuan.diubah` 1, `jadwal.diubah` 1) — the first real logged-in use. `k2-lokakelas` merged into `main`, tag `lokakelas-k2`. The running containers stay at `45bf257` (everything after it is documentation). Still unverified: the copy in production, the Arabic texts, a real phone. The host stays closed and the gate pass still exists (`infra/pemeliharaan.sh lokakelas gerbang-cabut` withdraws it).
+
+Next: K3 in a fresh session. Not started.
