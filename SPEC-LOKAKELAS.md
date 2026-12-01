@@ -10,6 +10,8 @@ Written 2026-11-29 from `LOKAKELAS-PLAN.md` (revision 2 of 2026-11-27). Items ma
 
 **Revised 2026-11-30 (4), stage K2:** the owner approved K2's plan in full ("approve all"). Settled with it: the form of course content per academic year (§5.3, §18 point 6) — key `course_id` + `academic_year_id`, a course is *belum disiapkan* in a year until its pengampu starts it empty or copies it; only the **active** academic year can be written (§3); §17 points 2 and 3 confirmed; `lokakelas` access granted to every account, the suspended one included (§17 point 8). `KONTRAK.md` §25 is the text that counts.
 
+**Revised 2026-12-01 (5), stage K3:** the owner approved K3's plan in full ("approve all"). Settled with it, and applied in §6, §11 and §17: pictures are re-encoded at their original size and **GIF is not accepted** (it was listed as an inline picture in §11); old Office files and Office files with macros are refused; the quota per course and the storage dashboard are **not** part of K3 and wait for a later stage; LokaKelas answers `/data-saya` from K3 but the Portal links to it only when the host opens; what counts as "opened"; a replaced file applies at once; the size limit is enforced at three layers, Caddy included. `KONTRAK.md` §26 is the text that counts.
+
 Domain words are kept in Indonesian because they are the names users see: *pertemuan* (meeting), *materi* (material), *tugas* (assignment), *kiriman* (one submission), *tenggat* (deadline), *perpanjangan* (extension), *kelompok* (group), *set kelompok* (a set of groups of one class), *pengumuman* (announcement), *presensi* (attendance), *lembar presensi* (the attendance sheet of one class at one meeting), *dokumen* (one stored file).
 
 ---
@@ -191,17 +193,18 @@ The exact form, approved by the owner with K2's plan (2026-11-30):
 
 | Topic | Rule |
 |---|---|
-| Kinds | `BERKAS` (PDF, PPTX, DOCX, XLSX, ZIP, pictures), `TAUTAN` (YouTube, Google Drive, LokaKode, LokaUjian, any `https` address), `TEKS` (short Markdown) |
+| Kinds | `BERKAS` (PDF, PPTX, DOCX, XLSX, ZIP, pictures: JPEG, PNG, WebP), `TAUTAN` (YouTube, Google Drive, LokaKode, LokaUjian, any `https` address), `TEKS` (short Markdown) |
 | Size | **At most 50 MB per file.** Anything larger (video, datasets) is shared as a link. The refusal says so |
 | Status | `DRAF`, `TERBIT`, `ARSIP`. A draft is invisible to students |
 | Publishing | at once, or **scheduled** for a date and time; a scheduled materi becomes visible to students at that moment by the server's clock, without anyone acting |
-| Versions | Replacing the file keeps the old version; students see the newest. Staff see the list of versions and can download each |
+| Versions | Replacing the file keeps the old version; students see the newest, from the moment it is uploaded. Staff see the list of versions and can download each |
 | Preview | PDF and pictures open in the browser; every other type is downloaded (§11, §18 point 9) |
-| Access trail | Per materi, for staff who may see the class: "X of Y students have opened it", and who has not. First and last opening are stored per student |
+| Access trail | Per materi, for staff who may see the class: "X of Y students have opened it", and who has not. First and last opening are stored per student. *Opened* means: the file was answered to the student, the link was followed through LokaKelas, or the page of a text was shown. Y is the students who are `AKTIF` in the class now; staff are not recorded |
 
 - Markdown is rendered as in LokaUjian: raw HTML is shown as text, never executed. Text direction follows the content (`dir="auto"`).
 - A link is stored as typed and opened in a new tab with `rel="noopener noreferrer"`. Only `https` is accepted.
-- A materi is never deleted; removing it from view sets `ARSIP`.
+- A materi is never deleted; removing it from view sets `ARSIP`. A published or scheduled materi can be pulled back to `DRAF`, and an archived one restored to `DRAF`; each is audited.
+- Refused as a file, with advice to use a ZIP or a link: old Office files (`.ppt`, `.doc`, `.xls`), Office files with macros, GIF, and anything else outside the list.
 
 ## 7. Tugas
 
@@ -288,10 +291,10 @@ Settled: there are group assignments, and groups are formed by students or by th
 - **Not mounted elsewhere.** The volume is mounted in the `lokakelas` container only — never in another app, and above all never visible from a judge container or readable by the judge worker (§19).
 - **Type from content.** The type is decided from the content (`finfo` and the file's own header), never from the name or the browser's MIME type. A file whose content is not on the white list of the materi form, or of the tugas, is refused. Office files are ZIP containers and are recognised as such by their content.
 - **Never executed, never static.** No file of the volume is answered by the web server as a static file. The only way out is a controller that checks the right with the policy layer in the query and then answers the file with `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`.
-- **Attachment by default.** `Content-Disposition: attachment` for every type except PDF and pictures (JPEG, PNG, WebP, GIF). SVG and HTML are always attachments.
-- **Pictures** shown inside a page (in a materi text or an announcement) go through the picture pipeline of `KONTRAK.md` §16 and §20: decoded and written anew, so they carry no metadata. Other files are stored as uploaded (§18 point 4).
-- **Limits.** Materi and announcement attachments 50 MB per file, kiriman and feedback files 20 MB per file. A file above the limit gets a sentence that names the limit and, for a kiriman, suggests a link.
-- **Quota.** A quota per course, set by the superadmin. The superadmin's dashboard shows space used per course and in total, free disk space, and a warning at 80 % of a quota. A full quota refuses new materi of that course with a clear message; **it never refuses a student's kiriman** (§17 point 6).
+- **Attachment by default.** `Content-Disposition: attachment` for every type except PDF and pictures (JPEG, PNG, WebP). GIF, SVG and HTML are not accepted at all (K3).
+- **Pictures** — every picture uploaded as a materi (K3), and later those shown inside an announcement — go through the picture pipeline of `KONTRAK.md` §16 and §20: decoded and written anew, at their original pixel size, so they carry no metadata. Other files are stored as uploaded (§18 point 4).
+- **Limits.** Materi and announcement attachments 50 MB per file, kiriman and feedback files 20 MB per file. A file above the limit gets a sentence that names the limit and suggests a link. The limit is enforced at every layer — the edge, PHP and the app (`KONTRAK.md` §10 "Upload limits").
+- **Quota** (**not built in K3**; the owner's decision with K3's plan — K3 records size and course on every dokumen so that it can be computed later). A quota per course, set by the superadmin. The superadmin's dashboard shows space used per course and in total, free disk space, and a warning at 80 % of a quota. A full quota refuses new materi of that course with a clear message; **it never refuses a student's kiriman** (§17 point 6).
 - **Who gets a file:** staff who may see the class or course it belongs to; a student for a published materi or announcement of their class, for their own kiriman or that of their own kelompok, and for the feedback file of their own released mark. Everything else is the same 404.
 
 ## 12. Exports
@@ -395,15 +398,15 @@ P2 is needed before K6 and P3 before K7; neither blocks K1. The backup of files 
 
 | # | Point | Written as | Before |
 |---|---|---|---|
-| 1 | Malware scanning (L3) | None. Stated on the instructions for lecturers as a limit (§1) | K3 |
+| 1 | Malware scanning (L3) | None. Stated on the instructions for lecturers as a limit (§1). **K3:** the upload form says so | K3 |
 | 2 | Things that happen at a time (scheduled publishing, deadlines, lock of a set, correction window) | Derived from the server's time on every request; no scheduler container (§2). **Confirmed by the owner on 2026-11-30 (K2's plan)** | K2 |
 | 3 | Who may do what between pengampu and pengajar | Course-level items are the pengampu's; a pengajar adds and changes only class-level items of their own class, and marks, extends, releases, groups and announces for their own classes (§3). **Confirmed by the owner on 2026-11-30 (K2's plan).** In K2: a pengajar sets the schedule of their own classes and cannot change kind or title of a pertemuan, prepare a course or copy it | K2 |
 | 4 | Correction window of attendance | 7 days after the date of the sheet for a pengajar; afterwards the pengampu or a superadmin (§10). The plan gives 7 days as an example | K6 |
 | 5 | **P2 — attendance threshold** and how Izin and Sakit count | **Open.** Written as: a threshold per course, empty until the pengampu sets it, and no mark while it is empty; the percentage counts `HADIR` and `TERLAMBAT` as present and shows `IZIN` and `SAKIT` separately (§10) | K6 |
-| 6 | A full quota | Refuses new materi of that course, never a student's kiriman (§11) | K3 |
+| 6 | A full quota | Refuses new materi of that course, never a student's kiriman (§11). **Deferred at K3's plan (2026-12-01):** no quota yet | later |
 | 7 | **P3 — retention** of kiriman and attendance | **Open.** Until decided, nothing is removed, as in LokaUjian (§13) | K7 |
 | 8 | Which accounts get `lokakelas` access | **Answered by the owner on 2026-11-29:** superadmin and dosen accounts; later the same day: **mahasiswa too** — so every account, as in LokaUjian. Granted in K2, not before. **K2 (2026-11-30):** all accounts, the suspended one included; existing accounts through `akses:beri lokakelas`, new accounts through the defaults of import, form and `akun:superadmin` (`KONTRAK.md` §3, §13) | K2 |
-| 9 | Links | `https` only, stored as typed, opened in a new tab (§6, §7) | K3 |
+| 9 | Links | `https` only, stored as typed, opened in a new tab (§6, §7). **Confirmed by the owner's rules for K3 (2026-12-01)**, with `rel="noopener noreferrer"` and no user name or password inside the address | K3 |
 | 10 | What is marked when there are several versions | The last kiriman before the deadline that applied; a late one only where late work is accepted (§7) | K4 |
 | 11 | Changing a mark after release | Allowed, audited with old and new value (§7) | K4 |
 | 12 | A student without a group at a group tugas | Cannot hand in; told to ask the lecturer (§8) | K4b |

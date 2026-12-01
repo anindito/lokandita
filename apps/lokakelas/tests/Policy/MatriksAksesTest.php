@@ -31,27 +31,84 @@ final class MatriksAksesTest extends KelasCase
 
     /**
      * Pola rute => [jalur, isian POST, peran yang diizinkan, status bila diizinkan].
-     * Urutannya penting: mata kuliah disiapkan dulu, baru pertemuan dan jadwalnya diubah.
+     * Urutannya penting: mata kuliah disiapkan dan disalin dulu (salinan ditolak begitu ada
+     * materi), baru pertemuan, jadwal dan materinya.
      *
-     * @param array<string, mixed> $d dunia()
+     * Status boleh berupa daftar: tindakan yang sama diulang oleh peran kedua (mis. mengarsipkan
+     * yang sudah diarsipkan) dijawab 422 — yang diuji di sini adalah SIAPA yang sampai ke
+     * controller, bukan hasilnya. Unggah versi tanpa berkas dijawab 422 bagi yang berhak.
      *
-     * @return array<string, array{0: string, 1: array<string, string>, 2: list<string>, 3: int}>
+     * @param array<string, mixed>    $d  dunia()
+     * @param array<string, int>|null $id id materi uji (materiMatriks()); null = belum dibuat
+     *
+     * @return array<string, array{0: string, 1: array<string, string>, 2: list<string>, 3: int|list<int>}>
      */
-    private function matriks(array $d): array
+    private function matriks(array $d, ?array $id = null): array
     {
-        $mt = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
-        $k  = "/kelas/{$d['kelasXA']}";
+        $mt   = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        $k    = "/kelas/{$d['kelasXA']}";
+        $id ??= ['kTeks' => 1, 'kBerkas' => 1, 'kTautan' => 1, 'kStatus' => 1, 'mBerkas' => 1, 'mStatus' => 1];
+        $staf = ['superadmin', 'dosen'];
+        $baru = ['jenis' => 'TAUTAN', 'judul' => 'Tautan matriks', 'pertemuan' => '', 'tautan' => 'https://contoh.test/'];
 
         return [
             'GET beranda'                                => ['/beranda', [], self::PERAN, 200],
             'GET kelas/{n}'                              => [$k, [], self::PERAN, 200],
-            'GET mata-kuliah/{n}/{n}'                    => [$mt, [], ['superadmin', 'dosen'], 200],
-            'POST mata-kuliah/{n}/{n}/siapkan'           => ["{$mt}/siapkan", [], ['superadmin', 'dosen'], 303],
-            'GET mata-kuliah/{n}/{n}/salin'              => ["{$mt}/salin", [], ['superadmin', 'dosen'], 200],
-            'POST mata-kuliah/{n}/{n}/salin'             => ["{$mt}/salin", ['dari' => (string) $d['tahunLama']], ['superadmin', 'dosen'], 303],
-            'POST mata-kuliah/{n}/{n}/pertemuan/{n}'     => ["{$mt}/pertemuan/3", ['jenis' => 'BIASA', 'judul' => 'Judul uji'], ['superadmin', 'dosen'], 303],
-            'POST kelas/{n}/jadwal/{n}'                  => ["{$k}/jadwal/3", ['tanggal' => '2026-12-01', 'mulai' => '08:00', 'selesai' => '09:40', 'ruang' => 'R1'], ['superadmin', 'dosen'], 303],
+            'GET mata-kuliah/{n}/{n}'                    => [$mt, [], $staf, 200],
+            'POST mata-kuliah/{n}/{n}/siapkan'           => ["{$mt}/siapkan", [], $staf, 303],
+            'GET mata-kuliah/{n}/{n}/salin'              => ["{$mt}/salin", [], $staf, 200],
+            'POST mata-kuliah/{n}/{n}/salin'             => ["{$mt}/salin", ['dari' => (string) $d['tahunLama']], $staf, 303],
+            'POST mata-kuliah/{n}/{n}/pertemuan/{n}'     => ["{$mt}/pertemuan/3", ['jenis' => 'BIASA', 'judul' => 'Judul uji'], $staf, 303],
+            'POST kelas/{n}/jadwal/{n}'                  => ["{$k}/jadwal/3", ['tanggal' => '2026-12-01', 'mulai' => '08:00', 'selesai' => '09:40', 'ruang' => 'R1'], $staf, 303],
             'GET audit'                                  => ['/audit', [], ['superadmin'], 200],
+            // K3 — materi dari sisi kelas. Mahasiswa: hanya melihat, membuka berkas dan tautan yang terbit.
+            'GET kelas/{n}/materi/{n}'                   => ["{$k}/materi/{$id['kTeks']}", [], self::PERAN, 200],
+            'GET kelas/{n}/materi/{n}/berkas'            => ["{$k}/materi/{$id['kBerkas']}/berkas", [], self::PERAN, 200],
+            'GET kelas/{n}/materi/{n}/buka'              => ["{$k}/materi/{$id['kTautan']}/buka", [], self::PERAN, 303],
+            'GET kelas/{n}/materi/baru'                  => ["{$k}/materi/baru", [], $staf, 200],
+            'POST kelas/{n}/materi'                      => ["{$k}/materi", $baru, $staf, 303],
+            'POST kelas/{n}/materi/{n}'                  => ["{$k}/materi/{$id['kTeks']}", ['judul' => 'Teks matriks', 'pertemuan' => '2', 'teks' => 'isi'], $staf, 303],
+            'POST kelas/{n}/materi/{n}/versi'            => ["{$k}/materi/{$id['kBerkas']}/versi", [], $staf, 422],
+            'POST kelas/{n}/materi/{n}/status'           => ["{$k}/materi/{$id['kStatus']}/status", ['tindakan' => 'arsipkan'], $staf, [303, 422]],
+            'GET kelas/{n}/materi/{n}/jejak'             => ["{$k}/materi/{$id['kBerkas']}/jejak", [], $staf, 200],
+            'GET kelas/{n}/materi/{n}/versi/{n}/berkas'  => ["{$k}/materi/{$id['kBerkas']}/versi/1/berkas", [], $staf, 200],
+            // K3 — materi tingkat mata kuliah.
+            'GET mata-kuliah/{n}/{n}/materi/baru'        => ["{$mt}/materi/baru", [], $staf, 200],
+            'POST mata-kuliah/{n}/{n}/materi'            => ["{$mt}/materi", $baru, $staf, 303],
+            'GET mata-kuliah/{n}/{n}/materi/{n}'         => ["{$mt}/materi/{$id['mBerkas']}", [], $staf, 200],
+            'POST mata-kuliah/{n}/{n}/materi/{n}'        => ["{$mt}/materi/{$id['mBerkas']}", ['judul' => 'Berkas matriks', 'pertemuan' => '2'], $staf, 303],
+            'POST mata-kuliah/{n}/{n}/materi/{n}/versi'  => ["{$mt}/materi/{$id['mBerkas']}/versi", [], $staf, 422],
+            'POST mata-kuliah/{n}/{n}/materi/{n}/status' => ["{$mt}/materi/{$id['mStatus']}/status", ['tindakan' => 'arsipkan'], $staf, [303, 422]],
+            'GET mata-kuliah/{n}/{n}/materi/{n}/berkas'  => ["{$mt}/materi/{$id['mBerkas']}/berkas", [], $staf, 200],
+            'GET mata-kuliah/{n}/{n}/materi/{n}/versi/{n}/berkas' => ["{$mt}/materi/{$id['mBerkas']}/versi/1/berkas", [], $staf, 200],
+            // K3 — ekspor data sendiri: setiap pengguna, miliknya sendiri saja.
+            'GET data-saya'                              => ['/data-saya', [], self::PERAN, 200],
+            'POST data-saya/unduh'                       => ['/data-saya/unduh', [], self::PERAN, 200],
+        ];
+    }
+
+    /**
+     * Materi uji untuk matriks, dibuat LEWAT APLIKASI oleh superadmin sesudah baris salin selesai:
+     * di kelas XA sebuah teks, berkas dan tautan yang terbit dan satu materi untuk diubah
+     * statusnya; di mata kuliah X sebuah berkas terbit dan satu materi untuk diubah statusnya.
+     *
+     * @param array<string, mixed> $d
+     *
+     * @return array<string, int>
+     */
+    private function materiMatriks(array $d): array
+    {
+        $admin = $this->sebagai($d['superadmin']);
+        $mt    = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        $k     = "/kelas/{$d['kelasXA']}";
+
+        return [
+            'kTeks'   => $this->buatMateri($admin, $k, 'TEKS', ['teks' => 'isi'], null, true),
+            'kBerkas' => $this->buatMateri($admin, $k, 'BERKAS', [], ['m.pdf', self::pdf()], true),
+            'kTautan' => $this->buatMateri($admin, $k, 'TAUTAN', ['tautan' => 'https://contoh.test/'], null, true),
+            'kStatus' => $this->buatMateri($admin, $k, 'TEKS', ['teks' => 'isi']),
+            'mBerkas' => $this->buatMateri($admin, $mt, 'BERKAS', [], ['m.pdf', self::pdf()], true),
+            'mStatus' => $this->buatMateri($admin, $mt, 'TEKS', ['teks' => 'isi']),
         ];
     }
 
@@ -94,14 +151,19 @@ final class MatriksAksesTest extends KelasCase
     {
         $d      = $this->duniaMatriks();
         $pelaku = ['superadmin' => $d['superadmin'], 'dosen' => $d['pengampuX'], 'mahasiswa' => $d['mhsA']];
-        foreach ($this->matriks($d) as $pola => [$jalur, $isian, $boleh, $berhasil]) {
+        $id     = null;
+        foreach (array_keys($this->matriks($d)) as $pola) {
+            if ($id === null && str_contains($pola, 'materi')) {
+                $id = $this->materiMatriks($d);
+            }
+            [$jalur, $isian, $boleh, $berhasil] = $this->matriks($d, $id)[$pola];
             $post = str_starts_with($pola, 'POST ');
             foreach ($pelaku as $peran => $u) {
                 $http    = $this->sebagai($u);
                 $sebelum = $this->sidik();
                 $r       = $post ? $this->kirim($http, $jalur, $isian) : $http->get($jalur);
                 if (in_array($peran, $boleh, true)) {
-                    $this->assertSame($berhasil, $r->status, "{$pola} sebagai {$peran}");
+                    $this->assertContains($r->status, (array) $berhasil, "{$pola} sebagai {$peran}");
                 } else {
                     $this->assertSame(403, $r->status, "{$pola} sebagai {$peran}");
                     $this->assertSame($sebelum, $this->sidik(), "{$pola} sebagai {$peran}: penolakan mengubah data");

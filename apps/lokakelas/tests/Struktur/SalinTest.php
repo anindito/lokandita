@@ -192,4 +192,96 @@ final class SalinTest extends KelasCase
         $this->assertSame('Milik Y 3', $this->isi($d['matkulY'], $d['tahun'])[2][2]);
         $this->assertSame([], $this->isi($d['matkulX'], $d['tahun']));
     }
+
+    /**
+     * K3 — materi tingkat mata kuliah ikut disalin (SPEC-LOKAKELAS.md §5.3): versi berkas yang
+     * sekarang, bukan ARSIP, tiba sebagai DRAF, menunjuk DOKUMEN YANG SAMA (berkas tidak
+     * digandakan). Tidak ikut: materi kelas, versi lama, jadwal terbit, jejak akses. Sesudah
+     * tujuan berisi materi, salinan berikutnya ditolak.
+     */
+    public function testMateriTingkatMataKuliahIkutDisalinSebagaiDraf(): void
+    {
+        $d = $this->dunia();
+        $this->isiLangsung($d['matkulX'], $d['tahunLama'], 'Lama');
+        // Dua berkas sungguhan di volume, diunggah lewat aplikasi (di mata kuliah Y, supaya tujuan X tetap kosong).
+        $this->isiLangsung($d['matkulY'], $d['tahun'], 'Y');
+        $ampuY = $this->sebagai($d['pengampuY']);
+        $y     = "/mata-kuliah/{$d['matkulY']}/{$d['tahun']}";
+        $idY   = $this->buatMateri($ampuY, $y, 'BERKAS', [], ['lama-v1.pdf', self::pdf('ISI-VERSI-LAMA')]);
+        $this->unggah($ampuY, "{$y}/materi/{$idY}/versi", [], 'lama-v2.pdf', self::pdf('ISI-VERSI-SEKARANG'));
+        $dok = array_column($this->db->query("SELECT v.versi, v.dokumen_id FROM materi_versi v WHERE v.materi_id = {$idY}")->fetch_all(MYSQLI_ASSOC), 'dokumen_id', 'versi');
+
+        // Isi tahun lama mata kuliah X, ditulis langsung (tahun yang tidak aktif tidak bisa ditulis lewat aplikasi).
+        $kini = gmdate('Y-m-d H:i:s');
+        $p3   = $this->db->query("SELECT id FROM pertemuan WHERE course_id = {$d['matkulX']} AND academic_year_id = {$d['tahunLama']} AND nomor = 3")->fetch_assoc()['id'];
+        $buat = function (array $over) use ($d, $kini): int {
+            \Lokandita\Auth\Testing\Fixtures::insert($this->db, 'materi', $over + [
+                'course_id' => $d['matkulX'], 'academic_year_id' => $d['tahunLama'], 'class_id' => null, 'pertemuan_id' => null, 'jenis' => 'TEKS', 'judul' => 'x',
+                'status' => 'TERBIT', 'terbit_pada' => '2026-03-01 01:00:00', 'dibuat_oleh' => 'lama', 'dibuat_pada' => $kini, 'diubah_oleh' => 'lama', 'diubah_pada' => $kini,
+            ]);
+
+            return (int) $this->db->insert_id;
+        };
+        $berkas = $buat(['jenis' => 'BERKAS', 'judul' => 'Salindia lama', 'pertemuan_id' => $p3]);
+        foreach ($dok as $versi => $dokumenId) {
+            \Lokandita\Auth\Testing\Fixtures::insert($this->db, 'materi_versi', ['materi_id' => $berkas, 'versi' => $versi, 'dokumen_id' => $dokumenId, 'dibuat_oleh' => 'lama', 'dibuat_pada' => $kini]);
+        }
+        $buat(['jenis' => 'TAUTAN', 'judul' => 'Tautan lama', 'tautan' => 'https://contoh.test/lama', 'status' => 'DRAF', 'terbit_pada' => null]);
+        $buat(['jenis' => 'TEKS', 'judul' => 'Teks lama', 'teks' => '# Isi lama']);
+        $buat(['jenis' => 'TEKS', 'judul' => 'Arsip lama', 'teks' => 'x', 'status' => 'ARSIP', 'terbit_pada' => null]);
+        $buat(['jenis' => 'TEKS', 'judul' => 'Milik kelas lama', 'teks' => 'x', 'class_id' => $d['kelasXLama']]);
+        \Lokandita\Auth\Testing\Fixtures::insert($this->db, 'akses_materi', ['materi_id' => $berkas, 'user_id' => $d['mhsLama']['id'], 'class_id' => $d['kelasXLama'], 'pertama_dibuka' => $kini, 'terakhir_dibuka' => $kini]);
+        $sumber = json_encode($this->db->query("SELECT * FROM materi WHERE academic_year_id = {$d['tahunLama']} ORDER BY id")->fetch_all(MYSQLI_ASSOC));
+
+        $ampu = $this->sebagai($d['pengampuX']);
+        $mt   = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        // Pratinjau menyebut tiga materi yang akan disalin.
+        $r = $ampu->get("{$mt}/salin?dari={$d['tahunLama']}");
+        $this->assertStringContainsString('3 materi tingkat mata kuliah', $r->body);
+        $this->assertStringContainsString('Salindia lama', $r->body);
+        $this->assertStringNotContainsString('Arsip lama', $r->body);
+        $this->assertStringNotContainsString('Milik kelas lama', $r->body);
+        $dokumenSebelum = $this->db->query('SELECT COUNT(*) AS n, MAX(id) AS m FROM dokumen')->fetch_assoc();
+
+        $this->assertSame(303, $this->kirim($ampu, "{$mt}/salin", ['dari' => (string) $d['tahunLama']])->status);
+
+        $salinan = $this->db->query("SELECT m.*, p.nomor FROM materi m LEFT JOIN pertemuan p ON p.id = m.pertemuan_id WHERE m.course_id = {$d['matkulX']} AND m.academic_year_id = {$d['tahun']} ORDER BY m.id")->fetch_all(MYSQLI_ASSOC);
+        $this->assertSame(['Salindia lama', 'Tautan lama', 'Teks lama'], array_column($salinan, 'judul'));
+        foreach ($salinan as $m) {
+            $this->assertSame('DRAF', $m['status'], $m['judul']);
+            $this->assertNull($m['terbit_pada'], 'jadwal terbit tidak ikut');
+            $this->assertNull($m['class_id']);
+            $this->assertSame($d['pengampuX']['id'], $m['dibuat_oleh']);
+        }
+        $this->assertSame('3', (string) $salinan[0]['nomor'], 'menempel ke pertemuan bernomor sama di tahun tujuan');
+        $this->assertSame('https://contoh.test/lama', $salinan[1]['tautan']);
+        $this->assertSame('# Isi lama', $salinan[2]['teks']);
+        // Hanya versi sekarang, sebagai versi 1, menunjuk dokumen yang sama; tidak ada dokumen baru.
+        $versi = $this->db->query("SELECT versi, dokumen_id FROM materi_versi WHERE materi_id = {$salinan[0]['id']}")->fetch_all(MYSQLI_ASSOC);
+        $this->assertSame([['versi' => '1', 'dokumen_id' => (string) $dok[2]]], $versi);
+        $this->assertSame($dokumenSebelum, $this->db->query('SELECT COUNT(*) AS n, MAX(id) AS m FROM dokumen')->fetch_assoc(), 'berkas digandakan');
+        $this->assertSame('0', $this->db->query("SELECT COUNT(*) AS n FROM akses_materi WHERE materi_id = {$salinan[0]['id']}")->fetch_assoc()['n'], 'jejak akses ikut');
+        // Sumbernya tidak berubah.
+        $this->assertSame($sumber, json_encode($this->db->query("SELECT * FROM materi WHERE academic_year_id = {$d['tahunLama']} ORDER BY id")->fetch_all(MYSQLI_ASSOC)));
+
+        // Berkasnya terbuka lewat salinan (isi versi SEKARANG); mahasiswa belum melihat apa pun karena masih draf.
+        $r = $ampu->get("{$mt}/materi/{$salinan[0]['id']}/berkas");
+        $this->assertSame(200, $r->status);
+        $this->assertStringContainsString('ISI-VERSI-SEKARANG', $r->body);
+        $mhs = $this->sebagai($d['mhsA']);
+        $this->assertStringNotContainsString('Salindia lama', $mhs->get("/kelas/{$d['kelasXA']}")->body);
+        $this->assertSame(404, $mhs->get("/kelas/{$d['kelasXA']}/materi/{$salinan[0]['id']}/berkas")->status);
+        // Audit memuat materi yang disalin.
+        $audit = $this->audit('matkul.disalin');
+        $this->assertEquals([['judul' => 'Salindia lama', 'jenis' => 'BERKAS', 'pertemuan' => 3], ['judul' => 'Tautan lama', 'jenis' => 'TAUTAN', 'pertemuan' => null], ['judul' => 'Teks lama', 'jenis' => 'TEKS', 'pertemuan' => null]], end($audit)['sesudah']['materi']);
+
+        // Tujuan sekarang berisi materi: salinan berikutnya ditolak dan tidak mengubah apa pun.
+        $sebelum = $this->sidik();
+        $r       = $this->kirim($ampu, "{$mt}/salin", ['dari' => (string) $d['tahunLama']]);
+        $this->assertSame(422, $r->status);
+        $this->assertStringContainsString('sudah berisi materi', $r->body);
+        $this->assertSame($sebelum, $this->sidik());
+        $this->assertStringContainsString('data-salin-berisi', $ampu->get("{$mt}/salin")->body);
+        $this->assertStringNotContainsString('data-ke-salin', $ampu->get($mt)->body);
+    }
 }

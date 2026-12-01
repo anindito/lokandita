@@ -94,6 +94,12 @@ $ini = '/mata-kuliah/' . (int) $mt['id'] . '/' . (int) $mt['tahun_id'];
     <?php endif ?>
 <?php endif ?>
 
+<?php if ($disiapkan): ?>
+    <h2 id="materi"><?= lang('Kelas.materi.judulMatkul') ?></h2>
+    <p class="redup"><?= lang('Kelas.materi.petunjukMatkul') ?></p>
+    <?= view('_materi_tabel', ['materi' => $materi, 'dasar' => $ini, 'kelasId' => null, 'dibuka' => [], 'jumlahMahasiswa' => 0, 'bolehTambah' => $bolehUbah]) ?>
+<?php endif ?>
+
 <h2><?= lang('Kelas.kelas.judul') ?></h2>
 <?php if ($kelas === []): ?>
     <div class="kartu"><p><?= lang('Kelas.kelas.kosongMatkul') ?></p></div>

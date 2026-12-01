@@ -27,7 +27,7 @@ abstract class KelasCase extends TestCase
     protected \mysqli $db;     // lokakelas_test — skema aplikasi yang diuji
 
     /** Tabel LokaKelas, anak lebih dulu (urutan penghapusan mengikuti kunci asing). */
-    protected const TABEL = ['jadwal_pertemuan', 'pertemuan', 'matkul_tahun', 'log_audit'];
+    protected const TABEL = ['akses_materi', 'materi_versi', 'materi', 'dokumen', 'jadwal_pertemuan', 'pertemuan', 'matkul_tahun', 'log_audit'];
 
     protected function setUp(): void
     {
@@ -115,6 +115,102 @@ abstract class KelasCase extends TestCase
     protected function kirim(Http $http, string $jalur, array $isian = []): Http
     {
         return $http->post($jalur, $isian + ['csrf' => $this->csrf($http)]);
+    }
+
+    /**
+     * Mengirim form multipart dengan satu berkas di medan `berkas`, dengan token CSRF pengguna itu.
+     * Berkasnya sungguh dikirim lewat HTTP ke lokakelas-tes dan disimpan di /srv/berkas kontainer itu.
+     *
+     * @param array<string, string> $isian
+     */
+    protected function unggah(Http $http, string $jalur, array $isian, string $nama, string $isi): Http
+    {
+        return $http->upload($jalur, $isian + ['csrf' => $this->csrf($http)], 'berkas', $nama, $isi);
+    }
+
+    /**
+     * Membuat satu materi LEWAT APLIKASI sebagai $http dan mengembalikan id-nya. $dasar adalah
+     * '/kelas/{k}' (materi kelas) atau '/mata-kuliah/{m}/{t}' (materi mata kuliah). Dengan
+     * $terbit = true materinya langsung diterbitkan.
+     *
+     * @param array<string, string>            $isian  judul, pertemuan, tautan, teks
+     * @param array{0: string, 1: string}|null $berkas [nama, isi] untuk jenis BERKAS
+     */
+    protected function buatMateri(Http $http, string $dasar, string $jenis, array $isian, ?array $berkas = null, bool $terbit = false): int
+    {
+        $isian += ['jenis' => $jenis, 'judul' => 'Materi uji', 'pertemuan' => ''];
+        $r      = $berkas === null ? $this->kirim($http, "{$dasar}/materi", $isian) : $this->unggah($http, "{$dasar}/materi", $isian, $berkas[0], $berkas[1]);
+        $this->assertSame(303, $r->status, "membuat materi {$jenis} di {$dasar}: " . substr(strip_tags($r->body), 0, 300));
+        $this->assertSame(1, preg_match('#/materi/(\d+)\?pesan=dibuat$#', (string) $r->header('Location'), $m));
+        if ($terbit) {
+            $this->assertSame(303, $this->kirim($http, "{$dasar}/materi/{$m[1]}/status", ['tindakan' => 'terbitkan'])->status);
+        }
+
+        return (int) $m[1];
+    }
+
+    /** PDF kecil yang sah menurut isinya; $byte > 0 menambah isi sampai sebesar itu. */
+    protected static function pdf(string $tanda = 'uji', int $byte = 0): string
+    {
+        $isi = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\n% {$tanda}\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n";
+
+        return $byte > strlen($isi) ? $isi . str_repeat('%', $byte - strlen($isi)) : $isi;
+    }
+
+    /**
+     * Wadah ZIP dengan berkas-berkas $isi (nama => isi). Dengan $office ('pptx', 'docx', 'xlsx')
+     * ditambahkan [Content_Types].xml dan bagian utama jenis itu, seperti berkas Office sungguhan.
+     *
+     * @param array<string, string> $isi
+     */
+    protected static function zip(array $isi = ['catatan.txt' => 'isi uji'], ?string $office = null): string
+    {
+        $utama = ['pptx' => 'ppt/presentation.xml', 'docx' => 'word/document.xml', 'xlsx' => 'xl/workbook.xml'];
+        if ($office !== null) {
+            $isi = ['[Content_Types].xml' => '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>', $utama[$office] => '<?xml version="1.0"?><x/>'] + $isi;
+        }
+        $jalur = tempnam(sys_get_temp_dir(), 'zip');
+        $zip   = new \ZipArchive();
+        $zip->open($jalur, \ZipArchive::OVERWRITE);
+        foreach ($isi as $nama => $data) {
+            $zip->addFromString($nama, $data);
+        }
+        $zip->close();
+        $hasil = (string) file_get_contents($jalur);
+        unlink($jalur);
+
+        return $hasil;
+    }
+
+    /** Gambar uji buatan GD: 'png', 'jpeg' atau 'webp'. */
+    protected static function gambar(string $jenis = 'png', int $lebar = 40, int $tinggi = 30): string
+    {
+        $g = imagecreatetruecolor($lebar, $tinggi);
+        imagefill($g, 0, 0, (int) imagecolorallocate($g, 20, 120, 200));
+        ob_start();
+        match ($jenis) {
+            'jpeg' => imagejpeg($g, null, 90),
+            'webp' => imagewebp($g, null, 90),
+            default => imagepng($g),
+        };
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * JPEG dengan segmen EXIF (APP1) yang memuat teks $rahasia — seperti koordinat GPS atau nama
+     * pemilik kamera di foto sungguhan — dan segmen komentar. Jalur unggah harus membuang keduanya.
+     */
+    protected static function jpegBermetadata(string $rahasia): string
+    {
+        $jpeg = self::gambar('jpeg');
+        // TIFF kecil: little-endian, satu IFD dengan satu tag ImageDescription (0x010E) berisi $rahasia.
+        $teks = $rahasia . "\0";
+        $tiff = "II*\0" . pack('V', 8) . pack('v', 1) . pack('vvVV', 0x010E, 2, strlen($teks), 26) . pack('V', 0) . $teks;
+        $app1 = "Exif\0\0" . $tiff;
+        $kom  = 'komentar-' . $rahasia;
+
+        return substr($jpeg, 0, 2) . "\xFF\xE1" . pack('n', strlen($app1) + 2) . $app1 . "\xFF\xFE" . pack('n', strlen($kom) + 2) . $kom . substr($jpeg, 2);
     }
 
     /**

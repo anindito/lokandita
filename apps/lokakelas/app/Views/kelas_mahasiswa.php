@@ -4,7 +4,8 @@
 /**
  * Satu kelas untuk mahasiswanya: pertemuan 1–16 dengan tanggal kelasnya. Tidak memuat daftar
  * mahasiswa lain. Dipakai di ponsel: daftar, bukan tabel, sehingga tidak ada gulir ke samping.
- * Variabel: $kelas (Roster::kelasMahasiswa), $pengajar, $orang, $pertemuan (Struktur::jadwalKelas).
+ * Variabel: $kelas (Roster::kelasMahasiswa), $pengajar, $orang, $pertemuan (Struktur::jadwalKelas),
+ * $materi (Materi::daftar dengan syarat TERLIHAT: hanya yang sudah terbit dan sudah waktunya).
  */
 ?>
 <?= view('_nav', ['akses' => $akses]) ?>
@@ -22,6 +23,13 @@
     </dl>
 </div>
 
+<?php
+// Materi yang terlihat, per nomor pertemuan; 0 = umum (tidak menempel ke pertemuan).
+$perPertemuan = [];
+foreach ($materi as $m) {
+    $perPertemuan[(int) ($m['pertemuan_nomor'] ?? 0)][] = $m;
+}
+?>
 <h2><?= lang('Kelas.pertemuan.judul') ?></h2>
 <?php if ($pertemuan === []): ?>
     <div class="kartu" data-belum-disiapkan><p><?= lang('Kelas.siapkan.belumMahasiswa') ?></p></div>
@@ -35,8 +43,18 @@
                 </p>
                 <?php if ($p['judul'] !== ''): ?><p dir="auto"><?= esc($p['judul']) ?></p><?php endif ?>
                 <p><?= view('_waktu', ['p' => $p]) ?></p>
+                <?php if (isset($perPertemuan[(int) $p['nomor']])): ?>
+                    <?= view('_materi_butir', ['daftar' => $perPertemuan[(int) $p['nomor']], 'kelasId' => (int) $kelas['id']]) ?>
+                <?php endif ?>
             </li>
         <?php endforeach ?>
     </ol>
+<?php endif ?>
+
+<?php if (isset($perPertemuan[0])): ?>
+    <h2><?= lang('Kelas.materi.umumJudul') ?></h2>
+    <div class="kartu" data-materi-umum>
+        <?= view('_materi_butir', ['daftar' => $perPertemuan[0], 'kelasId' => (int) $kelas['id']]) ?>
+    </div>
 <?php endif ?>
 <?= $this->endSection() ?>

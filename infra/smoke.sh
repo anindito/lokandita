@@ -749,6 +749,44 @@ else
 	if [ "$k" = "503" ]; then ok "tautan izin dengan rahasia yang salah -> 503"; else tidak "tautan izin dengan rahasia yang salah -> $k (seharusnya 503)"; fi
 fi
 
+# ---- LokaKelas tahap K3 (SPEC-LOKAKELAS.md §6, §11; KONTRAK.md §26, §10 "Upload limits") --------
+echo "33. LokaKelas: materi tahap K3 (KONTRAK.md §26)"
+tabel="$(mysql_root <<< "SELECT GROUP_CONCAT(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema='lokakelas' AND table_name IN ('akses_materi','dokumen','materi','materi_versi');")"
+if [ "$tabel" = "akses_materi,dokumen,materi,materi_versi" ]; then ok "skema lokakelas punya tabel $tabel"; else tidak "skema lokakelas: tabel '$tabel' (seharusnya akses_materi,dokumen,materi,materi_versi — infra/deploy.sh lokakelas)"; fi
+kolom="$(mysql_root <<< "SELECT GROUP_CONCAT(column_name ORDER BY column_name) FROM information_schema.columns WHERE table_schema='lokakelas' AND table_name='dokumen' AND column_name IN ('kunci','byte','sha256');")"
+if [ "$kolom" = "byte,kunci,sha256" ]; then ok "lokakelas.dokumen punya kolom kunci, byte, sha256 (dipakai infra/uji-restore.sh)"; else tidak "lokakelas.dokumen: kolom '$kolom' (seharusnya byte,kunci,sha256)"; fi
+# Rute materi dan berkasnya ada di kode yang berjalan, dan tanpa sesi tidak menjawab apa pun.
+for jalur in /kelas/1/materi/1 /kelas/1/materi/1/berkas /kelas/1/materi/1/buka /kelas/1/materi/1/versi/1/berkas /mata-kuliah/1/1/materi/baru /mata-kuliah/1/1/materi/1/berkas /data-saya; do
+	j="$(tanya portal lokakelas "$jalur")"
+	harap="302 $login_url?next=$(jq -rn --arg u "$url$jalur" '$u|@uri')"
+	if [ "$j" = "$harap" ] && [ -z "$(isi portal)" ]; then ok "lokakelas GET $jalur tanpa cookie -> ke halaman masuk, tanpa isi"; else tidak "lokakelas GET $jalur tanpa cookie -> '$j' (seharusnya '$harap', tanpa isi)"; fi
+done
+# Tidak ada jalan ke berkas di luar materinya: tidak ada rute ber-id atau berkunci dokumen.
+for jalur in /dokumen/1 /materi/1/berkas /berkas/1; do
+	j="$(tanya portal lokakelas "$jalur")"
+	case "$j" in 404*) ok "lokakelas GET $jalur -> 404 (bukan rute)" ;; *) tidak "lokakelas GET $jalur -> '$j' (seharusnya 404)" ;; esac
+done
+# Jumlah saja: setiap baris dokumen punya berkasnya di volume dengan ukuran yang tercatat.
+hit="$(mysql_root <<< "SELECT CONCAT(LEFT(kunci, 2), '/', kunci, ' ', byte) FROM lokakelas.dokumen ORDER BY id;")"
+if [ -z "$hit" ]; then
+	ok "lokakelas.dokumen berisi 0 baris: belum ada materi yang diunggah (pencocokan baris-ke-berkas belum membuktikan apa pun)"
+else
+	salah_berkas="$(docker exec -i lokakelas sh -c 'n=0; while read -r nama byte; do [ "$(stat -c %s "/srv/berkas/$nama" 2>/dev/null)" = "$byte" ] || n=$((n + 1)); done; echo $n' <<< "$hit" 2> /dev/null || echo "?")"
+	if [ "$salah_berkas" = "0" ]; then ok "$(grep -c . <<< "$hit") baris lokakelas.dokumen, semuanya punya berkasnya di volume dengan ukuran yang tercatat"; else tidak "$salah_berkas baris lokakelas.dokumen tanpa berkasnya di volume atau ukurannya lain"; fi
+fi
+
+echo "34. batas unggah di edge untuk LokaKelas (KONTRAK.md §10 \"Upload limits\")"
+h="$(host_aplikasi lokakelas)"
+# Content-Length yang dinyatakan di atas 128 MB: 413 dari Caddy dengan halaman tiga bahasa, tanpa
+# badan yang dikirim. Berlaku juga selama pemeliharaan.
+k="$(curl -sS --http1.1 -o /tmp/smoke-413 --max-time 15 -w '%{http_code}' -X POST -H 'Content-Length: 134217729' -H 'Expect:' --data-binary '' "https://$h/kelas/1/materi" 2>&1 || true)"
+if [ "$k" = "413" ] && grep -q '50 MB' /tmp/smoke-413 && grep -q 'lang="en"' /tmp/smoke-413 && grep -q 'lang="ar"' /tmp/smoke-413; then ok "POST dengan Content-Length 134217729 ke $h -> 413 dengan halaman tiga bahasa"; else tidak "POST dengan Content-Length di atas 128 MB ke $h -> $k (seharusnya 413 dengan halaman tiga bahasa)"; fi
+k="$(curl -sS --http1.1 -o /dev/null --max-time 15 -w '%{http_code}' -X POST -H 'Expect:' --data-binary 'a=1' "https://$h/kelas/1/materi" 2>&1 || true)"
+case "$k" in 413) tidak "POST kecil ke $h -> 413: batas edge menolak permintaan biasa" ;; *) ok "POST kecil ke $h -> $k (bukan 413)" ;; esac
+k="$(curl -sS -o /dev/null --max-time 15 -w '%{http_code}' "https://$h/_pemeliharaan/gaya.css" 2>&1 || true)"
+if [ "$k" = "200" ]; then ok "gaya halaman 413 terjangkau di $h"; else tidak "gaya halaman 413 di $h -> $k"; fi
+rm -f /tmp/smoke-413
+
 echo
 echo "smoke: $lulus lulus, $gagal_n gagal, $tunda belum aktif"
 if [ "$gagal_n" -gt 0 ]; then

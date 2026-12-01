@@ -126,3 +126,40 @@ periksa_berkas() {
 	salah="$(cd "$gudang" && awk -F'\t' '{ print $1 "  " $3 }' "$daftar" | sha256sum -c --quiet 2>&1 | head -n 3 || true)"
 	[ -z "$salah" ] || { echo "GAGAL: isi berkas di gudang berbeda dari yang tercatat: $(tr '\n' ';' <<< "$salah")" >&2; return 1; }
 }
+
+# periksa_baris_dokumen <daftar>   (baris dari stdin: "<sha256><TAB><byte><TAB><2 heks>/<kunci>")
+# Sejak tahap K3 setiap berkas unggahan punya baris `lokakelas.dokumen`. Setiap baris yang
+# diberikan harus punya barisnya di daftar backup itu dengan ukuran dan SHA-256 yang SAMA:
+# materi yang diunggah benar-benar ada di backup, dengan isi yang dicatat aplikasi saat menerimanya.
+# Mengisi BARIS_JUMLAH. Nol baris diterima (belum ada unggahan) — pemanggil yang mengatakannya.
+periksa_baris_dokumen() {
+	local daftar="$1" baris hilang
+	baris="$(grep . || true)"
+	BARIS_JUMLAH="$(grep -c . <<< "$baris" || true)"
+	if grep -qvE "^[0-9a-f]{64}	[0-9]+	[0-9a-f]{2}/[0-9a-f]{32}$" <<< "${baris:-$SHA_BERKAS_UJI	65	$NAMA_BERKAS_UJI}"; then
+		echo "baris dokumen bukan <sha256> <byte> <kunci>" >&2
+		return 1
+	fi
+	hilang="$(comm -23 <(LC_ALL=C sort <<< "$baris" | grep . || true) <(LC_ALL=C sort "$daftar") | grep -c . || true)"
+	if [ "$hilang" != "0" ]; then
+		echo "$hilang baris dokumen tidak punya berkasnya di backup ini dengan ukuran dan SHA-256 yang tercatat" >&2
+		return 1
+	fi
+}
+
+# pulihkan_dokumen <gudang> <direktori tujuan>   (baris dari stdin, seperti di atas)
+# Benar-benar MEMULIHKAN berkas tiap baris: disalin dari gudang ke direktori tujuan dan SHA-256
+# salinannya dibandingkan dengan yang tercatat di baris itu. Mengisi PULIH_JUMLAH.
+pulihkan_dokumen() {
+	local gudang="$1" tujuan="$2" sha byte nama
+	PULIH_JUMLAH=0
+	mkdir -p "$tujuan"
+	while IFS=$'\t' read -r sha byte nama; do
+		[ -n "$sha" ] || continue
+		[[ "$nama" =~ ^[0-9a-f]{2}/[0-9a-f]{32}$ ]] || { echo "nama berkas dokumen bukan kunci: $nama" >&2; return 1; }
+		cp "$gudang/$nama" "$tujuan/${nama#*/}" 2> /dev/null || { echo "berkas dokumen $nama tidak dapat disalin dari gudang" >&2; return 1; }
+		[ "$(wc -c < "$tujuan/${nama#*/}")" = "$byte" ] || { echo "berkas dokumen $nama hasil pemulihan bukan $byte byte" >&2; return 1; }
+		[ "$(sha256sum < "$tujuan/${nama#*/}" | cut -d ' ' -f 1)" = "$sha" ] || { echo "berkas dokumen $nama hasil pemulihan berbeda dari SHA-256 yang tercatat di barisnya" >&2; return 1; }
+		PULIH_JUMLAH=$((PULIH_JUMLAH + 1))
+	done
+}

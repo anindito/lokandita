@@ -307,4 +307,117 @@ final class LingkupKelasTest extends KelasCase
         // Barisnya tetap ada: tidak ada yang dihapus diam-diam.
         $this->assertSame('1', $this->db->query("SELECT COUNT(*) AS n FROM jadwal_pertemuan WHERE class_id = {$kosong}")->fetch_assoc()['n']);
     }
+
+    /**
+     * K3 — setiap rute materi, berkas dan versi, dengan id milik kelas atau mata kuliah LAIN
+     * (SPEC-LOKAKELAS.md §3, §11): mahasiswa atau pengajar kelas A yang meminta materi, berkas
+     * atau versi kelas B mendapat "tidak ditemukan" — jawaban yang SAMA dengan id yang tidak ada —
+     * lewat alamat kelasnya sendiri maupun alamat kelas lain, dan tidak ada yang berubah.
+     */
+    public function testMateriBerkasDanVersiKelasLainDijawabSamaDenganYangTidakAda(): void
+    {
+        $d = $this->duniaBerisi();
+        $x = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        $y = "/mata-kuliah/{$d['matkulY']}/{$d['tahun']}";
+        $a = "/kelas/{$d['kelasXA']}";
+        $b = "/kelas/{$d['kelasXB']}";
+        $c = "/kelas/{$d['kelasYA']}";
+        // Semuanya TERBIT: yang diuji di sini lingkup, bukan status.
+        $ampuX = $this->sebagai($d['pengampuX']);
+        $ampuY = $this->sebagai($d['pengampuY']);
+        $milik = [
+            'kelas XB (berkas)'  => [$b, $this->buatMateri($ampuX, $b, 'BERKAS', ['judul' => 'Rahasia berkas XB'], ['xb.pdf', self::pdf('BOCOR-ISI-XB')], true)],
+            'kelas XB (tautan)'  => [$b, $this->buatMateri($ampuX, $b, 'TAUTAN', ['judul' => 'Rahasia tautan XB', 'tautan' => 'https://contoh.test/BOCOR-ISI-XB'], null, true)],
+            'kelas XB (teks)'    => [$b, $this->buatMateri($ampuX, $b, 'TEKS', ['judul' => 'Rahasia teks XB', 'teks' => 'BOCOR-ISI-XB'], null, true)],
+            'kelas YA (berkas)'  => [$c, $this->buatMateri($ampuY, $c, 'BERKAS', ['judul' => 'Rahasia berkas YA'], ['ya.pdf', self::pdf('BOCOR-ISI-YA')], true)],
+            'matkul Y (berkas)'  => [$c, $this->buatMateri($ampuY, $y, 'BERKAS', ['judul' => 'Rahasia berkas Y'], ['y.pdf', self::pdf('BOCOR-ISI-Y')], true)],
+        ];
+        $sendiri = $this->buatMateri($ampuX, $a, 'BERKAS', ['judul' => 'Berkas XA'], ['xa.pdf', self::pdf('ISI-XA')], true);
+        $this->unggah($ampuX, "{$b}/materi/{$milik['kelas XB (berkas)'][1]}/versi", [], 'xb2.pdf', self::pdf('BOCOR-ISI-XB versi 2'));
+        $tidakAda = 99999999;
+
+        // Semua rute ber-id materi, untuk alamat dasar dan id yang diberikan.
+        $rute = static fn (string $dasar, int $id): array => [
+            ['GET', "{$dasar}/materi/{$id}", []],
+            ['GET', "{$dasar}/materi/{$id}/berkas", []],
+            ['GET', "{$dasar}/materi/{$id}/buka", []],
+            ['GET', "{$dasar}/materi/{$id}/jejak", []],
+            ['GET', "{$dasar}/materi/{$id}/versi/1/berkas", []],
+            ['GET', "{$dasar}/materi/{$id}/versi/2/berkas", []],
+            ['POST', "{$dasar}/materi/{$id}", ['judul' => 'Curian', 'pertemuan' => '', 'teks' => 'Curian', 'tautan' => 'https://curian.test/']],
+            ['POST', "{$dasar}/materi/{$id}/status", ['tindakan' => 'arsipkan']],
+            ['POST', "{$dasar}/materi/{$id}/versi", []],
+        ];
+        $bocor = ['BOCOR-ISI', 'Rahasia berkas', 'Rahasia tautan', 'Rahasia teks', 'xb.pdf', 'ya.pdf', 'Mahasiswa Budi', 'Mahasiswa Yudi', 'UJY201'];
+
+        $pelaku = [
+            'pengajar A' => [$this->sebagai($d['pengajarA']), false],
+            'mahasiswa A' => [$this->sebagai($d['mhsA']), true],
+            'dosen luar' => [$this->sebagai($d['dosenLuar']), false],
+        ];
+        $sebelum = $this->sidik();
+        foreach ($pelaku as $siapa => [$http, $mahasiswa]) {
+            // Acuan: id yang tidak ada, lewat kelas sendiri (untuk dosen luar: kelas XA pun bukan miliknya).
+            $r = $http->get("{$a}/materi/{$tidakAda}");
+            $this->assertSame(404, $r->status, $siapa);
+            $acuan = self::inti($r->body, "{$a}/materi/{$tidakAda}");
+            $this->assertGreaterThan(100, strlen($acuan));
+
+            foreach ($milik as $apa => [$dasarAsli, $id]) {
+                // Lewat alamat kelasnya SENDIRI dengan id milik orang lain, lewat alamat kelas
+                // pemiliknya, dan lewat alamat mata kuliah X dan Y.
+                foreach ([$a, $dasarAsli, $x, $y] as $dasar) {
+                    foreach ($rute($dasar, $id) as [$metode, $jalur, $isian]) {
+                        $r = $this->minta($http, $metode, $jalur, $isian);
+                        // Rute khusus staf dijawab 403 oleh filter bagi mahasiswa, apa pun id-nya;
+                        // semua yang lain 404. Tidak pernah 200, 303 atau isi berkas.
+                        // /buka dan /jejak hanya ada di bawah /kelas: di bawah /mata-kuliah keduanya bukan rute (404).
+                        $bukanRute = str_starts_with($jalur, '/mata-kuliah/') && (str_ends_with($jalur, '/buka') || str_ends_with($jalur, '/jejak'));
+                        $harap     = ! $bukanRute && $mahasiswa && ($metode === 'POST' || str_contains($jalur, '/versi/') || str_ends_with($jalur, '/jejak') || str_starts_with($jalur, '/mata-kuliah/')) ? 403 : 404;
+                        $this->assertSame($harap, $r->status, "{$siapa}, {$apa}: {$metode} {$jalur}");
+                        $this->assertNull($r->header('Location'), "{$siapa}: {$jalur}");
+                        $this->assertNull($r->header('Content-Disposition'), "{$siapa}: {$jalur}");
+                        foreach ($bocor as $kata) {
+                            $this->assertStringNotContainsString($kata, $r->body, "{$siapa}, {$apa}: {$metode} {$jalur} membocorkan {$kata}");
+                        }
+                        if ($harap === 404 && $metode === 'GET' && $jalur === "{$dasar}/materi/{$id}") {
+                            $this->assertSame($acuan, self::inti($r->body, $jalur), "{$siapa}, {$apa}: 'bukan hak Anda' dijawab berbeda dari 'tidak ada'");
+                        }
+                    }
+                }
+            }
+            // Halaman kelasnya sendiri tidak memuat satu pun dari materi itu.
+            if ($siapa !== 'dosen luar') {
+                $r = $http->get($a);
+                $this->assertSame(200, $r->status);
+                $this->assertStringContainsString('Berkas XA', $r->body);
+                foreach ($bocor as $kata) {
+                    if ($kata !== 'Mahasiswa Budi' && $kata !== 'Mahasiswa Yudi') {
+                        $this->assertStringNotContainsString($kata, $r->body, "{$siapa}: halaman kelas membocorkan {$kata}");
+                    }
+                }
+            }
+        }
+        $this->assertSame($sebelum, $this->sidik(), 'permintaan lintas kelas mengubah data (termasuk jejak akses dan log audit)');
+        $this->assertSame('0', $this->db->query('SELECT COUNT(*) AS n FROM akses_materi')->fetch_assoc()['n']);
+
+        // Pengajar B dan mahasiswa B, sebaliknya, pada materi kelas XA.
+        foreach ([$this->sebagai($d['pengajarB']), $this->sebagai($d['mhsB'])] as $http) {
+            foreach (["{$b}/materi/{$sendiri}", "{$b}/materi/{$sendiri}/berkas", "{$a}/materi/{$sendiri}", "{$a}/materi/{$sendiri}/berkas"] as $jalur) {
+                $r = $http->get($jalur);
+                $this->assertSame(404, $r->status, $jalur);
+                $this->assertStringNotContainsString('ISI-XA', $r->body);
+            }
+        }
+        // Pemiliknya sendiri tetap mendapatkannya.
+        $this->assertStringContainsString('ISI-XA', $this->sebagai($d['mhsA'])->get("{$a}/materi/{$sendiri}/berkas")->body);
+        $this->assertStringContainsString('BOCOR-ISI-XB versi 2', $this->sebagai($d['mhsB'])->get("{$b}/materi/{$milik['kelas XB (berkas)'][1]}/berkas")->body);
+        $this->assertStringContainsString('BOCOR-ISI-XB', $this->sebagai($d['pengajarB'])->get("{$b}/materi/{$milik['kelas XB (berkas)'][1]}/versi/1/berkas")->body);
+        // Mahasiswa yang dipindah ke XB: pada permintaan berikutnya materi XA tertutup, materi XB terbuka.
+        $this->roster->query("UPDATE enrollments SET class_id = {$d['kelasXB']} WHERE user_id = '{$d['mhsA']['id']}'");
+        $ani = $this->sebagai($d['mhsA']);
+        $this->assertSame(404, $ani->get("{$a}/materi/{$sendiri}/berkas")->status);
+        $this->assertSame(404, $ani->get("{$b}/materi/{$sendiri}/berkas")->status);
+        $this->assertSame(200, $ani->get("{$b}/materi/{$milik['kelas XB (berkas)'][1]}/berkas")->status);
+    }
 }

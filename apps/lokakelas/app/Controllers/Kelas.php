@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Libraries\Materi;
 use App\Libraries\Struktur;
+use App\Libraries\Wib;
 use CodeIgniter\HTTP\ResponseInterface;
 use Lokandita\Auth\UserDirectory;
 
@@ -39,6 +41,8 @@ final class Kelas extends BaseController
                 'pengajar'  => $pengajar,
                 'orang'     => UserDirectory::byIds($pengajar),
                 'pertemuan' => Struktur::jadwalKelas((int) $kelas['course_id'], (int) $kelas['academic_year_id'], (int) $kelas['id']),
+                // Hanya yang sudah terbit dan sudah waktunya: syaratnya ada di dalam kueri.
+                'materi'    => Materi::daftar((int) $kelas['course_id'], (int) $kelas['academic_year_id'], (int) $kelas['id'], true),
             ]);
         }
 
@@ -73,8 +77,8 @@ final class Kelas extends BaseController
             $galat[] = lang('Kelas.galat.ruang', [60]);
         }
         if ($isian['tanggal'] !== '' || $isian['mulai'] !== '' || $isian['selesai'] !== '') {
-            $mulai   = self::keUtc($isian['tanggal'], $isian['mulai']);
-            $selesai = self::keUtc($isian['tanggal'], $isian['selesai']);
+            $mulai   = Wib::keUtc($isian['tanggal'], $isian['mulai']);
+            $selesai = Wib::keUtc($isian['tanggal'], $isian['selesai']);
             if ($mulai === null || $selesai === null) {
                 $galat[] = lang('Kelas.galat.waktu');
             } elseif ($selesai <= $mulai) {
@@ -103,19 +107,6 @@ final class Kelas extends BaseController
     }
 
     /**
-     * Tanggal ('Y-m-d') dan jam ('H:i') Asia/Jakarta menjadi DATETIME UTC; null bila tidak sah.
-     */
-    private static function keUtc(string $tanggal, string $jam): ?string
-    {
-        $t = \DateTimeImmutable::createFromFormat('!Y-m-d H:i', $tanggal . ' ' . $jam, new \DateTimeZone('Asia/Jakarta'));
-        if ($t === false || $t->format('Y-m-d H:i') !== $tanggal . ' ' . $jam) {
-            return null;
-        }
-
-        return $t->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
-    }
-
-    /**
      * @param array<string, mixed>                      $kelas
      * @param list<string>                              $galat
      * @param array<int, array<string, string>>|null $isian nomor pertemuan => isian yang ditolak, untuk ditampilkan lagi
@@ -130,7 +121,11 @@ final class Kelas extends BaseController
         // Urut nomor induk; akun yang tidak ditemukan di LokaAuth diletakkan di akhir.
         usort($mahasiswa, static fn (string $a, string $b): int => [! isset($orang[$a]), $orang[$a]['nomor_induk'] ?? '', $a] <=> [! isset($orang[$b]), $orang[$b]['nomor_induk'] ?? '', $b]);
 
+        $materi = Materi::daftar((int) $kelas['course_id'], (int) $kelas['academic_year_id'], (int) $kelas['id'], false);
+
         return $this->halaman('kelas_lihat', [
+            'materi'    => $materi,
+            'dibuka'    => Materi::hitungDibuka(array_map(static fn (array $m): int => (int) $m['id'], $materi), $mahasiswa),
             'judul'     => $kelas['matkul_kode'] . ' ' . $kelas['name'],
             'kelas'     => $kelas,
             'pengajar'  => $pengajar,
