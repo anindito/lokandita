@@ -90,13 +90,13 @@ final class KerangkaTest extends KelasCase
         );
     }
 
-    public function testBerandaSementaraMenyapaPenggunaYangMasuk(): void
+    public function testBerandaMenyapaPenggunaYangMasuk(): void
     {
         foreach (['superadmin', 'dosen', 'mahasiswa'] as $peran) {
             $r = $this->sebagai($this->user($peran, 'Pengguna ' . ucfirst($peran)))->get('/beranda');
             $this->assertSame(200, $r->status, $peran);
             $this->assertStringContainsString('Pengguna ' . ucfirst($peran), $r->body, $peran);
-            $this->assertStringContainsString('LokaKelas sedang disiapkan', $r->body, $peran);
+            $this->assertDoesNotMatchRegularExpression('/\\bKelas\\.[A-Za-z]/', $r->body, $peran . ': kunci bahasa yang tidak diterjemahkan');
             $this->assertStringContainsString('noindex', $r->body, $peran);
             $this->assertStringContainsString('no-store', (string) $r->header('Cache-Control'), $peran);
         }
@@ -124,13 +124,13 @@ final class KerangkaTest extends KelasCase
     }
 
     /**
-     * Belum ada halaman lain: tidak ada rute kelas, materi, tugas, unggah, data saya, SEB, atau
-     * API internal.
+     * Belum ada halaman lain: tidak ada rute daftar mata kuliah, materi, tugas, unggah, data saya,
+     * SEB, atau API internal. (Kelas, mata kuliah per tahun dan log audit ada sejak tahap K2.)
      */
     public function testBelumAdaHalamanLain(): void
     {
         $masuk = $this->sebagai($this->user('superadmin', 'Superadmin Uji'));
-        foreach (['/kelas/1', '/mata-kuliah', '/materi/1', '/tugas/1', '/data-saya', '/seb', '/audit', '/internal/session/touch'] as $jalur) {
+        foreach (['/mata-kuliah', '/mata-kuliah/1', '/pertemuan/1', '/materi/1', '/tugas/1', '/presensi/1', '/unggah', '/data-saya', '/seb', '/internal/session/touch'] as $jalur) {
             $this->assertSame(404, $masuk->get($jalur)->status, $jalur);
             $this->assertSame(404, $this->tamu()->get($jalur)->status, $jalur);
         }

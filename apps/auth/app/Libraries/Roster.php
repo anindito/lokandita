@@ -248,7 +248,7 @@ final class Roster
     }
 
     /** Aplikasi yang membaca roster, dengan nama yang ditampilkan. */
-    public const PEMBACA = ['lokakode' => 'LokaKode', 'lokaujian' => 'LokaUjian'];
+    public const PEMBACA = ['lokakode' => 'LokaKode', 'lokaujian' => 'LokaUjian', 'lokakelas' => 'LokaKelas'];
 
     /**
      * Dosen aktif menurut nomor induk, atau kunci galat: tidakAda, bukanDosen, tidakAktif.

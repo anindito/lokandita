@@ -87,6 +87,34 @@ lokaujian.{$DOMAIN} {
 	import situs lokaujian
 }
 
+# LokaKelas: seperti (situs), ditambah IZIN GERBANG (KONTRAK.md §9 "Edge") — selama host ini
+# di pemeliharaan, peramban yang membawa cookie izin diteruskan ke aplikasi, supaya pemilik bisa
+# menjalankan gerbang tahap tanpa membuka host untuk semua akun. Rahasianya ada di berkas
+# bendera/lokakelas.gerbang (keadaan server, tidak di Git; infra/pemeliharaan.sh lokakelas gerbang).
+# Tanpa berkas itu, atau bila isinya bukan 64 karakter, tidak ada izin: semua dijawab 503.
+# Blok (situs) milik host lain tidak diubah. Dihapus di tahap K7, saat host dibuka.
 lokakelas.{$DOMAIN} {
-	import situs lokakelas
+	import dasar
+	route {
+		import tolak_internal
+
+		@buka file {
+			root /srv/caddy/bendera
+			try_files /lokakelas.buka
+		}
+		reverse_proxy @buka lokakelas:8080
+
+		vars gerbang {file./srv/caddy/bendera/lokakelas.gerbang}
+		# https://lokakelas.DOMAIN/_gerbang/<rahasia>: memasang cookie izin 12 jam di peramban itu.
+		@beri expression `string({http.vars.gerbang}).size() == 64 && {http.request.uri.path} == "/_gerbang/" + string({http.vars.gerbang})`
+		handle @beri {
+			header Set-Cookie "__Host-gerbang={http.vars.gerbang}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=43200"
+			header Cache-Control no-store
+			redir * / 303
+		}
+		@izin expression `string({http.vars.gerbang}).size() == 64 && {http.request.cookie.__Host-gerbang} == string({http.vars.gerbang})`
+		reverse_proxy @izin lokakelas:8080
+
+		import pemeliharaan
+	}
 }

@@ -131,6 +131,11 @@ if [ "$app" != "auth" ]; then
 		echo "== penjadwal sekali jalan pada skema tes"
 		jalan lokaujian php spark ujian:jadwal --sekali --no-header || gagal "ujian:jadwal --sekali gagal pada skema tes"
 	fi
+	if [ "$app" = "lokakelas" ]; then
+		# Halaman LokaKelas dalam bahasa Arab, mode gelap dan lebar ponsel diukur di peramban
+		# sungguhan (KONTRAK.md §12). Peramban itu hanya mengenal host ini.
+		peramban_tes lokakelas.lokandita.com=lokakelas-tes
+	fi
 	if [ "$app" = "lokakode" ]; then
 		layani lokakode lokakode-seb-tes "" lokakode-seb
 		worker_tes

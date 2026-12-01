@@ -76,7 +76,13 @@ audit_log       (id BIGINT PK, actor_id, action, target_id, app, detail JSON, ip
 
 All times are stored in UTC. Display uses Asia/Jakarta.
 
-`app_access.app` gained the value `lokakelas` in LokaKelas stage K1 (LokaAuth migration `2026-11-29-000001`, the value appended at the end, so no existing row changes). The migration grants nothing: a superadmin gives the access in Akun Lokandita, one account or many at once. The account import (`akun:impor`) gives a row without an `apps` column `portal`, `lokakode`, `lokaujian` and `lokasiber` as before — **not** `lokakelas`, until the owner decides who gets it (`SPEC-LOKAKELAS.md` §17 point 8).
+`app_access.app` gained the value `lokakelas` in LokaKelas stage K1 (LokaAuth migration `2026-11-29-000001`, the value appended at the end, so no existing row changes). The migration grants nothing.
+
+**Every account gets `lokakelas` access** — superadmin, dosen and mahasiswa (the owner's decision of 2026-11-29, `SPEC-LOKAKELAS.md` §17 point 8; applied in LokaKelas stage K2):
+
+- Existing accounts get their row from `akses:beri lokakelas` (§13 "Access to one app for every account"), run once in stage K2 after a fresh backup and the owner's go-ahead.
+- New accounts: the account import (`akun:impor`, `UserAdmin::APPS_IMPOR`) gives a row without an `apps` column `portal`, `lokakode`, `lokaujian`, `lokasiber` **and `lokakelas`**; the form for a new user has `portal`, `lokakode` and `lokakelas` ticked (`UserAdmin::APPS_FORM`; a superadmin can untick one on purpose); `akun:superadmin` gives `portal`, `lokakode` and `lokakelas`. An import row that names its apps gets exactly those, as before — a list without `lokakelas` creates an account without it.
+- An account without a `lokakelas` **row** was never given the access; an access switched off on purpose keeps its row with `enabled = 0`. `infra/smoke.sh` check 31 prints both counts and a warning line when an account has no row; `akses:beri lokakelas` can be repeated and gives a row only to those.
 
 ### Read-only view for client apps
 
@@ -143,7 +149,7 @@ Routes that need no session. They never read the session or the identity databas
 - Public pages are indexable, **except in LokaUjian and LokaKelas, where every page is `noindex, nofollow`**, their `/` included (`Publik::data(…, indeks: false)`: the page keeps the "Masuk" button and the language choice, and carries no canonical link and no Open Graph tags); every page behind a session carries `noindex, nofollow` and `Cache-Control: no-store`. The "Masuk" button of a public page is a link to `/beranda` of the same app.
 - `GET /beranda` in the Portal (session, any role) shows name, role and one card per app in `app_access` with `enabled = 1`: an app that is built (`lokakode`, address from `LOKAKODE_URL`; since LokaUjian stage U6 `lokaujian`, address from `LOKAUJIAN_URL`) as a link to its `/beranda`, one that is not built yet (`lokasiber`) as "segera" without a link. `portal` itself is not a card.
 
-**LokaKelas (since stage K1)** authenticates with app name `lokakelas` (filter `masuk`, account routes from `Routes::akun()`). Its only page behind a session in K1 is `GET /beranda`, a placeholder that greets the user and reads neither the roster nor LokaKelas's schema; a session without `app_access` for `lokakelas` gets `403` there. `apps/lokakelas/tests/Policy/MatriksAksesTest.php` fails when a route registered in `Config/Routes.php` is missing from its matrix.
+**LokaKelas (since stage K1)** authenticates with app name `lokakelas` (filter `masuk`, account routes from `Routes::akun()`); a session without `app_access` for `lokakelas` gets `403` on every route behind a session. Its routes behind a session are in §25 (stage K2). `apps/lokakelas/tests/Policy/MatriksAksesTest.php` fails when a route registered in `Config/Routes.php` is missing from its matrix.
 
 Client apps read names and nomor induk from `user_directory`, and app access from `app_access`, through `Lokandita\Auth\UserDirectory` (same `identity_reader` connection as the session check, `Lokandita\Auth\ReaderDb`). They do not copy this data into their own schema; a `user_id` stored by a client app is `users.id`.
 
@@ -572,6 +578,7 @@ Proven by `infra/smoke.sh` check 26 (the mounts of every existing container), `i
 - `/internal` and `/internal/*` are answered `404` by Caddy on all six hosts before anything else, whether the host is open or in maintenance.
 - A host is in **maintenance** unless the file `infra/caddy/bendera/<app>.buka` exists (`infra/pemeliharaan.sh <auth|lokakode|portal|lokaujian|lokakelas> on|off`, `status`). The flag is server state and is git-ignored. A fresh checkout is therefore fully in maintenance. `lokakelas` stays in maintenance until the owner opens it; no script opens it.
 - Maintenance answers every path with `503`, `Retry-After: 3600` and the static page in `infra/caddy/situs/`; its assets live under `/_pemeliharaan/`.
+- **Gate pass of LokaKelas (since stage K2, until the host opens in K7).** While `lokakelas` is in maintenance, a browser that carries the pass cookie is forwarded to the app, so that the owner can run a stage gate without opening the host to every account. The secret is the content of `infra/caddy/bendera/lokakelas.gerbang` — 64 hexadecimal characters, mode 600, server state like the flags, git-ignored, **not an environment variable** (Caddy reads the file on each request, so nothing is restarted). `infra/pemeliharaan.sh lokakelas gerbang` creates it once and prints the command that shows the link, never the secret; `infra/pemeliharaan.sh lokakelas gerbang-cabut` removes it, which ends every pass at once. `GET https://lokakelas.DOMAIN/_gerbang/<secret>` answers `303` to `/` and sets `__Host-gerbang=<secret>` (`Secure`, `HttpOnly`, `SameSite=Lax`, 12 hours); a request whose `__Host-gerbang` cookie equals the secret is forwarded. Without the file, with a file that does not hold 64 characters, with another cookie value or another secret in the link, the answer is the maintenance `503`. The pass only passes the edge: the app still demands a session and `lokakelas` access (§4). Only the site block of `lokakelas` has it; the block shared by the other hosts is unchanged. `/internal` stays `404` with or without a pass.
 - Caddy sets no limit on the size of a request body; upload limits are PHP's and the app's (§10 "Upload limits").
 - Caddy sets `Strict-Transport-Security` on every response. All other security headers are set by Caddy only on the maintenance page; on an open host they are the app's job (`SPEC.md` §16).
 
@@ -676,7 +683,7 @@ Values are written without quotes.
 
 - `infra/deploy.sh <auth|lokakode|portal|lokaujian|lokakelas>` builds the image tagged with the current Git commit, runs the app's migrations from that image (and for `auth` the reader grants of §3), starts it, and fails unless the running container reports that commit at `GET /healthz` (`{ "app": "...", "commit": "..." }`).
 - `infra/deploy.sh lokaujian` also recreates `lokaujian-jadwal` from the new image and fails unless the scheduler's heartbeat (§21) carries the deployed commit **and was written by the new container** (`nama` begins with its host name) — a heartbeat outlives its writer by up to 60 seconds, so on a redeploy of the same commit the commit alone proves nothing. It waits up to 90 seconds, because a new scheduler watches an old heartbeat for up to 25 seconds before taking over.
-- `infra/deploy.sh lokakelas` (since LokaKelas K1) also fails unless `/srv/berkas` of the new container is the volume `lokandita_lokakelas_berkas` and `php spark berkas:uji` finds the test file intact (§9 "File volume"). LokaKelas has no migration in K1; its schema is created empty by `infra/mysql-init.sh`.
+- `infra/deploy.sh lokakelas` (since LokaKelas K1) also fails unless `/srv/berkas` of the new container is the volume `lokandita_lokakelas_berkas` and `php spark berkas:uji` finds the test file intact (§9 "File volume"). Its schema is created empty by `infra/mysql-init.sh`; since stage K2 its migrations run like every app's (§25).
 - `infra/deploy.sh infra` starts MySQL, Redis and Caddy, runs `infra/mysql-init.sh`, and reloads the Caddyfile.
 - `infra/deploy.sh lokakode` runs `infra/mysql-hak-judge.sh` after LokaKode's migrations, because `judge_jobs` lives in LokaKode's schema, and `infra/mysql-pindah-roster.sh pasang lokakode` (§18), which puts the old-name views, the contract views and their grants in place again. It never moves tables: with the roster tables still in `lokakode` (a new server) it fails and names the command. The `roster` schema and `roster_reader` must exist first (`infra/deploy.sh infra`).
 - `deploy.sh` refuses to run when the working tree has uncommitted or untracked changes, runs `infra/cek-env.sh` first, and warns when the commit is not on `origin`.
@@ -711,6 +718,9 @@ Values are written without quotes.
   27. the schema `lokakelas` exists; `lokakelas_app` has schema rights on `lokakelas` and `lokakelas_test` only, no table, column or global right; asked from inside `lokakelas` with its `DB_DSN`, one table each of `roster` (a table and a view), `identity`, `lokakode`, `lokaujian` and `portal` is refused with 1142.
   28. upload limits (§10): `upload_max_filesize` and `post_max_size` are `64M` / `128M` in the running `lokakelas` container and still `24M` / `25M` in `auth`, `lokakode`, `portal` and `lokaujian`, none of which has a `/srv/berkas` directory.
   29. free disk space, printed in GB: a warning line below 30 GB, a failure below 15 GB (`SPEC-LOKAKELAS.md` §14).
+  30. LokaKelas stage K2 (§25): the schema `lokakelas` has the tables `jadwal_pertemuan`, `log_audit`, `matkul_tahun` and `pertemuan`; asked as in check 8 from inside `portal`, `GET /kelas/1`, `/mata-kuliah/1/1`, `/mata-kuliah/1/1/salin` and `/audit` without a cookie each redirect to `AUTH_LOGIN_URL` with `next` equal to that address.
+  31. `lokakelas` access (§3), counts only: accounts, rows switched on, rows switched off, accounts without a row. It passes with a warning line when an account has no row.
+  32. the gate pass of LokaKelas (§9 "Edge"). Without the pass file: a request with a pass cookie of 64 zeros gets `503`. With it: the file has mode 600 and 64 hexadecimal characters; `GET /beranda` at the public address with the right cookie is forwarded (`302` to the login page), with a wrong cookie `503`, and a link with a wrong secret `503`. The secret is read by `curl` from standard input and is never printed. With the host open, a pass file that still exists is a failure.
 - `smoke.sh` additionally checks (as check 0) that every app container reports the current `HEAD` at `/healthz`.
 - In check 1 a host in maintenance must answer `503`, an open host `2xx`/`3xx`, and `www` a `301` to the apex; the certificate must validate.
 - Checks 3–5 become active in stage 5, check 6 in stage 7 and check 7 in stage 8, by a switch at the top of `smoke.sh`. Until then each prints `BELUM AKTIF`, is counted separately, and is not reported as passed.
@@ -726,6 +736,7 @@ Values are written without quotes.
   - Measured on 2026-11-29: copying out of a container runs at about 10 MB/s (512 MB in 54 s), so a first 14 GB takes about 25 minutes and a 2 GB deadline night about 3.5 minutes; hashing runs at about 1 GB/s. Disk cost is once the size of the files.
 - `infra/uji-restore.sh` for LokaKelas: it restores the `lokakelas` schema with the others; refuses a list line whose name is not a key; checks **every file of the list against the store by size and SHA-256**; requires the test file (§9) in the list, copies it out of the store and compares it with the fixed content and with the live volume; requires every file of the list to exist in the live volume with the same content; and, once the tables exist, checks every row of the restored `dokumen` table (columns `kunci`, `byte`, `sha256` — a commitment for stage K3) against its line in the list, and fails when a table whose rows are never deleted (`kiriman`, `presensi`, `dokumen`, `log_audit`) holds more rows in the backup than live. **Until K3 there is no `dokumen` table and the script says in its output that this one check was skipped.** A backup made before K1 has no list and is refused.
 - `infra/tes-cadangan-berkas.sh` tests the mechanism with real files on a temporary Docker volume and a temporary store, never the production ones: first, unchanged and incremental runs; an old backup still giving back exactly its own files; a restored copy equal byte for byte; and the cases that must fail — one changed byte, a changed size, a missing file, a list without the test file, a foreign name, a symbolic link, a file changed after it was backed up.
+- `infra/sidik-tetap.sh` (since LokaKelas stage K2) prints a fingerprint of what a LokaKelas stage must not change, to be taken before and after a deploy and compared with `diff`: the files inside the running images of `lokakode`, `lokaujian` and `portal` (without `writable/`), the MySQL grants of every app user except `lokakelas_app`, the shape of the schemas `lokakode`, `lokaujian`, `portal` and `roster` (columns, indexes, keys, views), the content of the six roster tables, and the rows of `app_access` of every app other than `lokakelas`. It only reads and prints hashes, grants and counts. It does not cover the content of LokaKode's and LokaUjian's tables, which changes whenever students work.
 - A stage is not finished until `smoke.sh` passes after deploy.
 
 ## 12. Tests
@@ -748,7 +759,7 @@ Values are written without quotes.
   - **The gate — no lost answer:** every save the server answered `200 ok` is compared with `answers` (`answers.counter` not below the confirmed counter, and the stored value exactly the value sent with that counter), a reopened page must show counters not below the confirmed ones, the long CSV must hold N × 40 rows with the stored text answers, and the scheduler must mark and score every attempt within 60 seconds of the end. Response times, status codes and machine figures (MySQL connections, Apache workers, CPU, memory) are reported, not asserted.
   - **Production is on the same machine.** The script refuses to start when the last 15 minutes hold a LokaKode submission, an unfinished judge job or a production LokaUjian attempt in progress; it checks again every 30 seconds and stops the run at the first LokaKode submission or judge job; the load generator is limited to one CPU core. It must not run together with `infra/tes.sh`.
   - Not proven by it: a real browser, a real SEB client, TLS, and the campus network.
-- **LokaKelas (since stage K1):** `infra/tes.sh lokakelas` builds `lokakelas_test` (empty: no migration yet) and, as for LokaUjian, `lokakode_test` and `roster_test` in the production layout, and serves `auth-tes` and `lokakelas-tes`; LokaKode itself is not served. The shared client test runs in its suite. `apps/lokakelas/tests/RosterTest.php` proves that `roster_reader` reads the five views and nothing else, cannot write, and that `lokakelas_app` cannot touch the roster schema; `tests/KerangkaTest.php` holds the public routes, the three languages and that no address answers a file of the volume; `tests/Berkas/PenyimpananTest.php` writes real files to the test container's own `/srv/berkas` (it fails if that directory is a mount) and proves key, layout, mode, write-once and the test file; `tests/Policy/MatriksAksesTest.php` holds every route, every role, and an account without `lokakelas` access. **There is no cross-class case yet: K1 has no address that carries an id**; it comes with the first such route in K2. No browser test yet: the two pages use the shared layout and are not measured in Arabic or dark mode.
+- **LokaKelas (since stage K1):** `infra/tes.sh lokakelas` builds `lokakelas_test` (empty: no migration yet) and, as for LokaUjian, `lokakode_test` and `roster_test` in the production layout, and serves `auth-tes` and `lokakelas-tes`; LokaKode itself is not served. The shared client test runs in its suite. `apps/lokakelas/tests/RosterTest.php` proves that `roster_reader` reads the five views and nothing else, cannot write, and that `lokakelas_app` cannot touch the roster schema; `tests/KerangkaTest.php` holds the public routes, the three languages and that no address answers a file of the volume; `tests/Berkas/PenyimpananTest.php` writes real files to the test container's own `/srv/berkas` (it fails if that directory is a mount) and proves key, layout, mode, write-once and the test file; `tests/Policy/MatriksAksesTest.php` holds every route, every role, and an account without `lokakelas` access. Since stage K2 `infra/tes.sh lokakelas` runs LokaKelas's migrations on `lokakelas_test` and starts the headless Chromium with `lokakelas.lokandita.com` mapped to `lokakelas-tes` and every other name unresolvable. `tests/Policy/MatriksAksesTest.php` tries every route as superadmin, as the pengampu, as a mahasiswa of the class, with an account without `lokakelas` access and without a session, and proves that a refusal changes no row. **The cross-class cases are in `tests/Policy/LingkupKelasTest.php`**: a pengajar with another class's id and another course's id on every route that carries one, a pengampu on another course, a dosen without any class, a student on a class they are not enrolled in (another class of the same course, another course, an archived class, a class of an archived year), a student who withdrew, a move that takes effect on the next request, and the same `404` body for "not yours" and "does not exist". `tests/Struktur/PertemuanJadwalTest.php` holds the 16 pertemuan, the schedule per class (stored in UTC, shown in WIB), the read-only years and classes, the audit rows, and that the roster is neither written nor copied. `tests/Struktur/SalinTest.php` proves the copy with several academic years in `roster_test` — **the only proof of the copy until the production roster has a second year**. `tests/Peramban/HalamanTest.php` measures every page in Indonesian, Arabic and English, light and dark, at 1280, 768, 390 and 360 pixels (direction, nothing leaves the screen, the header in one row, no script error, no CSP violation) and that the student's pages need no sideways scrolling at 360 pixels; it fails, not skips, when the browser is missing. `tests/Bahasa/KunciBahasaTest.php` holds that the three languages have the same keys. No test can show that the Arabic text reads well — that is the owner's gate.
 - `infra/tes.sh judge` is the only way to run the worker's tests (pytest, on the host, in `judge/.venv`). It recreates `lokakode_test` through the LokaKode migrations, gives `judge_worker` its grant there, and runs the tests against real MySQL, Redis DB `15` and real Docker. The tests refuse any schema not ending in `_test` and any Redis DB other than `15`, fail when Docker is unavailable, and fail when a test is skipped. Since LokaKelas K1 the isolation tests include the file volume (§9): a real hostile program inside a judge container looks for LokaKelas's files by the mount path, by the volume's host path, in the mount table and by walking the file system, and finds nothing, while the test reads from Docker that the running container's only mounts are the job directory (read-only) and the `/box` tmpfs; the worker's argument list holds exactly one `--volume`; and the worker's user cannot read the volume's directory on the host.
 
 ## 13. Production data (`SPEC.md` §17)
@@ -765,6 +776,19 @@ Everything in this section is a `spark` command that previews by default and wri
 - Two things are changed on existing rows: a meeting's title is set to the seed's, and an **empty** concept list (of a meeting, or the base concepts of a course) is filled from the seed.
 - It fails, writing nothing, when the pengampu is not an active dosen, when there is no active academic year, or when the seed names a concept that is not in the catalogue or not valid for the course's language.
 - Nothing is published and no class window is created. Audit rows carry `lewat: benih`.
+
+### Access to one app for every account (`akses:beri`, LokaAuth, since LokaKelas stage K2)
+
+`docker exec auth php spark akses:beri <app> --oleh <nomor induk>` previews; with `--jalankan` it writes, in **one transaction**:
+
+```sql
+INSERT INTO app_access (user_id, app, enabled, granted_by, granted_at)
+SELECT u.id, ?, 1, ?, ?
+FROM users u
+WHERE NOT EXISTS (SELECT 1 FROM app_access a WHERE a.user_id = u.id AND a.app = ?)
+```
+
+(the app, the id of the superadmin named by `--oleh`, the time in UTC, the app) and one `access.granted` audit row per account that got a row, with `detail = {"app": …, "lewat": "cli"}`. It touches no existing row — an access switched off on purpose (`enabled = 0`) stays off — no row of another app and nothing in `users`. Before and after it prints, as counts only: accounts, rows of `app_access` in total and per app, a checksum over the rows of every other app (which must not change), and the rows of `audit_log`. It fails and writes nothing when the number of rows written differs from the number of accounts counted. A second run writes 0 rows. On production it is run after a fresh `infra/backup.sh` and with the owner's word for that run.
 
 ### Student accounts
 
@@ -1180,7 +1204,7 @@ The tables are still **created** by LokaKode's migration `000001` in LokaKode's 
 
 `apps/lokakode/tests/Schema/ViewRosterTest.php` holds, against real MySQL: the columns and types above, read as `roster_reader`; that the old names are views of all columns; that `lokakode_app` reads all six tables and is refused every `INSERT`, `UPDATE` and `DELETE` on each of them, by the old name and directly; and that it can neither read the contract views nor change the shape of a roster table. `infra/smoke.sh` checks 13, 20 and 21 hold the same for production.
 
-**LokaKelas is the second reader app (since stage K1).** It carries the same `ROSTER_READER_DSN` as LokaUjian, reads the five views with the columns above and nothing else of the roster, never writes it and never copies it: no new view, no new grant, and no table of `lokakelas` holds roster rows. `apps/lokakelas/tests/RosterTest.php` and `infra/smoke.sh` check 24 prove it. The list of reader apps that Akun Lokandita shows next to an enrolment (`App\Libraries\Roster::PEMBACA`) does not name LokaKelas yet: who gets `lokakelas` access is undecided (`SPEC-LOKAKELAS.md` §17 point 8).
+**LokaKelas is the second reader app (since stage K1).** It carries the same `ROSTER_READER_DSN` as LokaUjian, reads the five views with the columns above and nothing else of the roster, never writes it and never copies it: no new view, no new grant, and no table of `lokakelas` holds roster rows. `apps/lokakelas/tests/RosterTest.php` and `infra/smoke.sh` check 24 prove it. Since stage K2 the list of reader apps that Akun Lokandita shows next to an enrolment (`App\Libraries\Roster::PEMBACA`) names LokaKelas: a student of a class who lacks `lokakelas` access is marked on the class page and in the enrolment preview, as for LokaKode and LokaUjian.
 
 ## 19. LokaUjian — access and scope (stage U1, `SPEC-LOKAUJIAN.md` §3, §4)
 
@@ -1698,3 +1722,83 @@ Both answer `404` to a pengajar, as `/jadwal` does.
 | `hasil.dirilis`, `hasil.ditarik` | release or withdrawal (`target_tipe = sesi`) | `{ tingkat, sebelumnya, kelas_belum_usai }` / `{ tingkat }` |
 | `csv.diekspor` | a CSV handed out (`target_tipe = ujian`; `class_id` only for one session) | `{ bentuk, sesi[], baris, pemisah, berkas }` |
 | `data.diekspor` | own-data export (§14) | `{ terpotong }` |
+
+## 25. LokaKelas — access and structure (stage K2, `SPEC-LOKAKELAS.md` §3, §4, §5)
+
+LokaKelas's own; no other component reads these tables or calls these routes. Recorded here so that the tests against real containers have something to hold on to. Nothing here adds an environment variable.
+
+Authentication is §4 with app name `lokakelas`, so a user without `app_access` for `lokakelas` gets `403` on every route below, whatever their classes.
+
+### Who may do what
+
+Scoped roles are derived on **every request** from the roster views (§18) and are cached nowhere:
+
+| Scoped role | Derived from |
+|---|---|
+| Pengampu of a course | `roster_courses.owner_id` |
+| Pengajar of a class | `roster_class_teachers` |
+| Mahasiswa of a class | `roster_enrollments.status = 'AKTIF'`, and the class has `archived_at IS NULL`, and its academic year is `active` |
+
+The rules live once, in `App\Policy\Akses`, as SQL conditions that `App\Libraries\Roster` puts into every roster query; no function fetches a course or a class by id alone. LokaKelas's own tables are never joined with the roster: `App\Libraries\Struktur` is given only ids that the controller has already read from the roster under those conditions.
+
+- **Sees a class as staff:** superadmin; the pengampu of its course; a pengajar of that class. They also set its schedule.
+- **Sees a class as its student:** the mahasiswa of that class by the rule above — the pertemuan with the dates of their class and the names of its pengajar, **never the list of students**.
+- **Sees a course in an academic year:** superadmin; its pengampu; a dosen who is pengajar of one of its classes **in that year**.
+- **Changes course-level content** (kind and title of a pertemuan, preparing, copying): superadmin and the pengampu. A pengajar of the course gets `403`.
+- **Only the active academic year can be written.** In a year with status `archived` — a past year, and equally a new year that has not been activated yet, which the views cannot tell apart — and in an archived class, staff read and every change answers `403`. Content for a new year is therefore prepared after the superadmin has activated it.
+- A dosen outside that scope, and a mahasiswa on a class that is not theirs, get `404` with the page *Halaman tidak ditemukan*; the answer for an id that does not exist is the same page, and the container logs `access.denied` with reason `outside_scope_or_missing`. A mahasiswa on a staff route gets `403` from the filter. A refusal changes no row.
+
+### Tables (`lokakelas` schema, migration `2026-11-30-000001`)
+
+`course_id`, `academic_year_id` and `class_id` are roster ids and user ids are `users.id` of §3: plain columns, no foreign key across schemas. No column holds a copy of roster content.
+
+```
+matkul_tahun     (course_id, academic_year_id, asal_academic_year_id NULL, disiapkan_oleh, disiapkan_pada)
+                 PK(course_id, academic_year_id)
+pertemuan        (id PK, course_id, academic_year_id, nomor TINYINT 1–16,
+                  jenis ENUM('BIASA','UTS','UAS'), judul VARCHAR(190), diubah_oleh, diubah_pada)
+                 UNIQUE(course_id, academic_year_id, nomor); FK(course_id, academic_year_id) -> matkul_tahun
+jadwal_pertemuan (id PK, pertemuan_id FK -> pertemuan, class_id, mulai DATETIME NULL, selesai DATETIME NULL,
+                  ruang VARCHAR(60), diubah_oleh, diubah_pada)
+                 UNIQUE(pertemuan_id, class_id); CHECK(selesai > mulai)
+log_audit        (id PK, pelaku_id, aksi, target_tipe, target_id, course_id, academic_year_id, class_id,
+                  sebelum JSON, sesudah JSON, ip, user_agent, dibuat_pada)
+```
+
+- **Course-level content belongs to a course in one academic year**: its key is `course_id` + `academic_year_id` (the owner's decision of 2026-11-29 and 2026-11-30). A course is the same roster row every year, so without the year its content would be shared by all years. Every later course-level table (materi, tugas) carries the same two columns; class-level rows carry `class_id`.
+- A row of `matkul_tahun` exists from the moment the course is prepared for that year; without it the course is *belum disiapkan* there and has no pertemuan. `asal_academic_year_id` is the year of the last copy, `NULL` when it was started empty.
+- The 16 pertemuan are fixed: none is added or removed and their order is their number. Started empty, pertemuan 8 is `UTS`, 16 is `UAS`, the others `BIASA`, all titles empty.
+- Times are UTC. A schedule that is cleared keeps its row with `mulai` and `selesai` `NULL`.
+- `log_audit` is append-only and written in the same transaction as the change; no route changes or deletes a row.
+
+### Routes
+
+| Route | Who | Does |
+|---|---|---|
+| `GET /beranda` | any session | staff: the courses and classes they see in the active academic year, each course marked prepared or not; mahasiswa: the classes in which they are mahasiswa by the rule above |
+| `GET /kelas/{k}` | staff who see class `k`; the mahasiswa of class `k` | staff: the pertemuan with this class's schedule and the `AKTIF` students (nomor induk, name); mahasiswa: the pertemuan with the dates of their class |
+| `POST /kelas/{k}/jadwal/{n}` | staff who see class `k` | fields `tanggal` (`YYYY-MM-DD`), `mulai`, `selesai` (`HH:MM`, all Asia/Jakarta) and `ruang` (at most 60 characters) of pertemuan number `n`; all three time fields empty clears the schedule; `303` to `/kelas/{k}`, `422` with the page for a bad value |
+| `GET /mata-kuliah/{m}/{t}` | staff who see course `m` in academic year `t` | the 16 pertemuan, and the classes of that course and year that they see |
+| `POST /mata-kuliah/{m}/{t}/siapkan` | superadmin, pengampu | starts empty: the row of `matkul_tahun` and 16 pertemuan; a second call changes nothing |
+| `POST /mata-kuliah/{m}/{t}/pertemuan/{n}` | superadmin, pengampu | fields `jenis`, `judul` (at most 190 characters) of pertemuan number `n` |
+| `GET /mata-kuliah/{m}/{t}/salin` | superadmin, pengampu | choice of the source year (`?dari=`) and a preview of what would be copied; changes nothing |
+| `POST /mata-kuliah/{m}/{t}/salin` | superadmin, pengampu | field `dari`: copies from that year |
+| `GET /audit` | superadmin | the audit log, newest first, 50 per page, filter `aksi` |
+
+- `{n}` is the **number** of the pertemuan (1–16) inside that course-year or class, not a row id, so no pertemuan of another course can be put into an address; another number is `404`.
+- Names and nomor induk come from `user_directory` at the moment of the request.
+- Every page is `noindex, nofollow` and carries `Cache-Control: no-store`.
+
+### Copy from an earlier academic year (`App\Libraries\Struktur::salin`)
+
+- **Who:** superadmin and the pengampu of the course, into the active year only.
+- **From:** the **same course** in an academic year whose `starts_on` is earlier than the target's and in which the course was prepared. The page offers the most recent one first. Another course can never be a source.
+- **When:** only while the target holds no materi and no tugas (`Struktur::punyaIsi`), so that a copy can never duplicate content. In K2 there are none, so the copy can be repeated: on a target that was already prepared it **replaces** kind and title of the 16 pertemuan and puts the old values into the audit row.
+- **Copied in K2:** number, kind and title of the pertemuan. **To be added by the stage that creates them, in the same function and transaction:** course-level materi (current version, not `ARSIP`, arriving as `DRAF`, pointing at the same dokumen — K3) and course-level tugas (`DRAF`, without dates — K4).
+- **Never copied:** schedules and any date, class-level content, kiriman, marks, groups, extensions, attendance, announcements, access trails.
+- The source is only read; the copy is new rows, so a later change of the target does not reach the source.
+- **Not provable in production yet:** the production roster holds one academic year. Until there is a second, `tests/Struktur/SalinTest.php` (§12) is the proof.
+
+### Audit actions
+
+`matkul.disiapkan` (`sesudah`: `cara`, `pertemuan`), `matkul.disalin` (`sebelum`: former source year and the 16 former kinds and titles, or `NULL` for a new target; `sesudah`: `asal` and the 16 copied), `pertemuan.diubah` and `jadwal.diubah` (`sebelum` and `sesudah` with the number of the pertemuan). A request that changes nothing writes no row.
