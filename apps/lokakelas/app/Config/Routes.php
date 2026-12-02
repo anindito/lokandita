@@ -5,10 +5,11 @@ use Lokandita\Auth\Routes as RuteBersama;
 
 /** @var RouteCollection $routes */
 
-// LokaKelas tahap K2 (SPEC-LOKAKELAS.md §15; KONTRAK.md §25): akses dan struktur — beranda,
-// mata kuliah pada satu tahun akademik dengan pertemuan 1–16, kelas dengan jadwalnya, salinan
-// dari tahun sebelumnya. Materi, tugas, pengumuman dan presensi datang pada tahap K3–K6.
-// Tidak ada rute yang menjawab berkas: /srv/berkas bukan berkas statis.
+// LokaKelas (SPEC-LOKAKELAS.md §15). K2 (KONTRAK.md §25): akses dan struktur — beranda, mata
+// kuliah pada satu tahun akademik dengan pertemuan 1–16, kelas dengan jadwalnya, salinan dari
+// tahun sebelumnya. K3 (KONTRAK.md §26): materi. Tugas, pengumuman dan presensi: K4–K6.
+// /srv/berkas bukan berkas statis: berkas hanya keluar lewat App\Controllers\Materi, lewat
+// materinya, sesudah hak diperiksa. Tidak ada rute yang menerima id atau kunci dokumen.
 
 // KONTRAK.md §11: dipakai infra/deploy.sh untuk memastikan commit yang berjalan.
 $routes->get('healthz', '\Lokandita\Auth\Controllers\Healthz::index');
@@ -29,6 +30,14 @@ RuteBersama::publik($routes);
 $routes->group('', ['filter' => 'masuk'], static function (RouteCollection $routes): void {
     $routes->get('beranda', 'Beranda::index');
     $routes->get('kelas/(:num)', 'Kelas::lihat/$1');
+    // Materi dari sisi kelas: staf kelas itu semuanya; mahasiswanya hanya yang sudah terbit.
+    // Angka kedua = id materi, selalu dibaca TERIKAT ke kelas di angka pertama.
+    $routes->get('kelas/(:num)/materi/(:num)', 'Materi::lihat/kelas/$1/$2');
+    $routes->get('kelas/(:num)/materi/(:num)/berkas', 'Materi::berkas/kelas/$1/$2');
+    $routes->get('kelas/(:num)/materi/(:num)/buka', 'Materi::buka/kelas/$1/$2');
+    // Ekspor data sendiri (KONTRAK.md §14): tanpa id di alamat.
+    $routes->get('data-saya', 'DataSaya::index');
+    $routes->post('data-saya/unduh', 'DataSaya::unduh');
 });
 
 // Staf. Mata kuliah atau kelas di luar lingkup dijawab 404 oleh controller, sama seperti
@@ -43,6 +52,26 @@ $routes->group('', ['filter' => 'masuk:superadmin,dosen'], static function (Rout
     // baris: tidak ada id pertemuan milik mata kuliah lain yang bisa diselipkan ke alamat.
     $routes->post('mata-kuliah/(:num)/(:num)/pertemuan/(:num)', 'Matkul::ubahPertemuan/$1/$2/$3');
     $routes->post('kelas/(:num)/jadwal/(:num)', 'Kelas::jadwal/$1/$2');
+
+    // Materi tingkat kelas (K3): staf yang melihat kelas itu.
+    $routes->get('kelas/(:num)/materi/baru', 'Materi::baru/kelas/$1');
+    $routes->post('kelas/(:num)/materi', 'Materi::buat/kelas/$1');
+    $routes->post('kelas/(:num)/materi/(:num)', 'Materi::ubah/kelas/$1/$2');
+    $routes->post('kelas/(:num)/materi/(:num)/versi', 'Materi::versi/kelas/$1/$2');
+    $routes->post('kelas/(:num)/materi/(:num)/status', 'Materi::status/kelas/$1/$2');
+    $routes->get('kelas/(:num)/materi/(:num)/jejak', 'Materi::jejak/kelas/$1/$2');
+    // Angka terakhir = NOMOR versi di dalam materi itu, bukan id dokumen.
+    $routes->get('kelas/(:num)/materi/(:num)/versi/(:num)/berkas', 'Materi::berkasVersi/kelas/$1/$2/$3');
+
+    // Materi tingkat mata kuliah (K3): dilihat staf mata kuliah itu, diubah pengampu dan superadmin.
+    $routes->get('mata-kuliah/(:num)/(:num)/materi/baru', 'Materi::baru/matkul/$1/$2');
+    $routes->post('mata-kuliah/(:num)/(:num)/materi', 'Materi::buat/matkul/$1/$2');
+    $routes->get('mata-kuliah/(:num)/(:num)/materi/(:num)', 'Materi::lihat/matkul/$1/$2/$3');
+    $routes->post('mata-kuliah/(:num)/(:num)/materi/(:num)', 'Materi::ubah/matkul/$1/$2/$3');
+    $routes->post('mata-kuliah/(:num)/(:num)/materi/(:num)/versi', 'Materi::versi/matkul/$1/$2/$3');
+    $routes->post('mata-kuliah/(:num)/(:num)/materi/(:num)/status', 'Materi::status/matkul/$1/$2/$3');
+    $routes->get('mata-kuliah/(:num)/(:num)/materi/(:num)/berkas', 'Materi::berkas/matkul/$1/$2/$3');
+    $routes->get('mata-kuliah/(:num)/(:num)/materi/(:num)/versi/(:num)/berkas', 'Materi::berkasVersi/matkul/$1/$2/$3/$4');
 });
 
 // Log audit: superadmin saja, hanya dibaca.

@@ -13,7 +13,9 @@
 #   - nama yang bukan kunci di volume MENGGAGALKAN backup; berkas yang berubah sesudah
 #     dicadangkan MENGGAGALKAN backup;
 #   - berkas gudang yang rusak, hilang, atau berkas uji yang isinya salah MENGGAGALKAN pemeriksaan;
-#   - berkas hasil pemulihan sama byte demi byte dengan yang di volume.
+#   - berkas hasil pemulihan sama byte demi byte dengan yang di volume;
+#   - (K3) baris `dokumen` tanpa berkasnya, atau dengan ukuran atau SHA-256 yang lain, MENGGAGALKAN
+#     pemeriksaan; berkas dokumen benar-benar disalin keluar dari gudang dan dibandingkan.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 source "$AKAR/infra/lib-berkas.sh"
 
@@ -166,6 +168,27 @@ harus_gagal "berkas di volume berubah sesudah dicadangkan" "berubah ukuran" cada
 sama "backup yang gagal tidak mengubah INDEKS" "$(sha256sum < "$kerja/gudang/INDEKS")" "$sebelum"
 sama "salinan di gudang tetap isi yang lama" "$(sha256sum < "$kerja/gudang/${ubah:0:2}/$ubah" | cut -d ' ' -f 1)" "$(awk -F'\t' -v n="${ubah:0:2}/$ubah" '$3 == n { print $1 }' "$kerja/gudang/INDEKS")"
 sama "tidak ada sisa direktori .masuk di gudang" "$(find "$kerja/gudang" -maxdepth 1 -name '.masuk.*' | wc -l)" "0"
+
+echo "7. baris dokumen (tahap K3): setiap materi unggahan harus ada di backup dengan isi yang tercatat"
+# Baris seperti yang dibaca infra/uji-restore.sh dari lokakelas.dokumen hasil restore: di sini
+# dibuat dari berkas-berkas unggahan backup 3 (tanpa berkas uji, yang bukan dokumen siapa pun).
+grep -v "$NAMA_BERKAS_UJI" "$kerja/b3.daftar" > "$kerja/baris"
+if periksa_baris_dokumen "$kerja/b3.daftar" < "$kerja/baris"; then ok "$BARIS_JUMLAH baris dokumen, semuanya punya berkasnya di backup 3"; else tidak "baris dokumen yang benar ditolak"; fi
+if pulihkan_dokumen "$kerja/gudang" "$kerja/pulih-dokumen" < "$kerja/baris"; then ok "$PULIH_JUMLAH berkas dokumen dipulihkan dari gudang, SHA-256 sama dengan barisnya"; else tidak "pemulihan berkas dokumen gagal"; fi
+satu_baris="$(head -n 1 "$kerja/baris")"
+sama "berkas hasil pemulihan sama byte demi byte dengan yang di volume" "$(sha256sum < "$kerja/pulih-dokumen/$(cut -f 3 <<< "$satu_baris" | cut -d / -f 2)" | cut -d ' ' -f 1)" "$(docker exec "$K2" sha256sum "/srv/berkas/$(cut -f 3 <<< "$satu_baris")" | cut -d ' ' -f 1)"
+if periksa_baris_dokumen "$kerja/b3.daftar" < /dev/null && [ "$BARIS_JUMLAH" = "0" ]; then ok "nol baris diterima dan dilaporkan sebagai 0 (belum ada unggahan)"; else tidak "nol baris"; fi
+# Unggahan sesudah backup 1 tidak ada di backup 1: barisnya tidak boleh lolos terhadap daftar backup 1.
+harus_gagal "baris dokumen yang berkasnya tidak ada di backup itu" "tidak punya berkasnya" periksa_baris_dokumen "$kerja/b1.daftar" < "$kerja/baris"
+{ cat "$kerja/baris"; printf '%s\t10\tab/abababababababababababababababab\n' "$SHA_BERKAS_UJI"; } > "$kerja/baris-hilang"
+harus_gagal "baris dokumen tanpa berkas sama sekali" "1 baris dokumen tidak punya berkasnya" periksa_baris_dokumen "$kerja/b3.daftar" < "$kerja/baris-hilang"
+awk -F'\t' 'NR == 1 { $1 = "0000000000000000000000000000000000000000000000000000000000000000" } { print $1 "\t" $2 "\t" $3 }' "$kerja/baris" > "$kerja/baris-sha"
+harus_gagal "baris dokumen dengan SHA-256 yang lain dari berkasnya" "1 baris dokumen tidak punya berkasnya" periksa_baris_dokumen "$kerja/b3.daftar" < "$kerja/baris-sha"
+harus_gagal "…dan pemulihannya juga ditolak" "berbeda dari SHA-256" pulihkan_dokumen "$kerja/gudang" "$kerja/pulih-sha" < "$kerja/baris-sha"
+awk -F'\t' 'NR == 1 { $2 = $2 + 1 } { print $1 "\t" $2 "\t" $3 }' "$kerja/baris" > "$kerja/baris-byte"
+harus_gagal "baris dokumen dengan ukuran yang lain dari berkasnya" "1 baris dokumen tidak punya berkasnya" periksa_baris_dokumen "$kerja/b3.daftar" < "$kerja/baris-byte"
+printf '%s\t5\t../../etc/passwd\n' "$SHA_BERKAS_UJI" > "$kerja/baris-asing"
+harus_gagal "baris dokumen dengan nama yang bukan kunci" "bukan <sha256> <byte> <kunci>" periksa_baris_dokumen "$kerja/b3.daftar" < "$kerja/baris-asing"
 
 echo
 echo "tes-cadangan-berkas: $lulus lulus, $salah gagal"

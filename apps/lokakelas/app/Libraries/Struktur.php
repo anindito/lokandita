@@ -72,12 +72,12 @@ final class Struktur
      * Apakah mata kuliah ini pada tahun itu sudah berisi materi atau tugas. Penyalinan hanya
      * boleh selama belum, supaya salinan tidak pernah menggandakan isi.
      *
-     * Tahap K2 belum punya materi dan tugas, jadi jawabannya selalu "belum". K3 (materi) dan K4
-     * (tugas) WAJIB menambahkan hitungannya di sini.
+     * Sejak K3: materi apa pun pada mata kuliah-tahun itu — tingkat mata kuliah atau kelas, status
+     * apa pun, termasuk ARSIP. K4 (tugas) WAJIB menambahkan hitungannya di sini.
      */
     public static function punyaIsi(int $matkulId, int $tahunId): bool
     {
-        return false;
+        return Materi::ada($matkulId, $tahunId);
     }
 
     /**
@@ -156,9 +156,10 @@ final class Struktur
 
     /**
      * Menyalin isi tingkat mata kuliah dari tahun $asalId ke tahun $tujuanId, mata kuliah yang
-     * SAMA (SPEC-LOKAKELAS.md §5.3). Tahap K2 menyalin nomor, jenis dan judul pertemuan; K3
-     * menambahkan materi tingkat mata kuliah (sebagai DRAF, menunjuk dokumen yang sama) dan K4
-     * tugas tingkat mata kuliah (DRAF, tanpa tanggal) — di fungsi ini, dalam transaksi yang sama.
+     * SAMA (SPEC-LOKAKELAS.md §5.3): nomor, jenis dan judul pertemuan (K2) dan materi tingkat
+     * mata kuliah — versi sekarang, bukan ARSIP, tiba sebagai DRAF, menunjuk dokumen yang sama
+     * (K3, Materi::salinTingkatMatkul). K4 menambahkan tugas tingkat mata kuliah (DRAF, tanpa
+     * tanggal) — di fungsi ini, dalam transaksi yang sama.
      *
      * TIDAK PERNAH disalin: jadwal dan tanggal apa pun, isi tingkat kelas, kiriman, nilai,
      * kelompok, perpanjangan, presensi, pengumuman, jejak akses.
@@ -197,7 +198,9 @@ final class Struktur
                 }
                 $db->query('UPDATE matkul_tahun SET asal_academic_year_id = ? WHERE course_id = ? AND academic_year_id = ?', [$asalId, $matkulId, $tujuanId]);
             }
-            Audit::catat('matkul.disalin', 'matkul_tahun', $matkulId . ':' . $tujuanId, $sebelum, ['asal' => $asalId, 'pertemuan' => $ringkas($sumber)], $matkulId, $tujuanId);
+            // Tujuan dijamin belum punya materi (punyaIsi di atas), jadi salinan tidak menggandakan apa pun.
+            $materi = Materi::salinTingkatMatkul($matkulId, $asalId, $tujuanId);
+            Audit::catat('matkul.disalin', 'matkul_tahun', $matkulId . ':' . $tujuanId, $sebelum, ['asal' => $asalId, 'pertemuan' => $ringkas($sumber), 'materi' => $materi], $matkulId, $tujuanId);
             $db->transCommit();
         } catch (\Throwable $e) {
             $db->transRollback();

@@ -98,6 +98,37 @@ lokakelas.{$DOMAIN} {
 	route {
 		import tolak_internal
 
+		# BATAS UNGGAH di edge (KONTRAK.md §10 "Upload limits"; sejak LokaKelas K3). Lapisan terluar
+		# dan paling longgar: 128 MB per permintaan, sama dengan post_max_size PHP di lokakelas.
+		# Aplikasi menolak berkas materi di atas 50 MB dengan pesannya sendiri; batas ini hanya
+		# menghentikan unggahan yang jauh lebih besar (video, cakram) sebelum diteruskan.
+		#   - Content-Length yang dinyatakan di atas batas: langsung 413, tanpa membaca badannya;
+		#   - badan tanpa Content-Length (chunked): dipotong request_body pada batas yang sama.
+		# Berlaku juga selama pemeliharaan. Halaman 413-nya di handle_errors di bawah.
+		@terlalu_besar expression `{http.request.header.Content-Length} != "" && int({http.request.header.Content-Length}) > 134217728`
+		error @terlalu_besar 413
+		request_body {
+			max_size 128MB
+		}
+		# Badan yang BUKAN multipart/form-data (JSON, urlencoded, mentah, tanpa Content-Type): 2 MB.
+		# PHP memuat badan seperti itu seluruhnya ke memori; 100 MB menghabiskan memory_limit dan
+		# dijawab 500 kosong (ditemukan pada permintaan nyata sesudah deploy K3). Unggahan berkas
+		# selalu multipart dan ditulis PHP ke berkas sementara; isian form terbesar jauh di bawah 2 MB.
+		@bukan_berkas not header Content-Type multipart/form-data*
+		@bukan_berkas_besar expression `!{http.request.header.Content-Type}.startsWith("multipart/form-data") && {http.request.header.Content-Length} != "" && int({http.request.header.Content-Length}) > 2097152`
+		error @bukan_berkas_besar 413
+		request_body @bukan_berkas {
+			max_size 2MB
+		}
+		# Gaya halaman 413 (dan halaman pemeliharaan): statis, juga sesudah host dibuka.
+		@aset_statis path /_pemeliharaan/*
+		handle @aset_statis {
+			root * /srv/caddy/situs
+			header Cache-Control "public, max-age=3600"
+			header X-Content-Type-Options nosniff
+			file_server
+		}
+
 		@buka file {
 			root /srv/caddy/bendera
 			try_files /lokakelas.buka
@@ -116,5 +147,25 @@ lokakelas.{$DOMAIN} {
 		reverse_proxy @izin lokakelas:8080
 
 		import pemeliharaan
+	}
+
+	# 413 dari batas unggah di atas: halaman statis dalam tiga bahasa (edge tidak tahu bahasa
+	# pengguna). Galat lain tidak ditangani di sini dan dijawab seperti sebelumnya.
+	handle_errors {
+		@terlalu_besar expression `{err.status_code} == 413`
+		handle @terlalu_besar {
+			root * /srv/caddy/situs
+			header {
+				X-Content-Type-Options nosniff
+				X-Frame-Options DENY
+				Referrer-Policy same-origin
+				Cache-Control no-store
+				Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+			}
+			rewrite * /413.html
+			file_server {
+				status 413
+			}
+		}
 	}
 }

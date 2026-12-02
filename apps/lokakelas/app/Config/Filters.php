@@ -7,6 +7,7 @@ use CodeIgniter\Filters\CSRF;
 use CodeIgniter\Filters\ForceHTTPS;
 use CodeIgniter\Filters\PageCache;
 use CodeIgniter\Filters\PerformanceMetrics;
+use App\Filters\BatasUnggah;
 use Lokandita\Auth\Filters\RequireLogin;
 use Lokandita\Auth\Filters\SecurityHeaders;
 
@@ -23,6 +24,9 @@ class Filters extends BaseFilters
         'keamanan'    => SecurityHeaders::class,
         // KONTRAK.md §4: lima langkah mengenali pengguna, dari paket bersama.
         'masuk'       => RequireLogin::class,
+        // KONTRAK.md §10 "Upload limits": permintaan di atas post_max_size dijawab dengan pesan
+        // yang jelas, sebelum filter CSRF melihat form yang sudah dikosongkan PHP.
+        'batasunggah' => BatasUnggah::class,
     ];
 
     /**
@@ -42,6 +46,7 @@ class Filters extends BaseFilters
      */
     public array $globals = [
         'before' => [
+            'batasunggah',
             'csrf' => ['except' => ['healthz']],
         ],
         'after' => [

@@ -56,6 +56,14 @@ $ini = '/mata-kuliah/' . (int) $mt['id'] . '/' . (int) $mt['tahun_id'];
 
     <div class="kartu">
         <p data-salin-jumlah><?= lang('Kelas.salin.jumlah', [count($pertemuan)]) ?></p>
+        <p data-salin-materi><?= lang('Kelas.salin.jumlahMateri', [count($materi)]) ?></p>
+        <?php if ($materi !== []): ?>
+            <ul>
+                <?php foreach ($materi as $m): ?>
+                    <li><span dir="auto"><?= esc($m['judul']) ?></span> <span class="redup">(<?= lang('Kelas.materi.jenisNama.' . $m['jenis']) ?>, <?= $m['pertemuan_nomor'] === null ? lang('Kelas.materi.umum') : lang('Kelas.pertemuan.ke', [(int) $m['pertemuan_nomor']]) ?>)</span></li>
+                <?php endforeach ?>
+            </ul>
+        <?php endif ?>
         <p><?= lang('Kelas.salin.tidakDisalin') ?></p>
         <?php if ($disiapkan): ?><p class="teks-peringatan" data-salin-timpa><strong><?= lang('Kelas.salin.timpa') ?></strong></p><?php endif ?>
         <form method="post" action="<?= $ini ?>/salin">

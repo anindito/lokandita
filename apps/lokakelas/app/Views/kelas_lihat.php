@@ -4,7 +4,8 @@
 /**
  * Satu kelas untuk staf: pertemuan dengan jadwal kelas ini, dan mahasiswa aktifnya.
  * Variabel: $kelas (Roster::kelas), $pengajar, $mahasiswa, $orang, $pertemuan
- * (Struktur::jadwalKelas), $bolehUbah, $isian (nomor => isian yang ditolak), $galat.
+ * (Struktur::jadwalKelas), $bolehUbah, $isian (nomor => isian yang ditolak), $galat, $materi
+ * (Materi::daftar: tingkat mata kuliah dan milik kelas ini), $dibuka (id materi => jumlah pembuka).
  */
 $wib   = new DateTimeZone('Asia/Jakarta');
 $lokal = static fn (?string $utc, string $format): string => $utc === null ? '' : (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone($wib)->format($format);
@@ -97,6 +98,14 @@ $lokal = static fn (?string $utc, string $format): string => $utc === null ? '' 
             </tbody>
         </table>
     </div>
+<?php endif ?>
+
+<h2 id="materi"><?= lang('Kelas.materi.judul') ?></h2>
+<?php if ($pertemuan === []): ?>
+    <div class="kartu"><p><?= lang('Kelas.materi.galat.belumDisiapkan') ?></p></div>
+<?php else: ?>
+    <p class="redup"><?= lang('Kelas.materi.petunjukKelas') ?></p>
+    <?= view('_materi_tabel', ['materi' => $materi, 'dasar' => '/kelas/' . (int) $kelas['id'], 'kelasId' => (int) $kelas['id'], 'dibuka' => $dibuka, 'jumlahMahasiswa' => count($mahasiswa), 'bolehTambah' => $bolehUbah]) ?>
 <?php endif ?>
 
 <h2><?= lang('Kelas.kelas.mahasiswa') ?> (<span data-jumlah-mahasiswa><?= count($mahasiswa) ?></span>)</h2>

@@ -72,14 +72,36 @@ final class HalamanTest extends KelasCase
         $this->kirim($ampu, "{$mt}/pertemuan/2", ['jenis' => 'BIASA', 'judul' => 'مقدمة في البرمجة']);
         $this->kirim($ampu, "/kelas/{$d['kelasXA']}/jadwal/1", ['tanggal' => '2026-12-07', 'mulai' => '08:00', 'selesai' => '09:40', 'ruang' => 'Laboratorium Komputer 2']);
 
+        // Halaman salin diukur selagi tujuan belum berisi materi (sesudahnya ia hanya memuat penolakan).
+        $this->lihat($d['pengampuX'], ['staf-salin' => "{$mt}/salin"]);
+
+        // K3 — materi: berkas dengan dua versi, tautan terjadwal, teks berbahasa Arab, materi kelas.
+        $k      = "/kelas/{$d['kelasXA']}";
+        $berkas = $this->buatMateri($ampu, $mt, 'BERKAS', ['judul' => 'Salindia pertemuan pertama dengan judul yang cukup panjang untuk layar sempit', 'pertemuan' => '1'], ['Salindia Pertemuan 1 - Pengantar.pdf', self::pdf()], true);
+        $this->unggah($ampu, "{$mt}/materi/{$berkas}/versi", [], 'Salindia Pertemuan 1 (revisi).pptx', self::zip([], 'pptx'));
+        $tautan = $this->buatMateri($ampu, $mt, 'TAUTAN', ['judul' => 'Video pengantar', 'pertemuan' => '2', 'tautan' => 'https://www.youtube.com/watch?v=abcdefghijk&list=PL0123456789abcdefghijklmnopqrstuvwxyz'], null, true);
+        $teks   = $this->buatMateri($ampu, $k, 'TEKS', ['judul' => 'ملاحظات المحاضرة', 'teks' => "# مقدمة\n\nهذا نص **تجريبي** مع [رابط](https://contoh.test/).\n\n- satu\n- dua\n\n`kode_yang_sangat_panjang_tanpa_spasi_supaya_terlihat_apakah_ia_meluber_ke_samping_atau_tidak()`"], null, true);
+        $draf   = $this->buatMateri($ampu, $k, 'TEKS', ['judul' => 'Draf kelas', 'teks' => 'x']);
+        $besok  = new \DateTimeImmutable('+1 day', new \DateTimeZone('Asia/Jakarta'));
+        $this->kirim($ampu, "{$k}/materi/{$draf}/status", ['tindakan' => 'jadwalkan', 'tanggal' => $besok->format('Y-m-d'), 'jam' => '07:30']);
+        $this->sebagai($d['mhsA'])->get("{$k}/materi/{$berkas}/berkas");
+
         $this->lihat($d['pengampuX'], [
-            'staf-beranda' => '/beranda',
-            'staf-matkul'  => $mt,
-            'staf-salin'   => "{$mt}/salin",
-            'staf-kelas'   => "/kelas/{$d['kelasXA']}",
+            'staf-beranda'       => '/beranda',
+            'staf-matkul'        => $mt,
+            'staf-kelas'         => $k,
+            'staf-materi-berkas' => "{$mt}/materi/{$berkas}",
+            'staf-materi-tautan' => "{$k}/materi/{$tautan}",
+            'staf-materi-teks'   => "{$k}/materi/{$teks}",
+            'staf-materi-jadwal' => "{$k}/materi/{$draf}",
+            'staf-materi-baru'   => "{$mt}/materi/baru?jenis=BERKAS",
+            'staf-materi-baru-t' => "{$k}/materi/baru?jenis=TEKS",
+            'staf-jejak'         => "{$k}/materi/{$berkas}/jejak",
+            'staf-data-saya'     => '/data-saya',
         ]);
+        $this->lihat($d['pengajarA'], ['pengajar-materi-matkul' => "{$k}/materi/{$berkas}"]);
         $this->lihat($d['superadmin'], ['admin-audit' => '/audit', 'admin-belum' => "/mata-kuliah/{$d['matkulY']}/{$d['tahun']}"]);
-        $this->lihat($d['mhsA'], ['mhs-beranda' => '/beranda', 'mhs-kelas' => "/kelas/{$d['kelasXA']}"]);
+        $this->lihat($d['mhsA'], ['mhs-beranda' => '/beranda', 'mhs-kelas' => $k, 'mhs-materi-teks' => "{$k}/materi/{$teks}", 'mhs-materi-berkas' => "{$k}/materi/{$berkas}", 'mhs-materi-tautan' => "{$k}/materi/{$tautan}"]);
     }
 
     /**
@@ -101,5 +123,59 @@ final class HalamanTest extends KelasCase
             $this->assertSame(0, $p->js('document.querySelectorAll("main table").length'), "{$jalur}: halaman mahasiswa tidak memakai tabel");
         }
         $this->assertSame(16, $p->js('document.querySelectorAll("[data-pertemuan-saya] > li").length'));
+    }
+
+    /**
+     * K3 di peramban sungguhan: teks Markdown tidak menjalankan skrip dan tidak melanggar CSP;
+     * tautan dan berkas di halaman mahasiswa dibuka di tab baru dengan noopener noreferrer; skrip
+     * pemeriksa ukuran menolak berkas di atas 50 MB SEBELUM dikirim, dengan kalimat yang sama
+     * dengan penolakan server.
+     */
+    public function testMateriDiPeramban(): void
+    {
+        $d = $this->dunia();
+        $this->isiLangsung($d['matkulX'], $d['tahun'], 'Topik');
+        $ampu = $this->sebagai($d['pengampuX']);
+        $mt   = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        $k    = "/kelas/{$d['kelasXA']}";
+        $teks = $this->buatMateri($ampu, $mt, 'TEKS', ['judul' => 'Teks dengan skrip', 'pertemuan' => '1', 'teks' => "Aman.\n\n<script>window.__xss = 1</script>\n\n<img src=x onerror=\"window.__xss = 2\">\n\n[klik](javascript:window.__xss=3)\n\n[luar](https://contoh.test/)"], null, true);
+        $this->buatMateri($ampu, $mt, 'TAUTAN', ['judul' => 'Tautan luar', 'tautan' => 'https://contoh.test/a'], null, true);
+        $this->buatMateri($ampu, $mt, 'BERKAS', ['judul' => 'Berkas PDF'], ['a.pdf', self::pdf()], true);
+
+        $p = new Peramban(self::ASAL);
+        $p->ukuran(390, 800);
+        $p->kuki('lokandita_sid', Fixtures::session($this->idn, (string) $d['mhsA']['id']));
+        $this->assertSame(200, $p->buka("{$k}/materi/{$teks}"));
+        $this->assertSame('Aman.', $p->js('document.querySelector("[data-materi-teks] p").innerText'));
+        $this->assertNull($p->js('window.__xss === undefined ? null : window.__xss'), 'skrip di dalam teks materi berjalan');
+        $this->assertSame(0, $p->js('document.querySelectorAll("[data-materi-teks] script, [data-materi-teks] img, [data-materi-teks] iframe").length'));
+        $this->assertSame([], $p->js('window.__csp'));
+        $this->assertSame([], $p->js('window.__galat'));
+        $this->assertSame(['_blank', true, true, 'https://contoh.test/'], $p->js('(a => [a.target, a.relList.contains("noopener"), a.relList.contains("noreferrer"), a.href])([...document.querySelectorAll("[data-materi-teks] a")].find(a => a.innerText === "luar"))'));
+        $this->assertSame('', $p->js('[...document.querySelectorAll("[data-materi-teks] a")].find(a => a.innerText === "klik").getAttribute("href") || ""'));
+
+        $this->assertSame(200, $p->buka($k));
+        $this->assertSame(3, $p->js('document.querySelectorAll("[data-materi-saya] li").length'));
+        // Setiap tautan materi yang membuka tab baru membawa noopener dan noreferrer, dan tidak ada href ke luar host ini.
+        $this->assertSame(0, $p->js('[...document.querySelectorAll("main a[target=_blank]")].filter(a => !(a.relList.contains("noopener") && a.relList.contains("noreferrer"))).length'));
+        $this->assertSame(2, $p->js('document.querySelectorAll("main a[target=_blank]").length'));
+        $this->assertSame(0, $p->js('[...document.querySelectorAll("main a")].filter(a => a.origin !== location.origin).length'));
+        unset($p);
+
+        // Pemeriksaan ukuran sebelum kirim: berkas 51 MB dibuat di dalam peramban, tidak dikirim.
+        $p = new Peramban(self::ASAL);
+        $p->ukuran(1280, 900);
+        $p->kuki('lokandita_sid', Fixtures::session($this->idn, (string) $d['pengampuX']['id']));
+        $this->assertSame(200, $p->buka("{$mt}/materi/baru?jenis=BERKAS"));
+        $pasang = 'ukuran => { const i = document.querySelector("input[type=file]"); const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array(ukuran)], "kuliah.mp4")); i.files = dt.files; i.dispatchEvent(new Event("change", {bubbles: true})); const g = document.querySelector("[data-unggah-galat]"); return [g.hidden, g.innerText, i.validity.customError, i.form.checkValidity()]; }';
+        $this->assertSame([true, '', false], array_slice((array) $p->js("({$pasang})(1024 * 1024)"), 0, 3), 'berkas 1 MB tidak boleh ditolak skrip');
+        $hasil = (array) $p->js("({$pasang})(51 * 1024 * 1024)");
+        $this->assertFalse($hasil[0], 'pesan terlalu besar tidak tampil');
+        $this->assertStringContainsString('50 MB', (string) $hasil[1]);
+        $this->assertStringContainsString('Tautan', (string) $hasil[1]);
+        $this->assertTrue($hasil[2]);
+        $this->assertFalse($hasil[3], 'form dengan berkas 51 MB masih bisa dikirim');
+        $this->assertSame([], $p->js('window.__csp'));
+        $this->assertSame([], $p->js('window.__galat'));
     }
 }

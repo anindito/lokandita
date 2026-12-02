@@ -253,19 +253,31 @@ baru="$(comm -23 <(echo "$hidup_berkas") <(echo "$pulih_berkas") | grep -c . || 
 echo "  isi daftar sama dengan volume yang hidup ($baru berkas di volume lebih baru daripada backup)"
 
 # 4. Setiap baris `dokumen` di basis data HASIL RESTORE harus punya berkasnya di daftar ini, dengan
-#    ukuran dan SHA-256 yang tercatat di baris itu (kolom kunci, byte, sha256 — KONTRAK.md §11).
-#    Tabel itu baru ada sejak tahap K3; sampai saat itu pemeriksaan ini DILEWATI dan dikatakan begitu.
+#    ukuran dan SHA-256 yang tercatat di baris itu (kolom kunci, byte, sha256 — KONTRAK.md §11, §26):
+#    setiap materi yang diunggah ada di backup ini dengan isi yang dicatat aplikasi saat menerimanya.
 ada_dokumen="$(satu "$NAMA" "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='lokakelas' AND table_name='dokumen';")"
 if [ "$ada_dokumen" = "1" ]; then
 	baris="$(satu "$NAMA" "SELECT sha256, byte, CONCAT(LEFT(kunci, 2), '/', kunci) FROM lokakelas.dokumen ORDER BY id;")" || gagal "tabel lokakelas.dokumen tidak terbaca di hasil restore"
-	hilang="$(comm -23 <(LC_ALL=C sort <<< "$baris" | grep . || true) <(LC_ALL=C sort "$sumber/berkas-lokakelas.daftar") | grep -c . || true)"
-	[ "$hilang" = "0" ] || gagal "$hilang baris lokakelas.dokumen tidak punya berkasnya di backup ini dengan ukuran dan SHA-256 yang tercatat"
-	echo "  $(grep -c . <<< "$baris" || true) baris di lokakelas.dokumen, semuanya punya berkasnya di backup ini dengan isi yang tercatat"
+	periksa_baris_dokumen "$sumber/berkas-lokakelas.daftar" <<< "$baris" || gagal "baris lokakelas.dokumen dan berkas di backup ini tidak cocok"
+	if [ "$BARIS_JUMLAH" = "0" ]; then
+		echo "  PERHATIAN: lokakelas.dokumen di hasil restore berisi 0 baris — belum ada materi yang diunggah, jadi pencocokan baris-ke-berkas belum membuktikan apa pun"
+	else
+		echo "  $BARIS_JUMLAH baris di lokakelas.dokumen, semuanya punya berkasnya di backup ini dengan ukuran dan SHA-256 yang tercatat"
+		# 4b. Materi unggahan benar-benar DIPULIHKAN: berkas dari (paling banyak) lima dokumen terbaru
+		#     disalin dari gudang dan SHA-256 salinannya dibandingkan dengan barisnya. Lalu setiap
+		#     materi BERKAS di hasil restore harus punya versi, dan versi terbarunya punya dokumen.
+		terbaru="$(satu "$NAMA" "SELECT sha256, byte, CONCAT(LEFT(kunci, 2), '/', kunci) FROM lokakelas.dokumen ORDER BY id DESC LIMIT 5;")"
+		pulihkan_dokumen "$gudang" "$bongkar/lokakelas/dokumen" <<< "$terbaru" || gagal "materi unggahan tidak dapat dipulihkan dari gudang"
+		echo "  $PULIH_JUMLAH berkas materi terbaru dipulihkan dari gudang ke direktori sementara: ukuran dan SHA-256 sama dengan barisnya"
+		tanpa="$(satu "$NAMA" "SELECT COUNT(*) FROM lokakelas.materi m WHERE m.jenis = 'BERKAS' AND NOT EXISTS (SELECT 1 FROM lokakelas.materi_versi v JOIN lokakelas.dokumen d ON d.id = v.dokumen_id WHERE v.materi_id = m.id);")"
+		[ "$tanpa" = "0" ] || gagal "$tanpa materi berkas di hasil restore tidak punya versi dengan dokumennya"
+		echo "  $(satu "$NAMA" "SELECT COUNT(*) FROM lokakelas.materi WHERE jenis = 'BERKAS';") materi berkas di hasil restore, semuanya punya versi dan dokumennya"
+	fi
 else
-	echo "  DILEWATI: tabel lokakelas.dokumen belum ada (dibuat di tahap K3) — pencocokan baris-ke-berkas belum membuktikan apa pun; yang terbukti di atas hanya daftar terhadap gudang dan volume"
+	gagal "tabel lokakelas.dokumen tidak ada di hasil restore: backup ini dibuat sebelum tahap K3 (buat backup baru dengan infra/backup.sh)"
 fi
 # 5. Tabel LokaKelas yang barisnya tidak pernah dihapus: hasil restore tidak boleh memuat lebih banyak.
-for t in kiriman presensi dokumen log_audit; do
+for t in kiriman presensi dokumen materi materi_versi akses_materi log_audit; do
 	di_pulih="$(satu "$NAMA" "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='lokakelas' AND table_name='$t';")"
 	[ "$di_pulih" = "1" ] || continue
 	p="$(satu "$NAMA" "SELECT COUNT(*) FROM lokakelas.\`$t\`;")"

@@ -124,13 +124,14 @@ final class KerangkaTest extends KelasCase
     }
 
     /**
-     * Belum ada halaman lain: tidak ada rute daftar mata kuliah, materi, tugas, unggah, data saya,
-     * SEB, atau API internal. (Kelas, mata kuliah per tahun dan log audit ada sejak tahap K2.)
+     * Belum ada halaman lain: tidak ada rute daftar mata kuliah, tugas, presensi, unggah, SEB, atau
+     * API internal, dan tidak ada rute materi atau dokumen di luar kelas atau mata kuliahnya.
+     * (Kelas, mata kuliah per tahun dan log audit ada sejak K2; materi dan data saya sejak K3.)
      */
     public function testBelumAdaHalamanLain(): void
     {
         $masuk = $this->sebagai($this->user('superadmin', 'Superadmin Uji'));
-        foreach (['/mata-kuliah', '/mata-kuliah/1', '/pertemuan/1', '/materi/1', '/tugas/1', '/presensi/1', '/unggah', '/data-saya', '/seb', '/internal/session/touch'] as $jalur) {
+        foreach (['/mata-kuliah', '/mata-kuliah/1', '/pertemuan/1', '/materi/1', '/materi/1/berkas', '/dokumen/1', '/berkas/1', '/tugas/1', '/presensi/1', '/unggah', '/seb', '/internal/session/touch'] as $jalur) {
             $this->assertSame(404, $masuk->get($jalur)->status, $jalur);
             $this->assertSame(404, $this->tamu()->get($jalur)->status, $jalur);
         }
