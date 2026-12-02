@@ -116,7 +116,7 @@ final class LoginTest extends AuthCase
 
     public function testSalahSandiTidakDikenalDanTerkunciMemberiTeksYangSama(): void
     {
-        $user = $this->user();
+        $user = $this->user(['global_role' => 'dosen']);
 
         $salah = $this->login($user, password: 'bukan-kata-sandinya');
         $this->assertSame(422, $salah->status);
@@ -142,7 +142,6 @@ final class LoginTest extends AuthCase
      */
     public static function kunciPerPeran(): iterable
     {
-        yield 'mahasiswa: selalu 5 menit' => ['mahasiswa', [5, 5, 5, 5, 5]];
         yield 'dosen: bertahap' => ['dosen', [1, 5, 15, 60, 60]];
     }
 
@@ -181,9 +180,33 @@ final class LoginTest extends AuthCase
         $this->assertNull($this->userRow($user['id'])['locked_until']);
     }
 
+    /**
+     * Keputusan pemilik 2026-12-02: akun mahasiswa tidak pernah dikunci.
+     */
+    public function testAkunMahasiswaTidakPernahDikunci(): void
+    {
+        $user = $this->user(['global_role' => 'mahasiswa']);
+        $http = $this->http();
+
+        for ($i = 1; $i <= 12; $i++) {
+            $this->assertSame(422, $this->login($user, password: 'salah-salah-salah', http: $http)->status);
+            $this->assertNull($this->userRow($user['id'])['locked_until'], "tidak terkunci setelah gagal ke-{$i}");
+        }
+        $this->assertSame('12', (string) $this->userRow($user['id'])['failed_attempts'], 'kegagalan tetap dihitung');
+        $this->assertSame('wrong_password', $this->lastAudit('login.failed', $user['id'])['detail']['reason']);
+
+        // Kunci lama yang masih tersimpan (dari aturan sebelumnya) tidak berlaku lagi.
+        $this->db->query("UPDATE users SET locked_until = UTC_TIMESTAMP() + INTERVAL 10 MINUTE WHERE id = '{$user['id']}'");
+        $ok = $this->login($user, http: $http);
+        $this->assertRedirect($ok, self::PORTAL, 'kata sandi benar langsung diterima');
+        $baris = $this->userRow($user['id']);
+        $this->assertSame('0', (string) $baris['failed_attempts']);
+        $this->assertNull($baris['locked_until']);
+    }
+
     public function testKunciDisimpanDiBasisDataBukanHanyaRedis(): void
     {
-        $user = $this->user();
+        $user = $this->user(['global_role' => 'dosen']);
         for ($i = 0; $i < 5; $i++) {
             $this->login($user, password: 'salah-salah-salah');
         }

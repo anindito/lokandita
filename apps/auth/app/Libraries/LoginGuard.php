@@ -11,6 +11,9 @@ namespace App\Libraries;
  * genap 5 kegagalan; batas per IP 100 kegagalan per 15 menit.
  * Keputusan pemilik (2026-11-24): akun mahasiswa tidak lagi dikunci makin lama;
  * setiap genap 5 kegagalan selalu 5 menit. Akun lain tetap bertahap.
+ * Keputusan pemilik (2026-12-02): akun mahasiswa tidak dikunci sama sekali oleh
+ * kata sandi atau kode yang salah. Akun lain tetap bertahap; batas per IP tetap
+ * berlaku untuk semua.
  */
 final class LoginGuard
 {
@@ -19,8 +22,6 @@ final class LoginGuard
     public const JENDELA = 900; // 15 menit
 
     public const KUNCI_MENIT = [1, 5, 15, 60];
-
-    public const KUNCI_MAHASISWA_MENIT = 5;
 
     public const BATAS_IP = 100;
 
@@ -105,12 +106,21 @@ final class LoginGuard
      */
     public static function isLocked(array $user): bool
     {
-        return $user['locked_until'] !== null && Clock::toUnix((string) $user['locked_until']) > time();
+        // Akun mahasiswa tidak pernah terkunci; locked_until lama pada akun itu diabaikan.
+        return self::bisaDikunci($user) && $user['locked_until'] !== null && Clock::toUnix((string) $user['locked_until']) > time();
     }
 
     /**
-     * Menambah hitungan gagal; setiap genap 5 akun dikunci: mahasiswa selalu 5 menit,
-     * akun lain lebih lama dari sebelumnya.
+     * @param array<string, mixed> $user
+     */
+    private static function bisaDikunci(array $user): bool
+    {
+        return $user['global_role'] !== 'mahasiswa';
+    }
+
+    /**
+     * Menambah hitungan gagal; setiap genap 5 akun selain mahasiswa dikunci, lebih lama
+     * dari sebelumnya. Akun mahasiswa hanya dihitung, tidak dikunci.
      * Dipakai juga untuk kode verifikasi yang salah.
      *
      * @param array<string, mixed> $user
@@ -133,10 +143,9 @@ final class LoginGuard
 
         $gagal++;
         $kunci = null;
-        if ($gagal % self::PER_PUTARAN === 0) {
+        if (self::bisaDikunci($user) && $gagal % self::PER_PUTARAN === 0) {
             $putaran = min(intdiv($gagal, self::PER_PUTARAN), count(self::KUNCI_MENIT));
-            $menit   = $user['global_role'] === 'mahasiswa' ? self::KUNCI_MAHASISWA_MENIT : self::KUNCI_MENIT[$putaran - 1];
-            $kunci   = Clock::now($menit * 60);
+            $kunci   = Clock::now(self::KUNCI_MENIT[$putaran - 1] * 60);
         }
         $db->table('users')->where('id', $user['id'])->update(['failed_attempts' => $gagal, 'locked_until' => $kunci]);
     }
