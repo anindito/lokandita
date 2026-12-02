@@ -2662,3 +2662,14 @@ Owner's gate for K3 (host closed; use the pass as in K2):
 9. Say when the branch may be merged and tagged `lokakelas-k3`.
 
 Next: the owner's answer on the edge fix, then the gate. K4 not started.
+
+**2026-12-02 — owner's gate passed; merged and tagged.** The owner reported all seven checks passed and "nothing looked wrong": PDF, PPTX and a link uploaded to one pertemuan; a scheduled materi appeared for the student at its time and not before; a file over 50 MB refused with the advice to share a link; after a replacement the student saw only the new version; preview and download worked and the access count went up; an id of another class gave "tidak ditemukan"; LokaKode and LokaUjian work as before. On his instruction `k3-lokakelas` is merged into `main` and tagged `lokakelas-k3`.
+
+- What production holds after the gate (counts only): `materi` 2, both files and both published; `dokumen` 3 (1 PPTX, 2 PNG); `materi_versi` 3; `akses_materi` 1; audit `materi.dibuat` 2, `materi.versi_diunggah` 3, `materi.dijadwalkan` 1, `materi.diterbitkan` 2. **This does not match two items of the report: there is no PDF document and no link materi in the data** (nothing is ever deleted, so neither existed). The preview that was seen is therefore a picture's; the PDF preview in a real browser and a link materi in production remain unseen. Recorded as found; the owner's instruction to merge stands.
+- **Restore proof with real uploaded material** (the item left open above): `infra/backup.sh` → `backup SELESAI`; `infra/uji-restore.sh` → `3 baris di lokakelas.dokumen, semuanya punya berkasnya di backup ini dengan ukuran dan SHA-256 yang tercatat`, `3 berkas materi terbaru dipulihkan … ukuran dan SHA-256 sama dengan barisnya`, `LULUS — 84 skema/tabel pulih dan sama dengan yang hidup; … 4 berkas LokaKelas pulih`.
+- **Still not deployed: the edge fix `b0f96c6`** (non-multipart body above 2 MB → `413`). The owner has not answered on it. The containers run `2020981`; a 100 MB non-multipart `POST` still ends in an empty `500`, and smoke check 0 and the three new requests of check 34 fail until the next deploy.
+- The branch also carried `7565263` "LokaAuth: akun mahasiswa tidak lagi dikunci oleh kata sandi salah" (2026-12-02, not made in the K3 session, changes `apps/auth`); it is merged with the branch and is **not deployed** either. Its tests were not run in this session.
+- The stopped container `coba-badan` is still on the server (`docker rm coba-badan`).
+- LokaKelas stays in maintenance.
+
+Next: the owner's word on deploying `main` (edge fix and the LokaAuth change); K4 in a fresh session. Not started.
