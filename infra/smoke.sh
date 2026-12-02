@@ -789,8 +789,16 @@ if [ "$k" = "200" ]; then ok "gaya halaman 413 terjangkau di $h"; else tidak "ga
 # dikirim; yang chunked sungguh dikirim 3 MB dan dipotong Caddy. Multipart 3 MB tidak boleh 413.
 k="$(curl -sS --http1.1 -o /tmp/smoke-413 --max-time 15 -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H 'Content-Length: 2097153' -H 'Expect:' --data-binary '' "https://$h/kelas/1/materi" 2>&1 || true)"
 if [ "$k" = "413" ] && grep -q 'lang="ar"' /tmp/smoke-413; then ok "POST bukan multipart dengan Content-Length 2097153 ke $h -> 413 dengan halaman tiga bahasa"; else tidak "POST bukan multipart di atas 2 MB ke $h -> $k (seharusnya 413)"; fi
-k="$(head -c 3145728 /dev/zero | curl -sS --http1.1 -o /dev/null --max-time 30 -w '%{http_code}' -X POST -H 'Content-Type: application/x-www-form-urlencoded' -H 'Transfer-Encoding: chunked' -H 'Expect:' --data-binary @- "https://$h/kelas/1/materi" 2>&1 || true)"
-if [ "$k" = "413" ]; then ok "POST bukan multipart 3 MB chunked ke $h -> 413"; else tidak "POST bukan multipart 3 MB chunked ke $h -> $k (seharusnya 413)"; fi
+# Badan chunked hanya dibaca bila permintaannya diteruskan ke aplikasi: selama pemeliharaan Caddy
+# menjawab tanpa membacanya. Karena itu dikirim dengan cookie izin gerbang bila ada (rahasianya
+# dibaca curl dari stdin, tidak pernah dicetak); tanpa izin dan tanpa host terbuka, 405/503 diterima.
+head -c 3145728 /dev/zero > /tmp/smoke-badan
+if [ -e "$f_gerbang" ]; then kue="$(printf 'header = "Cookie: __Host-gerbang=%s"\n' "$(cat "$f_gerbang")")"; else kue=""; fi
+k="$(printf '%s\n' "$kue" | curl -sS --http1.1 -K - -o /dev/null --max-time 30 -w '%{http_code}' -X POST -H 'Content-Type: application/x-www-form-urlencoded' -H 'Transfer-Encoding: chunked' -H 'Expect:' --data-binary @/tmp/smoke-badan "https://$h/kelas/1/materi" 2>&1 || true)"
+rm -f /tmp/smoke-badan
+if [ "$k" = "413" ]; then ok "POST bukan multipart 3 MB chunked ke $h -> 413"
+elif ! sudah_buka lokakelas && [ ! -e "$f_gerbang" ] && { [ "$k" = "405" ] || [ "$k" = "503" ]; }; then ok "POST bukan multipart 3 MB chunked ke $h -> $k (pemeliharaan tanpa izin: badan tidak dibaca, tidak sampai ke PHP)"
+else tidak "POST bukan multipart 3 MB chunked ke $h -> $k (seharusnya 413)"; fi
 k="$(head -c 3145728 /dev/zero | curl -sS --http1.1 -o /dev/null --max-time 30 -w '%{http_code}' -H 'Expect:' -F 'berkas=@-;filename=a.bin' "https://$h/kelas/1/materi" 2>&1 || true)"
 case "$k" in 413 | 000*) tidak "POST multipart 3 MB ke $h -> $k: batas 2 MB mengenai unggahan berkas" ;; *) ok "POST multipart 3 MB ke $h -> $k (bukan 413)" ;; esac
 rm -f /tmp/smoke-413

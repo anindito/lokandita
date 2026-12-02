@@ -2673,3 +2673,14 @@ Next: the owner's answer on the edge fix, then the gate. K4 not started.
 - LokaKelas stays in maintenance.
 
 Next: the owner's word on deploying `main` (edge fix and the LokaAuth change); K4 in a fresh session. Not started.
+
+**2026-12-02, later — `main` deployed on the owner's word ("deploy").** Commit `3d2728f` (the K3 merge: edge fix `b0f96c6` and the LokaAuth change `7565263`), about 22:33 WIB.
+
+- Before: all suites on `3d2728f` — `auth` `OK (136 tests, 3180 assertions)`, `lokakelas` `OK (90 tests, 14408 assertions)`, `lokaujian` `OK (127 tests, 14445 assertions)`, `portal` `OK (104 tests, 15000 assertions)`, `lokakode` `OK (269 tests, 16491 assertions)`, `judge` `262 passed`. Quiet check 22:32 WIB: 0 attempts in progress, 0 submissions, 0 unfinished judge jobs, 0 sessions in 60 minutes. `cek-env` → `LULUS`; `backup.sh` → `backup SELESAI`.
+- `infra/deploy.sh` infra, lokakelas, auth, lokakode, portal, lokaujian, judge: each verified `3d2728f7…`. `infra/sidik-tetap.sh` before and after: `diff` prints nothing. Caddy, MySQL and Redis were not restarted (`docker ps`: up 13 / 4 / 13 days).
+- **The empty `500` is closed, seen with real requests** through the gate pass, not logged in: JSON 100 MB with `Content-Length` → `413` after 131,072 bytes; JSON 3 MB chunked, urlencoded 100 MB chunked and raw 100 MB chunked → `413` after about 2.5–3.1 MB sent, each with the three-language page; JSON 1 MB → `403` (CSRF); multipart 60 MB, with length and chunked → `403` (reached the app, not cut). `PHP Fatal` lines in the container log during these requests: 0.
+- `infra/smoke.sh` right after the deploy: **168 passed, 1 failed** — the new chunked request of check 34 got `405`: without a pass the maintenance answer is given without reading the body, so the check asked the wrong thing. The check now sends that request with the gate pass cookie when a pass exists (and accepts `405`/`503` only when the host is closed and no pass exists). After that: `169 lulus, 0 gagal, 0 belum aktif`. `infra/tes-infra.sh` → passes (count in the commit message).
+- That correction to `infra/smoke.sh`, one sentence in `KONTRAK.md` §11 and this entry are committed **after** the deployed commit: no image content changes, but smoke check 0 reports "old commit running" until the next deploy.
+- Not seen: the LokaAuth change `7565263` in production with a real wrong password (its tests pass; nobody logged in). The stopped container `coba-badan` is still on the server.
+
+Next: K4 in a fresh session. Not started.
