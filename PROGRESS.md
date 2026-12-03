@@ -2738,3 +2738,12 @@ Next: the owner's word on the deploy, then the gate. K5 not started.
 - The `transException(true)` fix now runs for K2 and K3 code too.
 - **Not seen: any logged-in request.** No tugas, kiriman or mark exists in production; every page behind login is proven by tests only, and the restore test has not seen a kiriman file. After the owner's first hand-in with a file: `infra/backup.sh`, then `infra/uji-restore.sh`.
 - This entry is committed after the deployed commit (text only), so smoke check 0 reports "old commit running" until the next deploy.
+
+**2026-12-04 — K4 closed on the owner's instruction, with his gate NOT done.** His words: "i dont want to do the gates just please do no 9" — item 9 of the list given to him in the chat, "say when to merge and tag `lokakelas-k4`" (item 10 of the list above). `k4-lokakelas` is merged into `main` and the merge is tagged `lokakelas-k4`.
+
+- **Nothing of the gate was seen by anyone:** no hand-in before or after a deadline, no 20 MB refusal in a real browser, no mark hidden and released, no extension, no CSV in Excel, no ZIP in Windows, no cross-class address tried by hand, no `/audit` rows. Production holds no tugas. All of it rests on the tests and on smoke check 35.
+- Still open from above: the restore test has not seen a kiriman file; Arabic unread by a speaker; no real phone; `coba-badan` still on the server; two LokaKode submissions `MENUNGGU` since 2026-11-24.
+- The containers run `461409a`; the commits after it change `PROGRESS.md` only, so smoke check 0 reports "old commit running" until the next deploy.
+- LokaKelas stays in maintenance.
+
+Next: K5 in a fresh session. Not started.
