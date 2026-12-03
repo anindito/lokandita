@@ -2727,3 +2727,14 @@ Owner's gate for K4:
 10. Say when the branch may be merged and tagged `lokakelas-k4`.
 
 Next: the owner's word on the deploy, then the gate. K5 not started.
+
+**2026-12-04 — K4 deployed on the owner's word ("do 1 now").** Commit `461409a`, 06:44–06:46 WIB. Still not merged, not tagged; the gate's steps 2–10 are the owner's.
+
+- Quiet check 06:43 WIB (counts only): 0 exam attempts in progress, 0 attempts saved in 60 minutes, 0 LokaKode submissions in 60 minutes, 0 sessions seen in 60 minutes. Two LokaKode submissions are `MENUNGGU` since 2026-11-24 (old, not touched, not looked into). `infra/cek-env.sh` → `LULUS`; `infra/backup.sh` → `backup SELESAI`.
+- `infra/deploy.sh` infra, lokakelas, auth, lokakode, portal, lokaujian (with its scheduler), judge: each verified `461409a1…`.
+- `infra/sidik-tetap.sh` before and after: `diff` prints nothing (74 lines each).
+- `infra/smoke.sh` → `182 lulus, 0 gagal, 0 belum aktif`; check 35 (new) passes all 13 of its lines: the six tables exist in production, nine tugas addresses without a cookie lead to login without content, `GET` on the three export addresses → `404`. `infra/tes-infra.sh` → `131 lulus, 0 gagal`.
+- `infra/backup.sh` after → `backup SELESAI`; `infra/uji-restore.sh` → `LULUS — 90 skema/tabel pulih dan sama dengan yang hidup; 12 berkas foto, 3 berkas gambar soal dan 4 berkas LokaKelas pulih` (84 before K4: the six new tables).
+- The `transException(true)` fix now runs for K2 and K3 code too.
+- **Not seen: any logged-in request.** No tugas, kiriman or mark exists in production; every page behind login is proven by tests only, and the restore test has not seen a kiriman file. After the owner's first hand-in with a file: `infra/backup.sh`, then `infra/uji-restore.sh`.
+- This entry is committed after the deployed commit (text only), so smoke check 0 reports "old commit running" until the next deploy.
