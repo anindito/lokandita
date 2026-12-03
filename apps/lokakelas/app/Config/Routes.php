@@ -7,9 +7,11 @@ use Lokandita\Auth\Routes as RuteBersama;
 
 // LokaKelas (SPEC-LOKAKELAS.md §15). K2 (KONTRAK.md §25): akses dan struktur — beranda, mata
 // kuliah pada satu tahun akademik dengan pertemuan 1–16, kelas dengan jadwalnya, salinan dari
-// tahun sebelumnya. K3 (KONTRAK.md §26): materi. Tugas, pengumuman dan presensi: K4–K6.
-// /srv/berkas bukan berkas statis: berkas hanya keluar lewat App\Controllers\Materi, lewat
-// materinya, sesudah hak diperiksa. Tidak ada rute yang menerima id atau kunci dokumen.
+// tahun sebelumnya. K3 (KONTRAK.md §26): materi. K4 (KONTRAK.md §27): tugas perorangan.
+// Tugas kelompok, pengumuman dan presensi: K4b–K6.
+// /srv/berkas bukan berkas statis: berkas hanya keluar lewat App\Controllers\Materi dan
+// App\Controllers\Tugas, lewat materi atau kirimannya, sesudah hak diperiksa. Tidak ada rute
+// yang menerima id atau kunci dokumen.
 
 // KONTRAK.md §11: dipakai infra/deploy.sh untuk memastikan commit yang berjalan.
 $routes->get('healthz', '\Lokandita\Auth\Controllers\Healthz::index');
@@ -35,9 +37,21 @@ $routes->group('', ['filter' => 'masuk'], static function (RouteCollection $rout
     $routes->get('kelas/(:num)/materi/(:num)', 'Materi::lihat/kelas/$1/$2');
     $routes->get('kelas/(:num)/materi/(:num)/berkas', 'Materi::berkas/kelas/$1/$2');
     $routes->get('kelas/(:num)/materi/(:num)/buka', 'Materi::buka/kelas/$1/$2');
+    // Tugas dari sisi kelas (K4): staf kelas itu semuanya; mahasiswanya hanya yang sudah terbuka
+    // bagi kelasnya. Angka kedua = id tugas, selalu dibaca TERIKAT ke kelas di angka pertama.
+    $routes->get('kelas/(:num)/tugas/(:num)', 'Tugas::lihat/kelas/$1/$2');
     // Ekspor data sendiri (KONTRAK.md §14): tanpa id di alamat.
     $routes->get('data-saya', 'DataSaya::index');
     $routes->post('data-saya/unduh', 'DataSaya::unduh');
+});
+
+// Mahasiswa saja: mengirim tugas, dan berkas kiriman serta berkas umpan balik MILIK SENDIRI
+// (nomor versi / nomor urut berkas). Staf ditolak filter (403): staf membuka berkas seorang
+// mahasiswa lewat alamat …/mahasiswa/{id pengguna}/… di bawah.
+$routes->group('', ['filter' => 'masuk:mahasiswa'], static function (RouteCollection $routes): void {
+    $routes->post('kelas/(:num)/tugas/(:num)/kiriman', 'Tugas::kirim/$1/$2');
+    $routes->get('kelas/(:num)/tugas/(:num)/kiriman/(:num)/berkas/(:num)', 'Tugas::berkasSaya/$1/$2/$3/$4');
+    $routes->get('kelas/(:num)/tugas/(:num)/umpan-balik', 'Tugas::umpanBalikSaya/$1/$2');
 });
 
 // Staf. Mata kuliah atau kelas di luar lingkup dijawab 404 oleh controller, sama seperti
@@ -72,6 +86,31 @@ $routes->group('', ['filter' => 'masuk:superadmin,dosen'], static function (Rout
     $routes->post('mata-kuliah/(:num)/(:num)/materi/(:num)/status', 'Materi::status/matkul/$1/$2/$3');
     $routes->get('mata-kuliah/(:num)/(:num)/materi/(:num)/berkas', 'Materi::berkas/matkul/$1/$2/$3');
     $routes->get('mata-kuliah/(:num)/(:num)/materi/(:num)/versi/(:num)/berkas', 'Materi::berkasVersi/matkul/$1/$2/$3/$4');
+
+    // Tugas tingkat kelas (K4), dan pekerjaan PER KELAS untuk tugas apa pun yang berlaku di kelas
+    // itu: waktu, rilis nilai, ekspor, dan — per mahasiswa — kiriman, nilai, perpanjangan.
+    $routes->get('kelas/(:num)/tugas/baru', 'Tugas::baru/kelas/$1');
+    $routes->post('kelas/(:num)/tugas', 'Tugas::buat/kelas/$1');
+    $routes->post('kelas/(:num)/tugas/csv', 'Tugas::csvKelas/$1');
+    $routes->post('kelas/(:num)/tugas/(:num)', 'Tugas::ubah/kelas/$1/$2');
+    $routes->post('kelas/(:num)/tugas/(:num)/status', 'Tugas::status/kelas/$1/$2');
+    $routes->post('kelas/(:num)/tugas/(:num)/waktu', 'Tugas::waktu/$1/$2');
+    $routes->post('kelas/(:num)/tugas/(:num)/rilis', 'Tugas::rilis/$1/$2');
+    $routes->post('kelas/(:num)/tugas/(:num)/csv', 'Tugas::csv/$1/$2');
+    $routes->post('kelas/(:num)/tugas/(:num)/zip', 'Tugas::zip/$1/$2');
+    // Bagian sesudah /mahasiswa/ = id pengguna (UUID); harus mahasiswa kelas di angka pertama.
+    $routes->get('kelas/(:num)/tugas/(:num)/mahasiswa/([0-9a-f-]{36})', 'Tugas::mahasiswa/$1/$2/$3');
+    $routes->post('kelas/(:num)/tugas/(:num)/mahasiswa/([0-9a-f-]{36})/nilai', 'Tugas::nilai/$1/$2/$3');
+    $routes->post('kelas/(:num)/tugas/(:num)/mahasiswa/([0-9a-f-]{36})/perpanjangan', 'Tugas::perpanjangan/$1/$2/$3');
+    $routes->get('kelas/(:num)/tugas/(:num)/mahasiswa/([0-9a-f-]{36})/kiriman/(:num)/berkas/(:num)', 'Tugas::berkasStaf/$1/$2/$3/$4/$5');
+    $routes->get('kelas/(:num)/tugas/(:num)/mahasiswa/([0-9a-f-]{36})/umpan-balik', 'Tugas::umpanBalikStaf/$1/$2/$3');
+
+    // Tugas tingkat mata kuliah (K4): dilihat staf mata kuliah itu, diubah pengampu dan superadmin.
+    $routes->get('mata-kuliah/(:num)/(:num)/tugas/baru', 'Tugas::baru/matkul/$1/$2');
+    $routes->post('mata-kuliah/(:num)/(:num)/tugas', 'Tugas::buat/matkul/$1/$2');
+    $routes->get('mata-kuliah/(:num)/(:num)/tugas/(:num)', 'Tugas::lihat/matkul/$1/$2/$3');
+    $routes->post('mata-kuliah/(:num)/(:num)/tugas/(:num)', 'Tugas::ubah/matkul/$1/$2/$3');
+    $routes->post('mata-kuliah/(:num)/(:num)/tugas/(:num)/status', 'Tugas::status/matkul/$1/$2/$3');
 });
 
 // Log audit: superadmin saja, hanya dibaca.

@@ -24,6 +24,9 @@ final class Unggah
 
     public const LAJU_DETIK = 600;
 
+    /** Batas kiriman dan berkas umpan balik (SPEC-LOKAKELAS.md §7): 20 MB per berkas. */
+    public const MAKS_KIRIMAN = 20 * 1024 * 1024;
+
     /**
      * Apakah permintaan ini membawa berkas di medan $medan (berhasil ATAU gagal diunggah).
      */
@@ -34,38 +37,130 @@ final class Unggah
     }
 
     /**
+     * Berapa berkas yang dibawa permintaan ini di medan `$medan[]` (berhasil atau gagal diunggah).
+     */
+    public static function jumlah(string $medan): int
+    {
+        $galat = $_FILES[$medan]['error'] ?? null;
+
+        return is_array($galat) ? count(array_filter($galat, static fn ($g): bool => (int) $g !== UPLOAD_ERR_NO_FILE)) : 0;
+    }
+
+    /**
+     * Satu berkas di medan $medan.
+     *
+     * @param list<string>|null $tipeBoleh daftar putih tipe (kunci Jenis::TIPE); null = semua yang dikenal
+     *
      * @return array{kunci: string, byte: int, sha256: string, tipe: string, nama_asli: string}|string
      *         data berkas yang sudah tersimpan, atau kode galat: kosong, terlalu_besar, gagal,
-     *         office_lama, makro, gif, tidak_dikenal, terlalu_banyak_piksel, tidak_terbaca
+     *         office_lama, makro, gif, tidak_dikenal, tipe_tidak_boleh, terlalu_banyak_piksel, tidak_terbaca
      */
-    public static function terima(string $medan, int $maks = self::MAKS_MATERI): array|string
+    public static function terima(string $medan, int $maks = self::MAKS_MATERI, ?array $tipeBoleh = null): array|string
     {
         if (! self::ada($medan)) {
             return 'kosong';
         }
-        $f     = $_FILES[$medan];
+        $tipe = self::periksa($_FILES[$medan], $maks, $tipeBoleh);
+
+        return $tipe[0] === '!' ? substr($tipe, 1) : self::simpan($_FILES[$medan], $tipe, $maks);
+    }
+
+    /**
+     * Beberapa berkas di medan `$medan[]` (kiriman tugas). SEMUA berkas diperiksa lebih dulu —
+     * ukuran dan tipe dari isinya — dan baru sesudah semuanya lolos ada yang disimpan: satu berkas
+     * yang ditolak menolak seluruh kiriman, tanpa meninggalkan berkas di volume.
+     *
+     * @param list<string>|null $tipeBoleh
+     *
+     * @return list<array{kunci: string, byte: int, sha256: string, tipe: string, nama_asli: string}>|array{0: string, 1: string}
+     *         berkas-berkas yang sudah tersimpan (kosong bila tidak ada yang dikirim), atau
+     *         [kode galat, nama berkas yang ditolak]; kode tambahan: terlalu_banyak
+     */
+    public static function terimaBanyak(string $medan, int $maks, int $palingBanyak, ?array $tipeBoleh = null): array
+    {
+        $f = $_FILES[$medan] ?? null;
+        if (! is_array($f) || ! is_array($f['error'] ?? null)) {
+            return [];
+        }
+        $daftar = [];
+        foreach ($f['error'] as $i => $galat) {
+            if ((int) $galat === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $daftar[] = ['name' => $f['name'][$i] ?? '', 'tmp_name' => $f['tmp_name'][$i] ?? '', 'error' => $galat];
+        }
+        if (count($daftar) > $palingBanyak) {
+            return ['terlalu_banyak', ''];
+        }
+        $tipe = [];
+        foreach ($daftar as $i => $satu) {
+            $tipe[$i] = self::periksa($satu, $maks, $tipeBoleh);
+            if ($tipe[$i][0] === '!') {
+                return [substr($tipe[$i], 1), self::namaAsli((string) $satu['name'])];
+            }
+        }
+        $hasil = [];
+        foreach ($daftar as $i => $satu) {
+            $simpan = self::simpan($satu, $tipe[$i], $maks);
+            if (is_string($simpan)) {
+                foreach ($hasil as $yatim) {
+                    Log::event('berkas.yatim', ['kunci' => $yatim['kunci'], 'byte' => $yatim['byte']]);
+                }
+
+                return [$simpan, self::namaAsli((string) $satu['name'])];
+            }
+            $hasil[] = $simpan;
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Galat PHP, ukuran dan tipe dari ISI satu berkas unggahan. Tidak menyimpan apa pun.
+     *
+     * @param array<string, mixed> $f         satu entri $_FILES (name, tmp_name, error)
+     * @param list<string>|null    $tipeBoleh
+     *
+     * @return string tipe (kunci Jenis::TIPE), atau kode galat berawalan "!"
+     */
+    private static function periksa(array $f, int $maks, ?array $tipeBoleh): string
+    {
         $galat = (int) $f['error'];
         if ($galat === UPLOAD_ERR_INI_SIZE || $galat === UPLOAD_ERR_FORM_SIZE) {
-            return 'terlalu_besar';
+            return '!terlalu_besar';
         }
         $sumber = (string) ($f['tmp_name'] ?? '');
         if ($galat !== UPLOAD_ERR_OK || $sumber === '' || ! is_uploaded_file($sumber)) {
             Log::event('unggah.gagal', ['php_error' => $galat]);
 
-            return 'gagal';
+            return '!gagal';
         }
         $byte = (int) @filesize($sumber);
         if ($byte === 0) {
-            return 'kosong';
+            return '!kosong';
         }
         if ($byte > $maks) {
-            return 'terlalu_besar';
+            return '!terlalu_besar';
         }
         $tipe = Jenis::dari($sumber);
-        if ($tipe[0] === '!') {
-            return substr($tipe, 1);
+        if ($tipe[0] !== '!' && $tipeBoleh !== null && ! in_array($tipe, $tipeBoleh, true)) {
+            return '!tipe_tidak_boleh';
         }
-        $hasil = null;
+
+        return $tipe;
+    }
+
+    /**
+     * Menyimpan satu berkas yang sudah lolos periksa(): gambar ditulis ulang, lalu Penyimpanan.
+     *
+     * @param array<string, mixed> $f
+     *
+     * @return array{kunci: string, byte: int, sha256: string, tipe: string, nama_asli: string}|string
+     */
+    private static function simpan(array $f, string $tipe, int $maks): array|string
+    {
+        $sumber = (string) $f['tmp_name'];
+        $hasil  = null;
         try {
             if (in_array($tipe, Jenis::GAMBAR, true)) {
                 $hasil = Gambar::tulisUlang($sumber, $tipe);

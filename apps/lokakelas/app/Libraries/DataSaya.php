@@ -13,6 +13,9 @@ use Lokandita\Auth\RosterDb;
  *
  * Tahap K3: materi yang dibuka pengguna ini (jejak aksesnya sendiri), dan untuk staf materi yang
  * dibuatnya, berkas yang diunggahnya, dan tindakannya di log audit (waktu dan aksi saja).
+ * Tahap K4: kiriman tugasnya sendiri (versi, waktu, teks, tautan, nama dan ukuran berkas), nilai
+ * dan umpan baliknya — HANYA yang sudah dirilis untuk kelas tempat nilai itu diberikan — dan
+ * perpanjangan yang diterimanya; untuk staf tugas yang dibuatnya.
  * Tidak pernah ada: isi berkas, jejak orang lain, dan `sebelum`/`sesudah` baris audit.
  */
 final class DataSaya
@@ -45,8 +48,42 @@ final class DataSaya
             [$userId],
         )->getResultArray(), $terpotong);
 
-        $matkul = self::nama('roster_courses', 'code', array_merge(array_column($dibuka, 'course_id'), array_column($dibuat, 'course_id'), array_column($berkas, 'course_id')));
-        $kelas  = self::nama('roster_classes', 'name', array_merge(array_column($dibuka, 'class_id'), array_column($dibuat, 'class_id'), array_column($berkas, 'class_id')));
+        $kiriman = Ekspor::potong('kiriman', $db->query(
+            "SELECT k.id, g.judul, g.course_id, k.class_id, k.versi, k.dikirim_pada, k.terlambat, k.teks, k.tautan
+             FROM kiriman k JOIN tugas g ON g.id = k.tugas_id
+             WHERE k.user_id = ? ORDER BY k.id DESC LIMIT {$batas}",
+            [$userId],
+        )->getResultArray(), $terpotong);
+        $berkasKiriman = [];
+        foreach ($db->query(
+            'SELECT kb.kiriman_id, d.nama_asli, d.tipe, d.byte
+             FROM kiriman k JOIN kiriman_berkas kb ON kb.kiriman_id = k.id JOIN dokumen d ON d.id = kb.dokumen_id
+             WHERE k.user_id = ? ORDER BY kb.kiriman_id, kb.urutan',
+            [$userId],
+        )->getResultArray() as $b) {
+            $berkasKiriman[(int) $b['kiriman_id']][] = ['nama' => $b['nama_asli'], 'tipe' => $b['tipe'], 'byte' => (int) $b['byte']];
+        }
+        // Nilai: hanya yang sudah dirilis untuk kelas tempat nilai itu diberikan — syaratnya di kueri.
+        $nilai = Ekspor::potong('nilai', $db->query(
+            "SELECT g.judul, g.course_id, n.class_id, n.skor, g.skor_maks, n.umpan_balik, n.dinilai_pada
+             FROM nilai n JOIN tugas g ON g.id = n.tugas_id
+             JOIN tugas_kelas tk ON tk.tugas_id = n.tugas_id AND tk.class_id = n.class_id AND tk.dirilis_pada IS NOT NULL
+             WHERE n.user_id = ? ORDER BY n.dinilai_pada DESC LIMIT {$batas}",
+            [$userId],
+        )->getResultArray(), $terpotong);
+        $perpanjangan = Ekspor::potong('perpanjangan', $db->query(
+            "SELECT g.judul, g.course_id, px.class_id, px.tenggat, px.alasan, px.dibuat_pada
+             FROM perpanjangan px JOIN tugas g ON g.id = px.tugas_id
+             WHERE px.user_id = ? ORDER BY px.id DESC LIMIT {$batas}",
+            [$userId],
+        )->getResultArray(), $terpotong);
+        $tugasDibuat = Ekspor::potong('tugas_dibuat', $db->query(
+            "SELECT judul, course_id, class_id, status, dibuat_pada FROM tugas WHERE dibuat_oleh = ? ORDER BY id DESC LIMIT {$batas}",
+            [$userId],
+        )->getResultArray(), $terpotong);
+
+        $matkul = self::nama('roster_courses', 'code', array_merge(array_column($dibuka, 'course_id'), array_column($dibuat, 'course_id'), array_column($berkas, 'course_id'), array_column($kiriman, 'course_id'), array_column($nilai, 'course_id'), array_column($perpanjangan, 'course_id'), array_column($tugasDibuat, 'course_id')));
+        $kelas  = self::nama('roster_classes', 'name', array_merge(array_column($dibuka, 'class_id'), array_column($dibuat, 'class_id'), array_column($berkas, 'class_id'), array_column($kiriman, 'class_id'), array_column($nilai, 'class_id'), array_column($perpanjangan, 'class_id'), array_column($tugasDibuat, 'class_id')));
         $mk     = static fn (array $b): ?string => $matkul[(int) $b['course_id']] ?? null;
         $kl     = static fn (array $b): ?string => $b['class_id'] === null ? null : ($kelas[(int) $b['class_id']] ?? null);
 
@@ -63,6 +100,20 @@ final class DataSaya
                 'nama' => $b['nama_asli'], 'tipe' => $b['tipe'], 'byte' => (int) $b['byte'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b),
                 'diunggah' => Ekspor::waktu($b['diunggah_pada']),
             ], $berkas),
+            'kiriman' => array_map(static fn (array $b): array => [
+                'tugas' => $b['judul'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'versi' => (int) $b['versi'], 'dikirim' => Ekspor::waktu($b['dikirim_pada']),
+                'terlambat' => (int) $b['terlambat'] === 1, 'teks' => $b['teks'], 'tautan' => $b['tautan'], 'berkas' => $berkasKiriman[(int) $b['id']] ?? [],
+            ], $kiriman),
+            'nilai' => array_map(static fn (array $b): array => [
+                'tugas' => $b['judul'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'skor' => (float) $b['skor'], 'skor_maks' => (int) $b['skor_maks'],
+                'umpan_balik' => $b['umpan_balik'], 'dinilai' => Ekspor::waktu($b['dinilai_pada']),
+            ], $nilai),
+            'perpanjangan' => array_map(static fn (array $b): array => [
+                'tugas' => $b['judul'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'tenggat' => Ekspor::waktu($b['tenggat']), 'alasan' => $b['alasan'], 'diberikan' => Ekspor::waktu($b['dibuat_pada']),
+            ], $perpanjangan),
+            'tugas_dibuat' => array_map(static fn (array $b): array => [
+                'judul' => $b['judul'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'status' => $b['status'], 'dibuat' => Ekspor::waktu($b['dibuat_pada']),
+            ], $tugasDibuat),
             'tindakan' => array_map(static fn (array $b): array => ['waktu' => Ekspor::waktu($b['dibuat_pada']), 'aksi' => $b['aksi']], $tindakan),
         ], $terpotong];
     }

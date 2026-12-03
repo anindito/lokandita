@@ -420,4 +420,166 @@ final class LingkupKelasTest extends KelasCase
         $this->assertSame(404, $ani->get("{$b}/materi/{$sendiri}/berkas")->status);
         $this->assertSame(200, $ani->get("{$b}/materi/{$milik['kelas XB (berkas)'][1]}/berkas")->status);
     }
+
+    /**
+     * K4 — tugas, kiriman, berkas kiriman, berkas umpan balik, nilai, perpanjangan dan ekspor
+     * milik kelas lain dijawab sama dengan yang tidak ada, lewat alamat mana pun; dan untuk tugas
+     * mata kuliah yang SAMA, mahasiswa kelas lain tidak terjangkau lewat kelas sendiri.
+     */
+    public function testTugasKirimanNilaiDanEksporKelasLainTidakTerjangkau(): void
+    {
+        $d = $this->duniaBerisi();
+        $x = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        $y = "/mata-kuliah/{$d['matkulY']}/{$d['tahun']}";
+        $a = "/kelas/{$d['kelasXA']}";
+        $b = "/kelas/{$d['kelasXB']}";
+        $c = "/kelas/{$d['kelasYA']}";
+        $ampuX = $this->sebagai($d['pengampuX']);
+        $ampuY = $this->sebagai($d['pengampuY']);
+        // Tugas dengan kiriman berberkas, nilai, berkas umpan balik dan nilai yang sudah dirilis.
+        $lengkap = function (Http $ampu, string $dasar, string $kelasUrl, int $kelasId, array $mhs, string $tanda): int {
+            $id = $this->buatTugas($ampu, $dasar, ['judul' => "Rahasia tugas {$tanda}"], true);
+            $this->bukaTugas($id, $kelasId);
+            $this->assertSame(303, $this->unggahBanyak($this->sebagai($mhs), "{$kelasUrl}/tugas/{$id}/kiriman", ['teks' => "BOCOR-TEKS-{$tanda}", 'tautan' => "https://contoh.test/BOCOR-TAUTAN-{$tanda}"], [["jawaban-{$tanda}.pdf", self::pdf("BOCOR-KIRIMAN-{$tanda}")]])->status);
+            $this->assertSame(303, $this->unggah($ampu, "{$kelasUrl}/tugas/{$id}/mahasiswa/{$mhs['id']}/nilai", ['skor' => '77', 'umpan_balik' => "BOCOR-UMPAN-{$tanda}"], "koreksi-{$tanda}.pdf", self::pdf("BOCOR-KOREKSI-{$tanda}"))->status);
+            $this->assertSame(303, $this->kirim($ampu, "{$kelasUrl}/tugas/{$id}/rilis", ['tindakan' => 'rilis'])->status);
+
+            return $id;
+        };
+        $milik = [
+            'tugas kelas XB' => [$b, $lengkap($ampuX, $b, $b, $d['kelasXB'], $d['mhsB'], 'XB'), $d['mhsB']['id']],
+            'tugas kelas YA' => [$c, $lengkap($ampuY, $c, $c, $d['kelasYA'], $d['mhsY'], 'YA'), $d['mhsY']['id']],
+            'tugas matkul Y' => [$c, $lengkap($ampuY, $y, $c, $d['kelasYA'], $d['mhsY'], 'Y'), $d['mhsY']['id']],
+        ];
+        // Tugas mata kuliah X, terbuka bagi XA dan XB; yang mengirim baru Budi (XB).
+        $bersama = $lengkap($ampuX, $x, $b, $d['kelasXB'], $d['mhsB'], 'XSAMA');
+        $this->bukaTugas($bersama, $d['kelasXA']);
+        $tidakAda = 99999999;
+        [$t, $j]  = self::wib('+3 day');
+
+        $rute = static fn (string $dasar, int $id, string $u): array => [
+            ['GET', "{$dasar}/tugas/{$id}", []],
+            ['POST', "{$dasar}/tugas/{$id}", ['judul' => 'Curian'] + self::TUGAS],
+            ['POST', "{$dasar}/tugas/{$id}/status", ['tindakan' => 'arsipkan']],
+            ['POST', "{$dasar}/tugas/{$id}/waktu", []],
+            ['POST', "{$dasar}/tugas/{$id}/rilis", ['tindakan' => 'tarik']],
+            ['POST', "{$dasar}/tugas/{$id}/csv", []],
+            ['POST', "{$dasar}/tugas/{$id}/zip", []],
+            ['GET', "{$dasar}/tugas/{$id}/mahasiswa/{$u}", []],
+            ['POST', "{$dasar}/tugas/{$id}/mahasiswa/{$u}/nilai", ['skor' => '1', 'umpan_balik' => 'Curian']],
+            ['POST', "{$dasar}/tugas/{$id}/mahasiswa/{$u}/perpanjangan", ['tanggal' => $t, 'jam' => $j, 'alasan' => 'Curian']],
+            ['GET', "{$dasar}/tugas/{$id}/mahasiswa/{$u}/kiriman/1/berkas/1", []],
+            ['GET', "{$dasar}/tugas/{$id}/mahasiswa/{$u}/umpan-balik", []],
+            ['POST', "{$dasar}/tugas/{$id}/kiriman", ['teks' => 'Curian']],
+            ['GET', "{$dasar}/tugas/{$id}/kiriman/1/berkas/1", []],
+            ['GET', "{$dasar}/tugas/{$id}/umpan-balik", []],
+        ];
+        $bocor  = ['BOCOR-', 'Rahasia tugas', 'jawaban-', 'koreksi-', 'Mahasiswa Budi', 'Mahasiswa Yudi', 'UJY201'];
+        $pelaku = [
+            'pengajar A'  => [$this->sebagai($d['pengajarA']), false],
+            'mahasiswa A' => [$this->sebagai($d['mhsA']), true],
+            'dosen luar'  => [$this->sebagai($d['dosenLuar']), false],
+        ];
+        $sebelum = $this->sidik();
+        foreach ($pelaku as $siapa => [$http, $mahasiswa]) {
+            $r = $http->get("{$a}/tugas/{$tidakAda}");
+            $this->assertSame(404, $r->status, $siapa);
+            $acuan = self::inti($r->body, "{$a}/tugas/{$tidakAda}");
+            $this->assertGreaterThan(100, strlen($acuan));
+
+            foreach ($milik as $apa => [$dasarAsli, $id, $u]) {
+                foreach ([$a, $dasarAsli, $x, $y] as $dasar) {
+                    foreach ($rute($dasar, $id, $u) as [$metode, $jalur, $isian]) {
+                        $r        = $this->minta($http, $metode, $jalur, $isian);
+                        $ekor     = substr($jalur, strlen("{$dasar}/tugas/{$id}"));
+                        $diMatkul = str_starts_with($jalur, '/mata-kuliah/');
+                        // Di bawah /mata-kuliah hanya tugasnya sendiri dan statusnya yang merupakan rute.
+                        $bukanRute = $diMatkul && ! in_array($ekor, ['', '/status'], true);
+                        $khususMhs = in_array($ekor, ['/kiriman', '/kiriman/1/berkas/1', '/umpan-balik'], true);
+                        if ($bukanRute) {
+                            $harap = [404];
+                        } elseif ($mahasiswa) {
+                            // Rute staf dijawab 403 oleh filter bagi mahasiswa, apa pun id-nya.
+                            $harap = $khususMhs || ($metode === 'GET' && $ekor === '' && ! $diMatkul) ? [404] : [403];
+                        } else {
+                            // Rute khusus mahasiswa dijawab 403 oleh filter bagi staf. Mengubah tugas di mata kuliah yang
+                            // terlihat tetapi bukan ampuannya: 403 atau 404 — keduanya penolakan tanpa isi.
+                            $harap = $khususMhs ? [403] : ($diMatkul && $metode === 'POST' ? [403, 404] : [404]);
+                        }
+                        $this->assertContains($r->status, $harap, "{$siapa}, {$apa}: {$metode} {$jalur}");
+                        $this->assertNull($r->header('Location'), "{$siapa}: {$jalur}");
+                        $this->assertNull($r->header('Content-Disposition'), "{$siapa}: {$jalur}");
+                        foreach ($bocor as $kata) {
+                            $this->assertStringNotContainsString($kata, $r->body, "{$siapa}, {$apa}: {$metode} {$jalur} membocorkan {$kata}");
+                        }
+                        if ($r->status === 404 && $metode === 'GET' && $ekor === '' && ! $diMatkul) {
+                            $this->assertSame($acuan, self::inti($r->body, $jalur), "{$siapa}, {$apa}: 'bukan hak Anda' dijawab berbeda dari 'tidak ada'");
+                        }
+                    }
+                }
+            }
+        }
+        $this->assertSame($sebelum, $this->sidik(), 'permintaan lintas kelas mengubah data');
+
+        // Tugas mata kuliah yang SAMA, mahasiswa kelas LAIN: pengajar A lewat kelasnya sendiri tidak
+        // menjangkau Budi (XB) — halaman, nilai, perpanjangan, berkas kiriman, berkas umpan balik.
+        $ajarA = $this->sebagai($d['pengajarA']);
+        $ani   = $this->sebagai($d['mhsA']);
+        $budi  = (string) $d['mhsB']['id'];
+        $this->assertSame(200, $ajarA->get("{$a}/tugas/{$bersama}")->status);
+        foreach ($rute($a, $bersama, $budi) as [$metode, $jalur, $isian]) {
+            if (! str_contains($jalur, '/mahasiswa/')) {
+                continue;
+            }
+            $r = $this->minta($ajarA, $metode, $jalur, $isian);
+            $this->assertSame(404, $r->status, "pengajar A: {$metode} {$jalur}");
+            $this->assertStringNotContainsString('BOCOR-', $r->body);
+            $this->assertNull($r->header('Content-Disposition'));
+        }
+        // Pengajar A dengan alamat kelas XB dan mahasiswa XB: kelas itu bukan lingkupnya.
+        $this->assertSame(404, $ajarA->get("{$b}/tugas/{$bersama}/mahasiswa/{$budi}/kiriman/1/berkas/1")->status);
+        $this->assertSame($sebelum, $this->sidik(), 'permintaan lintas kelas pada tugas bersama mengubah data');
+        // Halaman, CSV dan ZIP kelas XA untuk tugas itu tidak memuat apa pun milik Budi.
+        $this->assertStringNotContainsString('Mahasiswa Budi', $ajarA->get("{$a}/tugas/{$bersama}")->body);
+        $csv = $this->kirim($ajarA, "{$a}/tugas/{$bersama}/csv");
+        $this->assertSame(200, $csv->status);
+        $this->assertStringContainsString('Mahasiswa Ani', $csv->body);
+        $this->assertStringNotContainsString('Mahasiswa Budi', $csv->body);
+        $this->assertStringNotContainsString('BOCOR-', $csv->body);
+        $this->assertStringNotContainsString('BOCOR-', $this->kirim($ajarA, "{$a}/tugas/csv")->body);
+        $zip = $this->kirim($ajarA, "{$a}/tugas/{$bersama}/zip");
+        $this->assertSame(303, $zip->status, 'ZIP kelas XA kosong: belum ada kiriman dari XA');
+        $this->assertStringNotContainsString('BOCOR-', $zip->body);
+        // Ani (XA) belum mengirim: nomor versi dan berkas "1" tidak pernah menunjuk kiriman Budi; nilai Budi bukan nilainya.
+        $this->assertSame(404, $ani->get("{$a}/tugas/{$bersama}/kiriman/1/berkas/1")->status);
+        $this->assertSame(404, $ani->get("{$a}/tugas/{$bersama}/umpan-balik")->status);
+        $r = $ani->get("{$a}/tugas/{$bersama}");
+        $this->assertSame(200, $r->status);
+        $this->assertStringNotContainsString('BOCOR-', $r->body);
+        $this->assertStringNotContainsString('data-nilai-saya', $r->body);
+        // Sesudah Ani mengirim, alamat yang sama memberi berkasnya SENDIRI; ZIP XA memuat miliknya saja.
+        $this->assertSame(303, $this->unggahBanyak($ani, "{$a}/tugas/{$bersama}/kiriman", [], [['ani.pdf', self::pdf('ISI-KIRIMAN-ANI')]])->status);
+        $r = $ani->get("{$a}/tugas/{$bersama}/kiriman/1/berkas/1");
+        $this->assertStringContainsString('ISI-KIRIMAN-ANI', $r->body);
+        $this->assertStringNotContainsString('BOCOR-', $r->body);
+        $zip = $this->kirim($ajarA, "{$a}/tugas/{$bersama}/zip");
+        $this->assertSame(200, $zip->status);
+        $this->assertStringContainsString('ISI-KIRIMAN-ANI', $zip->body);
+        $this->assertStringNotContainsString('BOCOR-', $zip->body);
+        // Pemiliknya sendiri tetap mendapat miliknya.
+        $this->assertStringContainsString('BOCOR-KIRIMAN-XSAMA', $this->sebagai($d['mhsB'])->get("{$b}/tugas/{$bersama}/kiriman/1/berkas/1")->body);
+        $this->assertStringContainsString('BOCOR-KOREKSI-XSAMA', $this->sebagai($d['mhsB'])->get("{$b}/tugas/{$bersama}/umpan-balik")->body);
+        $this->assertStringContainsString('BOCOR-KIRIMAN-XSAMA', $this->sebagai($d['pengajarB'])->get("{$b}/tugas/{$bersama}/mahasiswa/{$budi}/kiriman/1/berkas/1")->body);
+
+        // Mahasiswa yang dipindah ke XB: pada permintaan berikutnya tugas XA tertutup baginya,
+        // sedangkan pengajar A masih melihat kirimannya (ditandai bukan lagi mahasiswa kelas ini).
+        $this->roster->query("UPDATE enrollments SET class_id = {$d['kelasXB']} WHERE user_id = '{$d['mhsA']['id']}'");
+        $ani = $this->sebagai($d['mhsA']);
+        $this->assertSame(404, $ani->get("{$a}/tugas/{$bersama}")->status);
+        $this->assertSame(404, $ani->get("{$a}/tugas/{$bersama}/kiriman/1/berkas/1")->status);
+        $r = $ajarA->get("{$a}/tugas/{$bersama}");
+        $this->assertStringContainsString('Mahasiswa Ani', $r->body);
+        $this->assertStringContainsString('data-mantan', $r->body);
+        $this->assertStringContainsString('ISI-KIRIMAN-ANI', $ajarA->get("{$a}/tugas/{$bersama}/mahasiswa/{$d['mhsA']['id']}/kiriman/1/berkas/1")->body);
+    }
 }

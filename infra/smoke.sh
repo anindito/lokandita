@@ -803,6 +803,22 @@ k="$(head -c 3145728 /dev/zero | curl -sS --http1.1 -o /dev/null --max-time 30 -
 case "$k" in 413 | 000*) tidak "POST multipart 3 MB ke $h -> $k: batas 2 MB mengenai unggahan berkas" ;; *) ok "POST multipart 3 MB ke $h -> $k (bukan 413)" ;; esac
 rm -f /tmp/smoke-413
 
+echo "35. LokaKelas: tugas tahap K4 (KONTRAK.md §27)"
+tabel="$(mysql_root <<< "SELECT GROUP_CONCAT(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema='lokakelas' AND table_name IN ('kiriman','kiriman_berkas','nilai','perpanjangan','tugas','tugas_kelas');")"
+if [ "$tabel" = "kiriman,kiriman_berkas,nilai,perpanjangan,tugas,tugas_kelas" ]; then ok "skema lokakelas punya tabel $tabel"; else tidak "skema lokakelas: tabel '$tabel' (seharusnya kiriman,kiriman_berkas,nilai,perpanjangan,tugas,tugas_kelas — infra/deploy.sh lokakelas)"; fi
+# Rute tugas, kiriman dan berkasnya ada di kode yang berjalan, dan tanpa sesi tidak menjawab apa pun.
+u=00000000-0000-0000-0000-000000000000
+for jalur in /kelas/1/tugas/1 /kelas/1/tugas/baru /kelas/1/tugas/1/kiriman/1/berkas/1 /kelas/1/tugas/1/umpan-balik "/kelas/1/tugas/1/mahasiswa/$u" "/kelas/1/tugas/1/mahasiswa/$u/kiriman/1/berkas/1" "/kelas/1/tugas/1/mahasiswa/$u/umpan-balik" /mata-kuliah/1/1/tugas/baru /mata-kuliah/1/1/tugas/1; do
+	j="$(tanya portal lokakelas "$jalur")"
+	harap="302 $login_url?next=$(jq -rn --arg u "$url$jalur" '$u|@uri')"
+	if [ "$j" = "$harap" ] && [ -z "$(isi portal)" ]; then ok "lokakelas GET $jalur tanpa cookie -> ke halaman masuk, tanpa isi"; else tidak "lokakelas GET $jalur tanpa cookie -> '$j' (seharusnya '$harap', tanpa isi)"; fi
+done
+# Ekspor hanya lewat POST: GET-nya bukan rute, jadi tautan tidak bisa memicu unduhan.
+for jalur in /kelas/1/tugas/1/csv /kelas/1/tugas/1/zip /kelas/1/tugas/csv; do
+	j="$(tanya portal lokakelas "$jalur")"
+	case "$j" in 404*) ok "lokakelas GET $jalur -> 404 (ekspor hanya lewat POST)" ;; *) tidak "lokakelas GET $jalur -> '$j' (seharusnya 404)" ;; esac
+done
+
 echo
 echo "smoke: $lulus lulus, $gagal_n gagal, $tunda belum aktif"
 if [ "$gagal_n" -gt 0 ]; then

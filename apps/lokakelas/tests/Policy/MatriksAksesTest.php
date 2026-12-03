@@ -41,13 +41,20 @@ final class MatriksAksesTest extends KelasCase
      * @param array<string, mixed>    $d  dunia()
      * @param array<string, int>|null $id id materi uji (materiMatriks()); null = belum dibuat
      *
-     * @return array<string, array{0: string, 1: array<string, string>, 2: list<string>, 3: int|list<int>}>
+     * @return array<string, array{0: string, 1: array<string, mixed>, 2: list<string>, 3: int|list<int>}>
      */
     private function matriks(array $d, ?array $id = null): array
     {
         $mt   = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
         $k    = "/kelas/{$d['kelasXA']}";
-        $id ??= ['kTeks' => 1, 'kBerkas' => 1, 'kTautan' => 1, 'kStatus' => 1, 'mBerkas' => 1, 'mStatus' => 1];
+        $id   = ($id ?? []) + ['kTeks' => 1, 'kBerkas' => 1, 'kTautan' => 1, 'kStatus' => 1, 'mBerkas' => 1, 'mStatus' => 1, 'gk' => 1, 'gStatus' => 1, 'gm' => 1, 'gmStatus' => 1];
+        $mhs  = ['mahasiswa'];
+        $g    = "{$k}/tugas/{$id['gk']}";
+        $gu   = "{$g}/mahasiswa/{$d['mhsA']['id']}";
+        $uuid = '([0-9a-f-]{36})';
+        [$tb, $jb] = self::wib('-1 day');
+        [$tt, $jt] = self::wib('+1 day');
+        [$tp, $jp] = self::wib('+2 day');
         $staf = ['superadmin', 'dosen'];
         $baru = ['jenis' => 'TAUTAN', 'judul' => 'Tautan matriks', 'pertemuan' => '', 'tautan' => 'https://contoh.test/'];
 
@@ -81,6 +88,32 @@ final class MatriksAksesTest extends KelasCase
             'POST mata-kuliah/{n}/{n}/materi/{n}/status' => ["{$mt}/materi/{$id['mStatus']}/status", ['tindakan' => 'arsipkan'], $staf, [303, 422]],
             'GET mata-kuliah/{n}/{n}/materi/{n}/berkas'  => ["{$mt}/materi/{$id['mBerkas']}/berkas", [], $staf, 200],
             'GET mata-kuliah/{n}/{n}/materi/{n}/versi/{n}/berkas' => ["{$mt}/materi/{$id['mBerkas']}/versi/1/berkas", [], $staf, 200],
+            // K4 — tugas dari sisi kelas. Mahasiswa: melihat tugas yang terbuka, mengirim, dan membuka
+            // berkas kiriman serta berkas umpan baliknya SENDIRI; ketiga rute terakhir itu khusus mahasiswa.
+            'GET kelas/{n}/tugas/{n}'                    => [$g, [], self::PERAN, 200],
+            'POST kelas/{n}/tugas/{n}/kiriman'           => ["{$g}/kiriman", ['teks' => 'Jawaban matriks'], $mhs, 303],
+            'GET kelas/{n}/tugas/{n}/kiriman/{n}/berkas/{n}' => ["{$g}/kiriman/1/berkas/1", [], $mhs, 200],
+            'GET kelas/{n}/tugas/{n}/umpan-balik'        => ["{$g}/umpan-balik", [], $mhs, 200],
+            'GET kelas/{n}/tugas/baru'                   => ["{$k}/tugas/baru", [], $staf, 200],
+            'POST kelas/{n}/tugas'                       => ["{$k}/tugas", self::TUGAS, $staf, 303],
+            'POST kelas/{n}/tugas/csv'                   => ["{$k}/tugas/csv", [], $staf, 200],
+            'POST kelas/{n}/tugas/{n}'                   => [$g, self::TUGAS, $staf, 303],
+            'POST kelas/{n}/tugas/{n}/status'            => ["{$k}/tugas/{$id['gStatus']}/status", ['tindakan' => 'arsipkan'], $staf, [303, 422]],
+            'POST kelas/{n}/tugas/{n}/waktu'             => ["{$g}/waktu", ['buka_tanggal' => $tb, 'buka_jam' => $jb, 'tenggat_tanggal' => $tt, 'tenggat_jam' => $jt], $staf, 303],
+            'POST kelas/{n}/tugas/{n}/rilis'             => ["{$g}/rilis", ['tindakan' => 'rilis'], $staf, 303],
+            'POST kelas/{n}/tugas/{n}/csv'               => ["{$g}/csv", [], $staf, 200],
+            'POST kelas/{n}/tugas/{n}/zip'               => ["{$g}/zip", [], $staf, 200],
+            "GET kelas/{n}/tugas/{n}/mahasiswa/{$uuid}"  => [$gu, [], $staf, 200],
+            "POST kelas/{n}/tugas/{n}/mahasiswa/{$uuid}/nilai" => ["{$gu}/nilai", ['skor' => '80', 'umpan_balik' => 'Baik'], $staf, 303],
+            "POST kelas/{n}/tugas/{n}/mahasiswa/{$uuid}/perpanjangan" => ["{$gu}/perpanjangan", ['tanggal' => $tp, 'jam' => $jp, 'alasan' => 'Alasan matriks'], $staf, 303],
+            "GET kelas/{n}/tugas/{n}/mahasiswa/{$uuid}/kiriman/{n}/berkas/{n}" => ["{$gu}/kiriman/1/berkas/1", [], $staf, 200],
+            "GET kelas/{n}/tugas/{n}/mahasiswa/{$uuid}/umpan-balik" => ["{$gu}/umpan-balik", [], $staf, 200],
+            // K4 — tugas tingkat mata kuliah.
+            'GET mata-kuliah/{n}/{n}/tugas/baru'         => ["{$mt}/tugas/baru", [], $staf, 200],
+            'POST mata-kuliah/{n}/{n}/tugas'             => ["{$mt}/tugas", self::TUGAS, $staf, 303],
+            'GET mata-kuliah/{n}/{n}/tugas/{n}'          => ["{$mt}/tugas/{$id['gm']}", [], $staf, 200],
+            'POST mata-kuliah/{n}/{n}/tugas/{n}'         => ["{$mt}/tugas/{$id['gm']}", ['judul' => 'Tugas matriks'] + self::TUGAS, $staf, 303],
+            'POST mata-kuliah/{n}/{n}/tugas/{n}/status'  => ["{$mt}/tugas/{$id['gmStatus']}/status", ['tindakan' => 'arsipkan'], $staf, [303, 422]],
             // K3 — ekspor data sendiri: setiap pengguna, miliknya sendiri saja.
             'GET data-saya'                              => ['/data-saya', [], self::PERAN, 200],
             'POST data-saya/unduh'                       => ['/data-saya/unduh', [], self::PERAN, 200],
@@ -110,6 +143,30 @@ final class MatriksAksesTest extends KelasCase
             'mBerkas' => $this->buatMateri($admin, $mt, 'BERKAS', [], ['m.pdf', self::pdf()], true),
             'mStatus' => $this->buatMateri($admin, $mt, 'TEKS', ['teks' => 'isi']),
         ];
+    }
+
+    /**
+     * Tugas uji untuk matriks, dibuat LEWAT APLIKASI: di kelas XA sebuah tugas yang terbuka, dengan
+     * satu kiriman berberkas dari mahasiswa XA, nilai dengan berkas umpan balik, dan nilai yang
+     * sudah dirilis; satu tugas kelas dan satu tugas mata kuliah untuk diubah statusnya; satu
+     * tugas mata kuliah yang terbit.
+     *
+     * @param array<string, mixed> $d
+     *
+     * @return array<string, int>
+     */
+    private function tugasMatriks(array $d): array
+    {
+        $admin = $this->sebagai($d['superadmin']);
+        $mt    = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        $k     = "/kelas/{$d['kelasXA']}";
+        $gk    = $this->buatTugas($admin, $k, [], true);
+        $this->bukaTugas($gk, $d['kelasXA']);
+        $this->assertSame(303, $this->unggahBanyak($this->sebagai($d['mhsA']), "{$k}/tugas/{$gk}/kiriman", ['teks' => 'x'], [['m.pdf', self::pdf()]])->status);
+        $this->assertSame(303, $this->unggah($admin, "{$k}/tugas/{$gk}/mahasiswa/{$d['mhsA']['id']}/nilai", ['skor' => '80', 'umpan_balik' => 'Baik'], 'u.pdf', self::pdf())->status);
+        $this->assertSame(303, $this->kirim($admin, "{$k}/tugas/{$gk}/rilis", ['tindakan' => 'rilis'])->status);
+
+        return ['gk' => $gk, 'gStatus' => $this->buatTugas($admin, $k), 'gm' => $this->buatTugas($admin, $mt, [], true), 'gmStatus' => $this->buatTugas($admin, $mt)];
     }
 
     /**
@@ -151,10 +208,13 @@ final class MatriksAksesTest extends KelasCase
     {
         $d      = $this->duniaMatriks();
         $pelaku = ['superadmin' => $d['superadmin'], 'dosen' => $d['pengampuX'], 'mahasiswa' => $d['mhsA']];
-        $id     = null;
+        $id     = [];
         foreach (array_keys($this->matriks($d)) as $pola) {
-            if ($id === null && str_contains($pola, 'materi')) {
-                $id = $this->materiMatriks($d);
+            if (! isset($id['kTeks']) && str_contains($pola, 'materi')) {
+                $id += $this->materiMatriks($d);
+            }
+            if (! isset($id['gk']) && str_contains($pola, 'tugas')) {
+                $id += $this->tugasMatriks($d);
             }
             [$jalur, $isian, $boleh, $berhasil] = $this->matriks($d, $id)[$pola];
             $post = str_starts_with($pola, 'POST ');

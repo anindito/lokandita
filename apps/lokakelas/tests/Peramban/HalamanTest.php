@@ -178,4 +178,84 @@ final class HalamanTest extends KelasCase
         $this->assertSame([], $p->js('window.__csp'));
         $this->assertSame([], $p->js('window.__galat'));
     }
+
+    /**
+     * K4 — halaman tugas dalam tiga bahasa, mode gelap dan lebar ponsel; dan di peramban sungguhan:
+     * halaman tugas mahasiswa pada 360 px tanpa gulir ke samping, petunjuk dan jawaban Markdown
+     * tidak menjalankan skrip, dan skrip pemeriksa menolak berkas 21 MB serta berkas yang terlalu
+     * banyak SEBELUM dikirim, dengan kalimat yang sama dengan penolakan server.
+     */
+    public function testTugasDiPeramban(): void
+    {
+        $d = $this->dunia();
+        $this->isiLangsung($d['matkulX'], $d['tahun'], 'Topik');
+        $ampu = $this->sebagai($d['pengampuX']);
+        $ani  = $this->sebagai($d['mhsA']);
+        $mt   = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        $k    = "/kelas/{$d['kelasXA']}";
+        $id   = $this->buatTugas($ampu, $mt, [
+            'judul' => 'Laporan praktikum pertama dengan judul yang cukup panjang untuk layar sempit', 'pertemuan' => '2', 'terima_terlambat' => '1', 'maks_berkas' => '2',
+            'petunjuk' => "# Petunjuk\n\nKerjakan **sendiri**.\n\n<script>window.__xss = 1</script>\n\n<img src=x onerror=\"window.__xss = 2\">\n\n`kode_yang_sangat_panjang_tanpa_spasi_supaya_terlihat_apakah_ia_meluber_ke_samping_atau_tidak()`",
+        ], true);
+        $this->bukaTugas($id, $d['kelasXA'], '-2 day', '+2 day', '+3 day');
+        $arab = $this->buatTugas($ampu, $k, ['judul' => 'واجب الأسبوع الثالث', 'petunjuk' => 'اكتب تقريرًا قصيرًا.', 'bentuk' => 'TEKS'], true);
+        $this->bukaTugas($arab, $d['kelasXA'], '-2 day', '-1 hour');
+        $this->buatTugas($ampu, $k, ['judul' => 'Masih draf']);
+        $this->assertSame(303, $this->unggahBanyak($ani, "{$k}/tugas/{$id}/kiriman", ['teks' => "Jawaban **saya**.\n\n<script>window.__xss = 3</script>", 'tautan' => 'https://github.com/contoh/tugas-dengan-alamat-yang-sangat-panjang-sekali-supaya-terlihat-apakah-ia-melipat'], [['Laporan Praktikum 1 - Mahasiswa Ani.pdf', self::pdf()]])->status);
+        $this->assertSame(303, $this->unggahBanyak($ani, "{$k}/tugas/{$id}/kiriman", ['teks' => 'Perbaikan.'], [['Laporan revisi.pdf', self::pdf()], ['lampiran.zip', self::zip()]])->status);
+        $u = "{$k}/tugas/{$id}/mahasiswa/{$d['mhsA']['id']}";
+        $this->assertSame(303, $this->unggah($ampu, "{$u}/nilai", ['skor' => '87,5', 'umpan_balik' => "Bagian kedua perlu diperbaiki.\nSelebihnya baik."], 'koreksi.pdf', self::pdf())->status);
+        [$t, $j] = self::wib('+5 day');
+        $this->assertSame(303, $this->kirim($ampu, "{$u}/perpanjangan", ['tanggal' => $t, 'jam' => $j, 'alasan' => 'Sakit, surat keterangan dokter menyusul minggu depan'])->status);
+        $this->assertSame(303, $this->kirim($ampu, "{$k}/tugas/{$id}/rilis", ['tindakan' => 'rilis'])->status);
+
+        $this->lihat($d['pengampuX'], [
+            'staf-kelas-tugas'    => $k,
+            'staf-matkul-tugas'   => $mt,
+            'staf-tugas-kelas'    => "{$k}/tugas/{$id}",
+            'staf-tugas-matkul'   => "{$mt}/tugas/{$id}",
+            'staf-tugas-nilai'    => $u,
+            'staf-tugas-baru'     => "{$mt}/tugas/baru",
+            'staf-tugas-baru-k'   => "{$k}/tugas/baru",
+            'staf-tugas-arab'     => "{$k}/tugas/{$arab}",
+            'staf-data-saya-k4'   => '/data-saya',
+        ]);
+        $this->lihat($d['pengajarA'], ['pengajar-tugas-matkul' => "{$mt}/tugas/{$id}", 'pengajar-tugas-kelas' => "{$k}/tugas/{$id}"]);
+        $this->lihat($d['mhsA'], ['mhs-kelas-tugas' => $k, 'mhs-tugas' => "{$k}/tugas/{$id}", 'mhs-tugas-lewat' => "{$k}/tugas/{$arab}", 'mhs-data-saya-k4' => '/data-saya']);
+
+        // Mahasiswa di ponsel 360 px: tidak ada yang digulir ke samping, tidak ada tabel, tidak ada skrip yang berjalan.
+        $p = new Peramban(self::ASAL);
+        $p->ukuran(360, 800);
+        $p->kuki('lokandita_sid', Fixtures::session($this->idn, (string) $d['mhsA']['id']));
+        foreach ([$k, "{$k}/tugas/{$id}", "{$k}/tugas/{$arab}"] as $jalur) {
+            $this->assertSame(200, $p->buka($jalur), $jalur);
+            $this->assertLessThanOrEqual(1, $p->js('document.documentElement.scrollWidth - document.documentElement.clientWidth'), $jalur);
+            $this->assertSame(0, $p->js('[...document.querySelectorAll("main *")].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== "visible" && !e.matches("pre, code, textarea, input")).length'), "{$jalur}: ada bagian yang harus digulir ke samping");
+            $this->assertSame(0, $p->js('document.querySelectorAll("main table").length'), "{$jalur}: halaman mahasiswa tidak memakai tabel");
+            $this->assertNull($p->js('window.__xss === undefined ? null : window.__xss'), "{$jalur}: skrip di dalam petunjuk atau jawaban berjalan");
+            $this->assertSame([], $p->js('window.__csp'), $jalur);
+            $this->assertSame([], $p->js('window.__galat'), $jalur);
+        }
+        $this->assertSame(200, $p->buka("{$k}/tugas/{$id}"));
+        $this->assertSame(1, $p->js('document.querySelectorAll("[data-nilai-saya]").length'));
+        $this->assertSame(1, $p->js('document.querySelectorAll("[data-form-kirim]").length'));
+        // Tautan kiriman dibuka di tab baru dengan noopener noreferrer.
+        $this->assertSame(0, $p->js('[...document.querySelectorAll("main a[target=_blank]")].filter(a => !(a.relList.contains("noopener") && a.relList.contains("noreferrer"))).length'));
+
+        // Pemeriksaan sebelum kirim: 1 MB lolos; 21 MB ditolak dengan saran tautan; tiga berkas ditolak (paling banyak 2).
+        $pasang = 'ukuran => { const i = document.querySelector("[data-form-kirim] input[type=file]"); const dt = new DataTransfer(); ukuran.forEach((u, n) => dt.items.add(new File([new Uint8Array(u)], "laporan" + n + ".pdf"))); i.files = dt.files; i.dispatchEvent(new Event("change", {bubbles: true})); const g = document.querySelector("[data-form-kirim] [data-unggah-galat]"); return [g.hidden, g.innerText, i.validity.customError, i.form.checkValidity()]; }';
+        $this->assertSame([true, '', false], array_slice((array) $p->js("({$pasang})([1048576, 1048576])"), 0, 3), 'dua berkas 1 MB tidak boleh ditolak skrip');
+        $besar = (array) $p->js("({$pasang})([1048576, 21 * 1048576])");
+        $this->assertFalse($besar[0], 'pesan terlalu besar tidak tampil');
+        $this->assertStringContainsString('20 MB', (string) $besar[1]);
+        $this->assertStringContainsString('tautan', (string) $besar[1]);
+        $this->assertTrue($besar[2]);
+        $this->assertFalse($besar[3], 'form dengan berkas 21 MB masih bisa dikirim');
+        $banyak = (array) $p->js("({$pasang})([1024, 1024, 1024])");
+        $this->assertFalse($banyak[0]);
+        $this->assertStringContainsString('2 berkas', (string) $banyak[1]);
+        $this->assertFalse($banyak[3], 'form dengan tiga berkas masih bisa dikirim');
+        $this->assertSame([], $p->js('window.__csp'));
+        $this->assertSame([], $p->js('window.__galat'));
+    }
 }

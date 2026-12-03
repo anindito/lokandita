@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Libraries\Materi;
 use App\Libraries\Struktur;
+use App\Libraries\Tugas;
 use CodeIgniter\HTTP\ResponseInterface;
 use Lokandita\Auth\UserDirectory;
 
@@ -156,6 +157,7 @@ final class Matkul extends BaseController
             'disiapkan'  => Struktur::disiapkan((int) $mt['id'], (int) $mt['tahun_id']) !== null,
             'pertemuan'  => Struktur::pertemuan((int) $mt['id'], (int) $mt['tahun_id']),
             'materi'     => Materi::daftar((int) $mt['id'], (int) $mt['tahun_id'], null, false),
+            'tugas'      => Tugas::daftar((int) $mt['id'], (int) $mt['tahun_id'], null, false),
             'bolehUbah'  => $bolehUbah,
             'bolehSalin' => $bolehSalin,
             'adaSumber'  => $bolehSalin && $this->sumber($mt) !== [],
@@ -190,6 +192,7 @@ final class Matkul extends BaseController
             'dipilih'   => $dipilih,
             'pertemuan' => $dipilih === null ? [] : Struktur::pertemuan((int) $mt['id'], (int) $dipilih['id']),
             'materi'    => $dipilih === null ? [] : Materi::untukDisalin((int) $mt['id'], (int) $dipilih['id']),
+            'tugas'     => $dipilih === null ? [] : Tugas::untukDisalin((int) $mt['id'], (int) $dipilih['id']),
             'disiapkan' => Struktur::disiapkan((int) $mt['id'], (int) $mt['tahun_id']) !== null,
             'berisi'    => Struktur::punyaIsi((int) $mt['id'], (int) $mt['tahun_id']),
             'galat'     => $galat,

@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Libraries\Materi;
 use App\Libraries\Struktur;
+use App\Libraries\Tugas;
 use App\Libraries\Wib;
 use CodeIgniter\HTTP\ResponseInterface;
 use Lokandita\Auth\UserDirectory;
@@ -34,6 +35,14 @@ final class Kelas extends BaseController
                 return $this->tidakDitemukan('class');
             }
             $pengajar = $roster->pengajarKelasSaya((int) $kelas['id']);
+            // Hanya tugas yang terbit dan sudah dibuka untuk kelas ini: syaratnya ada di dalam kueri.
+            $tugas    = Tugas::daftar((int) $kelas['course_id'], (int) $kelas['academic_year_id'], (int) $kelas['id'], true);
+            $userId   = $this->akses()->identitas()->userId;
+            $tugasIds = array_map(static fn (array $g): int => (int) $g['id'], $tugas);
+            $keadaan  = [];
+            foreach ($tugasIds as $tid) {
+                $keadaan[$tid] = Tugas::keadaan($tid, (int) $kelas['id'], $userId);
+            }
 
             return $this->halaman('kelas_mahasiswa', [
                 'judul'     => $kelas['matkul_kode'] . ' ' . $kelas['name'],
@@ -43,6 +52,9 @@ final class Kelas extends BaseController
                 'pertemuan' => Struktur::jadwalKelas((int) $kelas['course_id'], (int) $kelas['academic_year_id'], (int) $kelas['id']),
                 // Hanya yang sudah terbit dan sudah waktunya: syaratnya ada di dalam kueri.
                 'materi'    => Materi::daftar((int) $kelas['course_id'], (int) $kelas['academic_year_id'], (int) $kelas['id'], true),
+                'tugas'     => $tugas,
+                'kiriman'   => Tugas::kirimanSaya($tugasIds, $userId),
+                'keadaan'   => $keadaan,
             ]);
         }
 
@@ -123,7 +135,11 @@ final class Kelas extends BaseController
 
         $materi = Materi::daftar((int) $kelas['course_id'], (int) $kelas['academic_year_id'], (int) $kelas['id'], false);
 
+        $tugas = Tugas::daftar((int) $kelas['course_id'], (int) $kelas['academic_year_id'], (int) $kelas['id'], false);
+
         return $this->halaman('kelas_lihat', [
+            'tugas'     => $tugas,
+            'dikirim'   => Tugas::hitungKiriman(array_map(static fn (array $g): int => (int) $g['id'], $tugas), $mahasiswa),
             'materi'    => $materi,
             'dibuka'    => Materi::hitungDibuka(array_map(static fn (array $m): int => (int) $m['id'], $materi), $mahasiswa),
             'judul'     => $kelas['matkul_kode'] . ' ' . $kelas['name'],
