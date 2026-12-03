@@ -138,7 +138,7 @@ final class Materi
     public static function buat(int $matkulId, int $tahunId, ?int $kelasId, string $jenis, string $judul, ?int $nomor, ?string $tautan, ?string $teks, ?array $berkas): ?int
     {
         $db = db_connect();
-        $db->transBegin();
+        $db->transException(true)->transBegin();
         try {
             $pertemuanId = null;
             if (Struktur::disiapkan($matkulId, $tahunId) === null || ($nomor !== null && ($pertemuanId = self::pertemuanId($matkulId, $tahunId, $nomor)) === null)) {
@@ -179,7 +179,7 @@ final class Materi
     public static function ubah(array $m, string $judul, ?int $nomor, ?string $tautan, ?string $teks): ?bool
     {
         $db = db_connect();
-        $db->transBegin();
+        $db->transException(true)->transBegin();
         try {
             $pertemuanId = null;
             if ($nomor !== null && ($pertemuanId = self::pertemuanId((int) $m['course_id'], (int) $m['academic_year_id'], $nomor)) === null) {
@@ -219,7 +219,7 @@ final class Materi
     public static function tambahVersi(array $m, array $berkas): int
     {
         $db = db_connect();
-        $db->transBegin();
+        $db->transException(true)->transBegin();
         try {
             $db->query('SELECT id FROM materi WHERE id = ? FOR UPDATE', [$m['id']]);
             $lama = $db->query('SELECT v.versi, d.nama_asli, d.tipe, d.byte, d.sha256 FROM materi_versi v JOIN dokumen d ON d.id = v.dokumen_id WHERE v.materi_id = ? ORDER BY v.versi DESC LIMIT 1', [$m['id']])->getRowArray();
@@ -274,7 +274,7 @@ final class Materi
     public static function ubahStatus(array $m, string $tindakan, ?string $waktuUtc = null): ?string
     {
         $db = db_connect();
-        $db->transBegin();
+        $db->transException(true)->transBegin();
         try {
             $lama = $db->query('SELECT status, terbit_pada, (terbit_pada > UTC_TIMESTAMP()) AS nanti, UTC_TIMESTAMP() AS kini FROM materi WHERE id = ? FOR UPDATE', [$m['id']])->getRowArray();
             $s    = (string) $lama['status'];

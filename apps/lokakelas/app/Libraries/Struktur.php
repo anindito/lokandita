@@ -72,12 +72,12 @@ final class Struktur
      * Apakah mata kuliah ini pada tahun itu sudah berisi materi atau tugas. Penyalinan hanya
      * boleh selama belum, supaya salinan tidak pernah menggandakan isi.
      *
-     * Sejak K3: materi apa pun pada mata kuliah-tahun itu — tingkat mata kuliah atau kelas, status
-     * apa pun, termasuk ARSIP. K4 (tugas) WAJIB menambahkan hitungannya di sini.
+     * Materi (sejak K3) atau tugas (sejak K4) apa pun pada mata kuliah-tahun itu — tingkat mata
+     * kuliah atau kelas, status apa pun, termasuk ARSIP.
      */
     public static function punyaIsi(int $matkulId, int $tahunId): bool
     {
-        return Materi::ada($matkulId, $tahunId);
+        return Materi::ada($matkulId, $tahunId) || Tugas::ada($matkulId, $tahunId);
     }
 
     /**
@@ -88,7 +88,7 @@ final class Struktur
     public static function siapkan(int $matkulId, int $tahunId): bool
     {
         $db = db_connect();
-        $db->transBegin();
+        $db->transException(true)->transBegin();
         try {
             if (! self::kunciMatkulTahun($matkulId, $tahunId, null)) {
                 $db->transRollback();
@@ -115,7 +115,7 @@ final class Struktur
     public static function ubahPertemuan(int $matkulId, int $tahunId, int $nomor, string $jenis, string $judul): ?bool
     {
         $db = db_connect();
-        $db->transBegin();
+        $db->transException(true)->transBegin();
         try {
             $lama = $db->query('SELECT id, jenis, judul FROM pertemuan WHERE course_id = ? AND academic_year_id = ? AND nomor = ? FOR UPDATE', [$matkulId, $tahunId, $nomor])->getRowArray();
             if ($lama === null || ($lama['jenis'] === $jenis && $lama['judul'] === $judul)) {
@@ -158,8 +158,8 @@ final class Struktur
      * Menyalin isi tingkat mata kuliah dari tahun $asalId ke tahun $tujuanId, mata kuliah yang
      * SAMA (SPEC-LOKAKELAS.md §5.3): nomor, jenis dan judul pertemuan (K2) dan materi tingkat
      * mata kuliah — versi sekarang, bukan ARSIP, tiba sebagai DRAF, menunjuk dokumen yang sama
-     * (K3, Materi::salinTingkatMatkul). K4 menambahkan tugas tingkat mata kuliah (DRAF, tanpa
-     * tanggal) — di fungsi ini, dalam transaksi yang sama.
+     * (K3, Materi::salinTingkatMatkul) dan tugas tingkat mata kuliah — bukan ARSIP, tiba sebagai
+     * DRAF, tanpa waktu untuk kelas mana pun (K4, Tugas::salinTingkatMatkul).
      *
      * TIDAK PERNAH disalin: jadwal dan tanggal apa pun, isi tingkat kelas, kiriman, nilai,
      * kelompok, perpanjangan, presensi, pengumuman, jejak akses.
@@ -173,7 +173,7 @@ final class Struktur
     public static function salin(int $matkulId, int $asalId, int $tujuanId): ?string
     {
         $db = db_connect();
-        $db->transBegin();
+        $db->transException(true)->transBegin();
         try {
             $sumber = self::pertemuan($matkulId, $asalId);
             if ($asalId === $tujuanId || count($sumber) !== self::JUMLAH) {
@@ -198,9 +198,10 @@ final class Struktur
                 }
                 $db->query('UPDATE matkul_tahun SET asal_academic_year_id = ? WHERE course_id = ? AND academic_year_id = ?', [$asalId, $matkulId, $tujuanId]);
             }
-            // Tujuan dijamin belum punya materi (punyaIsi di atas), jadi salinan tidak menggandakan apa pun.
+            // Tujuan dijamin belum punya materi dan tugas (punyaIsi di atas), jadi salinan tidak menggandakan apa pun.
             $materi = Materi::salinTingkatMatkul($matkulId, $asalId, $tujuanId);
-            Audit::catat('matkul.disalin', 'matkul_tahun', $matkulId . ':' . $tujuanId, $sebelum, ['asal' => $asalId, 'pertemuan' => $ringkas($sumber), 'materi' => $materi], $matkulId, $tujuanId);
+            $tugas  = Tugas::salinTingkatMatkul($matkulId, $asalId, $tujuanId);
+            Audit::catat('matkul.disalin', 'matkul_tahun', $matkulId . ':' . $tujuanId, $sebelum, ['asal' => $asalId, 'pertemuan' => $ringkas($sumber), 'materi' => $materi, 'tugas' => $tugas], $matkulId, $tujuanId);
             $db->transCommit();
         } catch (\Throwable $e) {
             $db->transRollback();
@@ -234,7 +235,7 @@ final class Struktur
     public static function simpanJadwal(int $matkulId, int $tahunId, int $kelasId, int $nomor, ?string $mulai, ?string $selesai, string $ruang): ?bool
     {
         $db = db_connect();
-        $db->transBegin();
+        $db->transException(true)->transBegin();
         try {
             $p = $db->query('SELECT id FROM pertemuan WHERE course_id = ? AND academic_year_id = ? AND nomor = ? FOR UPDATE', [$matkulId, $tahunId, $nomor])->getRowArray();
             if ($p === null) {

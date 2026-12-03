@@ -284,4 +284,81 @@ final class SalinTest extends KelasCase
         $this->assertStringContainsString('data-salin-berisi', $ampu->get("{$mt}/salin")->body);
         $this->assertStringNotContainsString('data-ke-salin', $ampu->get($mt)->body);
     }
+
+    /**
+     * K4 — tugas tingkat mata kuliah ikut disalin (SPEC-LOKAKELAS.md §5.3): yang bukan ARSIP, tiba
+     * sebagai DRAF tanpa waktu untuk kelas mana pun. Tidak ikut: tugas kelas, tenggat, kiriman,
+     * nilai, perpanjangan. Sesudah tujuan berisi tugas, salinan berikutnya ditolak.
+     */
+    public function testTugasTingkatMataKuliahIkutDisalinSebagaiDrafTanpaTenggat(): void
+    {
+        $d = $this->dunia();
+        $this->isiLangsung($d['matkulX'], $d['tahunLama'], 'Lama');
+        $kini = gmdate('Y-m-d H:i:s');
+        $p3   = $this->db->query("SELECT id FROM pertemuan WHERE course_id = {$d['matkulX']} AND academic_year_id = {$d['tahunLama']} AND nomor = 3")->fetch_assoc()['id'];
+        $buat = function (array $over) use ($d, $kini): int {
+            \Lokandita\Auth\Testing\Fixtures::insert($this->db, 'tugas', $over + [
+                'course_id' => $d['matkulX'], 'academic_year_id' => $d['tahunLama'], 'class_id' => null, 'pertemuan_id' => null, 'judul' => 'x', 'petunjuk' => 'Petunjuk lama',
+                'bentuk' => 'KEDUANYA', 'tipe_boleh' => 'pdf,zip', 'maks_berkas' => 2, 'skor_maks' => 80, 'terima_terlambat' => 1, 'status' => 'TERBIT',
+                'dibuat_oleh' => 'lama', 'dibuat_pada' => $kini, 'diubah_oleh' => 'lama', 'diubah_pada' => $kini,
+            ]);
+
+            return (int) $this->db->insert_id;
+        };
+        $terbit = $buat(['judul' => 'Tugas lama terbit', 'pertemuan_id' => $p3]);
+        $buat(['judul' => 'Tugas lama draf', 'status' => 'DRAF', 'bentuk' => 'TEKS', 'tipe_boleh' => '']);
+        $buat(['judul' => 'Tugas lama arsip', 'status' => 'ARSIP']);
+        $buat(['judul' => 'Tugas kelas lama', 'class_id' => $d['kelasXLama']]);
+        // Tugas lama itu punya tenggat, rilis, perpanjangan, kiriman dan nilai di kelasnya.
+        $this->db->query("INSERT INTO tugas_kelas (tugas_id, class_id, buka_pada, tenggat, batas_akhir, dirilis_pada, dirilis_oleh, diubah_oleh, diubah_pada) VALUES ({$terbit}, {$d['kelasXLama']}, '2026-03-01 00:00:00', '2026-03-08 00:00:00', '2026-03-09 00:00:00', '{$kini}', 'lama', 'lama', '{$kini}')");
+        $this->db->query("INSERT INTO perpanjangan (tugas_id, class_id, user_id, tenggat, alasan, dibuat_oleh, dibuat_pada) VALUES ({$terbit}, {$d['kelasXLama']}, '{$d['mhsLama']['id']}', '2026-03-10 00:00:00', 'Sakit', 'lama', '{$kini}')");
+        $this->db->query("INSERT INTO kiriman (tugas_id, class_id, user_id, versi, teks, terlambat, tenggat_berlaku, dikirim_pada) VALUES ({$terbit}, {$d['kelasXLama']}, '{$d['mhsLama']['id']}', 1, 'Jawaban lama', 0, '2026-03-08 00:00:00', '2026-03-07 00:00:00')");
+        $this->db->query("INSERT INTO nilai (tugas_id, user_id, class_id, skor, umpan_balik, versi_dinilai, dinilai_oleh, dinilai_pada) VALUES ({$terbit}, '{$d['mhsLama']['id']}', {$d['kelasXLama']}, 75, 'Umpan lama', 1, 'lama', '{$kini}')");
+        $sumber = fn (): string => json_encode([
+            $this->db->query("SELECT * FROM tugas WHERE academic_year_id = {$d['tahunLama']} ORDER BY id")->fetch_all(MYSQLI_ASSOC),
+            $this->db->query("SELECT * FROM tugas_kelas WHERE tugas_id = {$terbit}")->fetch_all(MYSQLI_ASSOC),
+        ]);
+        $awal = $sumber();
+
+        $ampu = $this->sebagai($d['pengampuX']);
+        $mt   = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        $r    = $ampu->get("{$mt}/salin?dari={$d['tahunLama']}");
+        $this->assertStringContainsString('2 tugas tingkat mata kuliah', $r->body);
+        $this->assertStringContainsString('Tugas lama terbit', $r->body);
+        $this->assertStringNotContainsString('Tugas lama arsip', $r->body);
+        $this->assertStringNotContainsString('Tugas kelas lama', $r->body);
+
+        $this->assertSame(303, $this->kirim($ampu, "{$mt}/salin", ['dari' => (string) $d['tahunLama']])->status);
+
+        $salinan = $this->db->query("SELECT g.*, p.nomor FROM tugas g LEFT JOIN pertemuan p ON p.id = g.pertemuan_id WHERE g.course_id = {$d['matkulX']} AND g.academic_year_id = {$d['tahun']} ORDER BY g.id")->fetch_all(MYSQLI_ASSOC);
+        $this->assertSame(['Tugas lama terbit', 'Tugas lama draf'], array_column($salinan, 'judul'));
+        foreach ($salinan as $g) {
+            $this->assertSame('DRAF', $g['status'], $g['judul']);
+            $this->assertNull($g['class_id']);
+            $this->assertSame($d['pengampuX']['id'], $g['dibuat_oleh']);
+            $this->assertSame('Petunjuk lama', $g['petunjuk']);
+        }
+        $this->assertSame(['3', 'KEDUANYA', 'pdf,zip', '2', '80', '1'], [(string) $salinan[0]['nomor'], $salinan[0]['bentuk'], $salinan[0]['tipe_boleh'], $salinan[0]['maks_berkas'], $salinan[0]['skor_maks'], $salinan[0]['terima_terlambat']]);
+        $this->assertSame($p3 === $salinan[0]['pertemuan_id'], false, 'menempel ke pertemuan tahun TUJUAN, bukan tahun asal');
+        // Tanpa waktu, rilis, perpanjangan, kiriman atau nilai.
+        $baru = implode(',', array_column($salinan, 'id'));
+        foreach (['tugas_kelas', 'perpanjangan', 'kiriman', 'nilai'] as $tabel) {
+            $this->assertSame('0', $this->db->query("SELECT COUNT(*) AS n FROM {$tabel} WHERE tugas_id IN ({$baru})")->fetch_assoc()['n'], "{$tabel} ikut disalin");
+        }
+        $this->assertSame($awal, $sumber(), 'sumber berubah');
+        // Mahasiswa tahun ini belum melihat apa pun; pengajar melihat draf tanpa waktu.
+        $this->assertStringNotContainsString('Tugas lama', $this->sebagai($d['mhsA'])->get("/kelas/{$d['kelasXA']}")->body);
+        $this->assertSame(404, $this->sebagai($d['mhsA'])->get("/kelas/{$d['kelasXA']}/tugas/{$salinan[0]['id']}")->status);
+        $this->assertStringContainsString('Tugas lama terbit', $this->sebagai($d['pengajarA'])->get("/kelas/{$d['kelasXA']}")->body);
+        // Audit memuat tugas yang disalin.
+        $audit = $this->audit('matkul.disalin');
+        $this->assertEquals([['judul' => 'Tugas lama terbit', 'bentuk' => 'KEDUANYA', 'pertemuan' => 3], ['judul' => 'Tugas lama draf', 'bentuk' => 'TEKS', 'pertemuan' => null]], end($audit)['sesudah']['tugas']);
+
+        // Tujuan sekarang berisi tugas: salinan berikutnya ditolak dan tidak mengubah apa pun.
+        $sebelum = $this->sidik();
+        $r       = $this->kirim($ampu, "{$mt}/salin", ['dari' => (string) $d['tahunLama']]);
+        $this->assertSame(422, $r->status);
+        $this->assertStringContainsString('sudah berisi materi atau tugas', $r->body);
+        $this->assertSame($sebelum, $this->sidik());
+    }
 }

@@ -230,6 +230,17 @@ The exact form, approved by the owner with K2's plan (2026-11-30):
 - A mark can be changed after release; the old and new value are audited.
 - A tugas with a kiriman is never deleted, only archived; its form and scale are locked once the first kiriman exists.
 
+**Settled with the plan of stage K4 (owner, 2026-12-03); the exact rules are `KONTRAK.md` §27:**
+
+- A course-level tugas opens for a class only once that class has an opening time and a deadline, set by its pengajar or the pengampu. Before the opening time students do not see the tugas at all.
+- At most 5 files per kiriman (set per tugas, 1–5), 20 MB each. Types: the eight types of materi (§11), narrowed per tugas; program code is handed in as a ZIP or as text.
+- The text answer is Markdown, at most 20,000 characters. The tugas itself has no attachment: its instructions are Markdown.
+- `skor_maks` is a whole number 1–1000 (default 100); a mark may have two decimals; feedback is plain text of at most 5,000 characters.
+- A mark may be given to a student who handed in nothing. The mark belongs to student and tugas, not to a version; when the student hands in again afterwards, staff see that the mark was given on an older version.
+- An extension replaces the deadline for that student, must be later than the class's deadline, and may be given after the deadline passed. Work after an extended deadline is late only while the class's cut-off is still ahead.
+- A student cannot withdraw a kiriman, only replace it before the deadline.
+- Copying a course into a new year (§5.3) takes its course-level tugas along as drafts without any dates.
+
 ## 8. Tugas kelompok
 
 Settled: there are group assignments, and groups are formed by students or by the lecturer.

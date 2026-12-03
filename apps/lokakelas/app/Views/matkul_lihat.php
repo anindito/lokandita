@@ -98,6 +98,10 @@ $ini = '/mata-kuliah/' . (int) $mt['id'] . '/' . (int) $mt['tahun_id'];
     <h2 id="materi"><?= lang('Kelas.materi.judulMatkul') ?></h2>
     <p class="redup"><?= lang('Kelas.materi.petunjukMatkul') ?></p>
     <?= view('_materi_tabel', ['materi' => $materi, 'dasar' => $ini, 'kelasId' => null, 'dibuka' => [], 'jumlahMahasiswa' => 0, 'bolehTambah' => $bolehUbah]) ?>
+
+    <h2 id="tugas"><?= lang('Kelas.tugas.judulMatkul') ?></h2>
+    <p class="redup"><?= lang('Kelas.tugas.petunjukMatkul') ?></p>
+    <?= view('_tugas_tabel', ['tugas' => $tugas, 'dasar' => $ini, 'kelasId' => null, 'dikirim' => [], 'jumlahMahasiswa' => 0, 'bolehTambah' => $bolehUbah]) ?>
 <?php endif ?>
 
 <h2><?= lang('Kelas.kelas.judul') ?></h2>

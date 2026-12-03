@@ -27,7 +27,7 @@ abstract class KelasCase extends TestCase
     protected \mysqli $db;     // lokakelas_test — skema aplikasi yang diuji
 
     /** Tabel LokaKelas, anak lebih dulu (urutan penghapusan mengikuti kunci asing). */
-    protected const TABEL = ['akses_materi', 'materi_versi', 'materi', 'dokumen', 'jadwal_pertemuan', 'pertemuan', 'matkul_tahun', 'log_audit'];
+    protected const TABEL = ['nilai', 'kiriman_berkas', 'kiriman', 'perpanjangan', 'tugas_kelas', 'tugas', 'akses_materi', 'materi_versi', 'materi', 'dokumen', 'jadwal_pertemuan', 'pertemuan', 'matkul_tahun', 'log_audit'];
 
     protected function setUp(): void
     {
@@ -147,6 +147,71 @@ abstract class KelasCase extends TestCase
         }
 
         return (int) $m[1];
+    }
+
+    /**
+     * Mengirim form multipart dengan BEBERAPA berkas di medan `berkas[]` (kiriman tugas).
+     *
+     * @param array<string, string>            $isian
+     * @param list<array{0: string, 1: string}> $berkas [nama, isi]
+     */
+    protected function unggahBanyak(Http $http, string $jalur, array $isian, array $berkas, string $medan = 'berkas[]'): Http
+    {
+        $batas = '----tes' . bin2hex(random_bytes(8));
+        $badan = '';
+        foreach ($isian + ['csrf' => $this->csrf($http)] as $nama => $nilai) {
+            $badan .= "--{$batas}\r\nContent-Disposition: form-data; name=\"{$nama}\"\r\n\r\n{$nilai}\r\n";
+        }
+        foreach ($berkas as [$nama, $isi]) {
+            $badan .= "--{$batas}\r\nContent-Disposition: form-data; name=\"{$medan}\"; filename=\"{$nama}\"\r\nContent-Type: application/octet-stream\r\n\r\n{$isi}\r\n";
+        }
+
+        return $http->send('POST', $jalur, $badan . "--{$batas}--\r\n", ['Content-Type' => 'multipart/form-data; boundary=' . $batas]);
+    }
+
+    /** Isian form tugas yang sah; tes menimpa yang perlu. */
+    protected const TUGAS = [
+        'judul' => 'Tugas uji', 'petunjuk' => 'Kerjakan.', 'pertemuan' => '', 'bentuk' => 'KEDUANYA',
+        'tipe_boleh' => ['pdf', 'zip', 'png'], 'maks_berkas' => '3', 'skor_maks' => '100',
+    ];
+
+    /**
+     * Membuat satu tugas LEWAT APLIKASI sebagai $http dan mengembalikan id-nya. $dasar adalah
+     * '/kelas/{k}' (tugas kelas) atau '/mata-kuliah/{m}/{t}' (tugas mata kuliah). Dengan $terbit
+     * tugasnya langsung diterbitkan — tetapi belum terbuka bagi kelas mana pun (bukaTugas()).
+     *
+     * @param array<string, mixed> $isian
+     */
+    protected function buatTugas(Http $http, string $dasar, array $isian = [], bool $terbit = false): int
+    {
+        $r = $this->kirim($http, "{$dasar}/tugas", $isian + self::TUGAS);
+        $this->assertSame(303, $r->status, "membuat tugas di {$dasar}: " . substr(strip_tags($r->body), 0, 300));
+        $this->assertSame(1, preg_match('#/tugas/(\d+)\?pesan=dibuat$#', (string) $r->header('Location'), $m));
+        if ($terbit) {
+            $this->assertSame(303, $this->kirim($http, "{$dasar}/tugas/{$m[1]}/status", ['tindakan' => 'terbitkan'])->status);
+        }
+
+        return (int) $m[1];
+    }
+
+    /**
+     * Waktu sebuah tugas untuk satu kelas, ditulis LANGSUNG ke lokakelas_test: hanya dengan begitu
+     * tes bisa meletakkan tenggat di masa lalu tanpa menunggu. Waktu relatif terhadap sekarang
+     * ('-1 hour', '+1 day'); jam MySQL dan jam tes adalah jam host yang sama.
+     */
+    protected function bukaTugas(int $tugasId, int $kelasId, string $buka = '-1 day', string $tenggat = '+1 day', ?string $akhir = null): void
+    {
+        $t = static fn (?string $rel): string => $rel === null ? 'NULL' : "'" . gmdate('Y-m-d H:i:s', (int) strtotime($rel)) . "'";
+        $this->db->query("INSERT INTO tugas_kelas (tugas_id, class_id, buka_pada, tenggat, batas_akhir, diubah_oleh, diubah_pada) VALUES ({$tugasId}, {$kelasId}, {$t($buka)}, {$t($tenggat)}, {$t($akhir)}, 'tes', UTC_TIMESTAMP())
+            ON DUPLICATE KEY UPDATE buka_pada = VALUES(buka_pada), tenggat = VALUES(tenggat), batas_akhir = VALUES(batas_akhir)");
+    }
+
+    /** [tanggal, jam] Asia/Jakarta untuk waktu relatif — seperti yang diketik di form. */
+    protected static function wib(string $rel): array
+    {
+        $t = new \DateTimeImmutable($rel, new \DateTimeZone('Asia/Jakarta'));
+
+        return [$t->format('Y-m-d'), $t->format('H:i')];
     }
 
     /** PDF kecil yang sah menurut isinya; $byte > 0 menambah isi sampai sebesar itu. */

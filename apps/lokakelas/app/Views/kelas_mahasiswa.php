@@ -5,7 +5,9 @@
  * Satu kelas untuk mahasiswanya: pertemuan 1–16 dengan tanggal kelasnya. Tidak memuat daftar
  * mahasiswa lain. Dipakai di ponsel: daftar, bukan tabel, sehingga tidak ada gulir ke samping.
  * Variabel: $kelas (Roster::kelasMahasiswa), $pengajar, $orang, $pertemuan (Struktur::jadwalKelas),
- * $materi (Materi::daftar dengan syarat TERLIHAT: hanya yang sudah terbit dan sudah waktunya).
+ * $materi (Materi::daftar dengan syarat TERLIHAT: hanya yang sudah terbit dan sudah waktunya),
+ * $tugas (Tugas::daftar dengan syarat TERLIHAT: terbit dan sudah dibuka untuk kelas ini),
+ * $kiriman (id tugas => kiriman terakhirnya sendiri), $keadaan (id tugas => Tugas::keadaan).
  */
 ?>
 <?= view('_nav', ['akses' => $akses]) ?>
@@ -29,6 +31,10 @@ $perPertemuan = [];
 foreach ($materi as $m) {
     $perPertemuan[(int) ($m['pertemuan_nomor'] ?? 0)][] = $m;
 }
+$tugasPer = [];
+foreach ($tugas as $g) {
+    $tugasPer[(int) ($g['pertemuan_nomor'] ?? 0)][] = $g;
+}
 ?>
 <h2><?= lang('Kelas.pertemuan.judul') ?></h2>
 <?php if ($pertemuan === []): ?>
@@ -46,6 +52,9 @@ foreach ($materi as $m) {
                 <?php if (isset($perPertemuan[(int) $p['nomor']])): ?>
                     <?= view('_materi_butir', ['daftar' => $perPertemuan[(int) $p['nomor']], 'kelasId' => (int) $kelas['id']]) ?>
                 <?php endif ?>
+                <?php if (isset($tugasPer[(int) $p['nomor']])): ?>
+                    <?= view('_tugas_butir', ['daftar' => $tugasPer[(int) $p['nomor']], 'kelasId' => (int) $kelas['id'], 'kiriman' => $kiriman, 'keadaan' => $keadaan]) ?>
+                <?php endif ?>
             </li>
         <?php endforeach ?>
     </ol>
@@ -55,6 +64,12 @@ foreach ($materi as $m) {
     <h2><?= lang('Kelas.materi.umumJudul') ?></h2>
     <div class="kartu" data-materi-umum>
         <?= view('_materi_butir', ['daftar' => $perPertemuan[0], 'kelasId' => (int) $kelas['id']]) ?>
+    </div>
+<?php endif ?>
+<?php if (isset($tugasPer[0])): ?>
+    <h2><?= lang('Kelas.tugas.umumJudul') ?></h2>
+    <div class="kartu" data-tugas-umum>
+        <?= view('_tugas_butir', ['daftar' => $tugasPer[0], 'kelasId' => (int) $kelas['id'], 'kiriman' => $kiriman, 'keadaan' => $keadaan]) ?>
     </div>
 <?php endif ?>
 <?= $this->endSection() ?>

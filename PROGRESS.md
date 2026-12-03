@@ -2684,3 +2684,66 @@ Next: the owner's word on deploying `main` (edge fix and the LokaAuth change); K
 - Not seen: the LokaAuth change `7565263` in production with a real wrong password (its tests pass; nobody logged in). The stopped container `coba-badan` is still on the server.
 
 Next: K4 in a fresh session. Not started.
+
+## LokaKelas K4 — tugas (2026-12-03/04)
+
+Branch `k4-lokakelas`, on top of `main` (`7a3359e`). **Built and tested; NOT deployed, not merged, not tagged: the owner's gate is open.** The containers still run `3d2728f` (K3). The host stays behind the maintenance page.
+
+Built (`SPEC-LOKAKELAS.md` §7): individual tugas at course level or class level, attached to a pertemuan or general; draft, publish, withdraw, archive and restore; opening time, deadline and optional cut-off per class (a course-level tugas opens in a class only once that class has its times); hand-in as files (up to 5 of 20 MB, types narrowed per tugas), Markdown text, a link, or a mix; every hand-in is a new version and nothing is overwritten; late hand-ins accepted until the cut-off and marked *Terlambat*, refused after it; extension per student with a reason; mark with up to two decimals, feedback text and one feedback file; marks hidden from students until the class's marks are released, and release can be withdrawn; CSV per tugas and per class, ZIP of the latest hand-ins; the year copy takes course-level tugas along as drafts without dates; `/data-saya` holds own kiriman, released marks, extensions and, for staff, tugas made. Tables `tugas`, `tugas_kelas`, `perpanjangan`, `kiriman`, `kiriman_berkas`, `nilai` (one migration). `KONTRAK.md` new §27 and changes to §10, §12, §14, §25; `SPEC-LOKAKELAS.md` §7 note; `DECISIONS.md` three entries (the owner's "approve all" read as his eleven points; the agent's choices (a)–(n); the transaction finding below). New dependency `maennchen/zipstream-php` 3.2.2 (MIT, pure PHP). No new environment variable.
+
+Evidence (all on the working tree that this commit holds):
+
+- `infra/tes.sh lokakelas` → `OK (105 tests, 24526 assertions)`, `tes lokakelas: LULUS` (90 tests in K3). New: `tests/Tugas/TugasTest.php` (10), `tests/Tugas/EksporTugasTest.php` (2), one test each in `LingkupKelasTest` (cross-class: tugas, kiriman, file, mark, extension and exports of another class answer the same as a missing one), `SalinTest` and `HalamanTest` (browser: three languages, dark, 360 and 390 px, script in a title not run, a 21 MB file and a sixth file refused before sending). `MatriksAksesTest` holds all 24 new routes.
+- The other suites, same tree: `auth` → `OK (136 tests, 3180 assertions)`; `lokaujian` → `OK (127 tests, 14445 assertions)`; `portal` → `OK (104 tests, 15000 assertions)`; `lokakode` → `OK (269 tests, 16503 assertions)`; `judge` → `262 passed in 1193.03s`. Each ended `LULUS`.
+- **Nothing outside LokaKelas changed in code:** `git status --short | grep -v apps/lokakelas` lists only `DECISIONS.md`, `KONTRAK.md`, `SPEC-LOKAKELAS.md`, `infra/smoke.sh` (and this file).
+- `bash -n infra/smoke.sh` passes. Check 35 is new (the six tables exist; nine tugas pages without a cookie lead to login without content; `GET` on the three export addresses → `404`). **It was not run: it fails in production until K4 is deployed.**
+
+Failures on the way:
+
+- **A real bug, found by the test of two hand-ins sent at the same moment: both students' requests were answered "kiriman diterima", one was not stored.** Cause: in CodeIgniter a statement that fails inside a transaction returns `false` instead of throwing unless `transException(true)` is set; LokaKelas never set it. Fixed in all 16 transactions of `Struktur`, `Materi` and `Tugas`; the hand-in now retries on a taken version number (three attempts) and the test sees versions 1–4 all stored.
+- **This reaches back into K2 and K3, which are deployed:** there too a failed statement in the middle of a transaction would have been committed without the rest and without an error. No such case is known (production: 2 materi, each with its audit rows). **The running containers keep that behaviour until the next deploy.** Only the hand-in path has a test that forces a failing statement.
+- First run of the existing suite: 1 failure (the route matrix refuses routes it does not know — as intended). First runs of the new tests: 5 failures in the tests themselves (an assertion that matched `data-skor-maks`, a wrong status word, a wrong expected ZIP name, the `/data-saya/unduh` rate limit hit inside one test).
+
+Not done, not verified:
+
+- **Nothing of K4 runs in production.** No real request, no smoke, no backup or restore test with a kiriman file.
+- The CSV was checked byte by byte (BOM, CRLF, `;`, formula guard) and the ZIP opened with PHP's `ZipArchive`; **neither was opened in Excel or in a Windows archive tool.** A ZIP of many large files was not measured (the test has a few small ones).
+- The pages were seen in headless Chromium only; no real phone. The Arabic texts were not read by a speaker.
+- The year copy of tugas cannot run in production (one academic year); `SalinTest` only.
+- The static `413` page for a request above PHP's limit still names 50 MB for LokaKelas (`DECISIONS.md`, choice (l)).
+- The stopped container `coba-badan` is still on the server (`docker rm coba-badan`).
+
+Owner's gate for K4:
+
+1. Say when K4 may be deployed (`infra/deploy.sh` for all components at this branch's commit, at a quiet time, backup before, `sidik-tetap.sh` before and after, smoke, restore test). The steps below need it.
+2. As a dosen: make a tugas with files and text allowed, late hand-ins accepted; publish; set opening time, a deadline a few minutes ahead and a cut-off after it.
+3. As a student of that class: hand in before the deadline; hand in again after it → *Terlambat*, and the first version is still listed; after the cut-off → refused.
+4. Choose a file above 20 MB → the sentence under the field with the advice to send a link; hand in with a link instead.
+5. As the dosen: give a mark and feedback. The student does **not** see it. Release the marks → the student sees it. Withdraw the release → hidden again.
+6. Give another student an extension after the deadline has passed; that student can hand in and is not late.
+7. Download the CSV and open it in Excel (columns in place, names with their letters, a mark such as `87,5` as a number); download the ZIP and open it in Windows (one file per hand-in file, named `<nomor induk>_<nama>_<file>`).
+8. Take the address of a kiriman file and of `/kelas/<k>/tugas/<id>` and open them as a student of another class and logged out → "tidak ditemukan" / login.
+9. See the rows in `/audit`; LokaKode and LokaUjian work as before.
+10. Say when the branch may be merged and tagged `lokakelas-k4`.
+
+Next: the owner's word on the deploy, then the gate. K5 not started.
+
+**2026-12-04 — K4 deployed on the owner's word ("do 1 now").** Commit `461409a`, 06:44–06:46 WIB. Still not merged, not tagged; the gate's steps 2–10 are the owner's.
+
+- Quiet check 06:43 WIB (counts only): 0 exam attempts in progress, 0 attempts saved in 60 minutes, 0 LokaKode submissions in 60 minutes, 0 sessions seen in 60 minutes. Two LokaKode submissions are `MENUNGGU` since 2026-11-24 (old, not touched, not looked into). `infra/cek-env.sh` → `LULUS`; `infra/backup.sh` → `backup SELESAI`.
+- `infra/deploy.sh` infra, lokakelas, auth, lokakode, portal, lokaujian (with its scheduler), judge: each verified `461409a1…`.
+- `infra/sidik-tetap.sh` before and after: `diff` prints nothing (74 lines each).
+- `infra/smoke.sh` → `182 lulus, 0 gagal, 0 belum aktif`; check 35 (new) passes all 13 of its lines: the six tables exist in production, nine tugas addresses without a cookie lead to login without content, `GET` on the three export addresses → `404`. `infra/tes-infra.sh` → `131 lulus, 0 gagal`.
+- `infra/backup.sh` after → `backup SELESAI`; `infra/uji-restore.sh` → `LULUS — 90 skema/tabel pulih dan sama dengan yang hidup; 12 berkas foto, 3 berkas gambar soal dan 4 berkas LokaKelas pulih` (84 before K4: the six new tables).
+- The `transException(true)` fix now runs for K2 and K3 code too.
+- **Not seen: any logged-in request.** No tugas, kiriman or mark exists in production; every page behind login is proven by tests only, and the restore test has not seen a kiriman file. After the owner's first hand-in with a file: `infra/backup.sh`, then `infra/uji-restore.sh`.
+- This entry is committed after the deployed commit (text only), so smoke check 0 reports "old commit running" until the next deploy.
+
+**2026-12-04 — K4 closed on the owner's instruction, with his gate NOT done.** His words: "i dont want to do the gates just please do no 9" — item 9 of the list given to him in the chat, "say when to merge and tag `lokakelas-k4`" (item 10 of the list above). `k4-lokakelas` is merged into `main` and the merge is tagged `lokakelas-k4`.
+
+- **Nothing of the gate was seen by anyone:** no hand-in before or after a deadline, no 20 MB refusal in a real browser, no mark hidden and released, no extension, no CSV in Excel, no ZIP in Windows, no cross-class address tried by hand, no `/audit` rows. Production holds no tugas. All of it rests on the tests and on smoke check 35.
+- Still open from above: the restore test has not seen a kiriman file; Arabic unread by a speaker; no real phone; `coba-badan` still on the server; two LokaKode submissions `MENUNGGU` since 2026-11-24.
+- The containers run `461409a`; the commits after it change `PROGRESS.md` only, so smoke check 0 reports "old commit running" until the next deploy.
+- LokaKelas stays in maintenance.
+
+Next: K5 in a fresh session. Not started.

@@ -5,15 +5,21 @@
     'use strict';
     function periksa(isian) {
         var maks = parseInt(isian.getAttribute('data-maks-byte'), 10);
+        var maksJumlah = parseInt(isian.getAttribute('data-maks-jumlah'), 10);
         var galat = isian.form ? isian.form.querySelector('[data-unggah-galat]') : null;
-        var berkas = isian.files && isian.files[0];
-        var lebih = !!(berkas && maks > 0 && berkas.size > maks);
-        if (galat) {
-            galat.textContent = lebih ? isian.getAttribute('data-pesan') : '';
-            galat.hidden = !lebih;
+        var berkas = isian.files ? Array.prototype.slice.call(isian.files) : [];
+        var pesan = '';
+        if (maksJumlah > 0 && berkas.length > maksJumlah) {
+            pesan = isian.getAttribute('data-pesan-jumlah');
+        } else if (maks > 0 && berkas.some(function (b) { return b.size > maks; })) {
+            pesan = isian.getAttribute('data-pesan');
         }
-        isian.setCustomValidity(lebih ? isian.getAttribute('data-pesan') : '');
-        return !lebih;
+        if (galat) {
+            galat.textContent = pesan;
+            galat.hidden = pesan === '';
+        }
+        isian.setCustomValidity(pesan);
+        return pesan === '';
     }
     document.querySelectorAll('input[type=file][data-maks-byte]').forEach(function (isian) {
         isian.addEventListener('change', function () { periksa(isian); });
