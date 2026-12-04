@@ -111,7 +111,7 @@ Kolom "Tambahan" berisi konsep **baru** di pertemuan itu. Konsep bersifat kumula
 | 12 | Struct, Union, Typedef | `STRUCT` | ya |
 | 13 | Pengenalan OOP | `CLASS_OBJECT`, `ENCAPSULATION` | sebagian |
 | 14 | File Handling dan Exception | `FILE_IO`, `EXCEPTION` | sebagian |
-| 15 | C++ di Platform Lain, Tools | — | tidak |
+| 15 | Review UAS — Kompilasi Pertemuan 9–14 (materi kuliah: C++ di Platform Lain, Tools) | — | ya (soal salinan pertemuan 9–14) |
 | 16 | **UAS** | — | — |
 
 **Catatan pertemuan 1–12:** cocok sepenuhnya untuk LokaKode. Ini adalah mata kuliah dengan kesesuaian terbaik dari ketiganya.
@@ -140,7 +140,7 @@ Baseline pertemuan 1 = **seluruh konsep DDP101** (prasyarat DDP + SDA).
 | 12 | Templates 1 | `TEMPLATE_FUNGSI`, `TEMPLATE_CLASS` | sebagian |
 | 13 | Templates 2 — Specialization dan STL | `STL_CONTAINER`, `STL_ALGORITMA`, `SMART_POINTER` | sebagian |
 | 14 | Exception Handling Lanjut | `EXCEPTION` | sebagian |
-| 15 | Sequence Diagram, Use Case, Studi Kasus | — | tidak |
+| 15 | Review UAS — Kompilasi Pertemuan 7–14 (materi kuliah: Sequence Diagram, Use Case, Studi Kasus) | — | ya (soal salinan pertemuan 7, 9–14) |
 | 16 | **UAS** | — | — |
 
 **"Sebagian" di sini berarti masalah serius, bukan keterbatasan kecil.** Lihat §5.

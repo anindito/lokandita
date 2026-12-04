@@ -22,7 +22,7 @@
         {"nomor": 12, "judul": "Struct, Union, Typedef",               "latihan": true,  "konsep": ["STRUCT"]},
         {"nomor": 13, "judul": "Pengenalan OOP",                       "latihan": true,  "konsep": ["CLASS_OBJECT", "ENCAPSULATION"]},
         {"nomor": 14, "judul": "File Handling dan Exception",          "latihan": true,  "konsep": ["FILE_IO", "EXCEPTION"]},
-        {"nomor": 15, "judul": "C++ di Platform Lain, Tools",          "latihan": false, "konsep": []},
+        {"nomor": 15, "judul": "Review UAS — Kompilasi Pertemuan 9–14", "latihan": true,  "konsep": []},
         {"nomor": 16, "judul": "Ujian Akhir Semester",                                  "latihan": false, "konsep": []}
       ]
     },
@@ -52,7 +52,7 @@
         {"nomor": 12, "judul": "Templates 1",                               "latihan": true,  "konsep": ["TEMPLATE_FUNGSI", "TEMPLATE_CLASS"]},
         {"nomor": 13, "judul": "Templates 2 — Specialization dan STL",      "latihan": true,  "konsep": ["STL_CONTAINER", "STL_ALGORITMA", "SMART_POINTER"]},
         {"nomor": 14, "judul": "Exception Handling Lanjut",                 "latihan": true,  "konsep": ["EXCEPTION"]},
-        {"nomor": 15, "judul": "Sequence Diagram, Use Case, Studi Kasus",   "latihan": false, "konsep": []},
+        {"nomor": 15, "judul": "Review UAS — Kompilasi Pertemuan 7–14",     "latihan": true,  "konsep": []},
         {"nomor": 16, "judul": "Ujian Akhir Semester",                                       "latihan": false, "konsep": []}
       ]
     },
