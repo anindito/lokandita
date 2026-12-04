@@ -504,7 +504,8 @@ final class Tugas
                 // Dua kiriman orang (atau kelompok) yang sama pada saat yang sama berebut nomor versi: yang kalah mencoba lagi.
                 // transException(true) di atas yang membuat kueri gagal DI DALAM transaksi melempar galat:
                 // tanpa itu CodeIgniter mengembalikan false dan kiriman yang kalah dilaporkan diterima.
-                if ($coba >= 3 || (int) $e->getCode() !== 1062) {
+                // Dua anggota kelompok yang belum dibekukan mengirim pada saat yang sama bisa saling mengunci (1213): sama, dicoba lagi.
+                if ($coba >= 3 || ! in_array((int) $e->getCode(), [1062, 1213], true)) {
                     throw $e;
                 }
             } catch (\Throwable $e) {
