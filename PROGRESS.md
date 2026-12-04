@@ -2821,3 +2821,50 @@ Task from the owner, outside the stages: instances for every `AKTIF` student of 
 - **Measured.** 9,888 `GENERATE` jobs, all priority `low`, 06:53:40–11:41:36 WIB: 4 h 48 min, **0.57 instances per second** at `JUDGE_CONCURRENCY=4`, slower than the 0.64–0.68 of the earlier idle runs and than the agent's first estimate (finish 11:00–11:15). During the run students made 99 `SUBMIT` and 91 `RUN`: average wait before judging 1.4 s, longest 10 s, none failed. The 20-minute delay of 2026-11-23 did not recur at this load (about 190 student jobs in five hours; that day had 100–170 submissions per quarter hour).
 - **Not touched:** `INSTANCE_SECRET`, judge limits, approvals (224 versions `APPROVED` before and after), publishing, class windows (meetings 5–7 have none). After the run: both queues 0, 0 unfinished jobs, worker heartbeat alive on `461409a`.
 - **Not verified:** no student opened a meeting 5–7 problem; the instances are proven by counts and by the test count per instance, not by a judged submission.
+
+## Problem production — PBO301 meetings 9–15 and DDP101 meetings 9–15 (2026-12-04)
+
+Task from the owner, outside the stages: "generate soal" for PBO301 (7 and 8 untouched; 9–14 new; 15 a UAS review compiled from 7–14), then the same for DDP101 (9–14 new; 15 a UAS review). Method of stage 13: `buat-…py`, `cek-…py`, `periksa.py` must end "32 dari 32 soal lulus", `soal:impor`, review sheet, one commit per meeting. Everything is left `PENDING_REVIEW`; nothing was approved, attached, published or opened by the agent.
+
+**How it was made.** Each meeting was written by a separate sub-agent of this session from one written brief (conventions of the meeting 7 files, allowed concepts read from production, the detection facts below); the session's main agent checked the file shape, imported and committed. Checks on the judge were serialised with a lock so that only one ran at a time. Imports waited for ten minutes without a student submission.
+
+**Detection facts confirmed on the real analyser before writing** (26 probe programs through `kotak.analisis_banyak`, output in the session):
+
+- A class whose methods are all pure virtual and that has no data member is `INTERFACE`; with a data member, a constructor, a static member or one concrete method it is only `ABSTRACT_CLASS`. A class whose only pure virtual member is its destructor is not seen as abstract.
+- `pair` is `STL_CONTAINER`. `std::function`, `stringstream`, `initializer_list`, `noexcept`, `swap`, `min`, `max` are not counted.
+- `operator=` alone is `COPY_SEMANTICS`, not `OPERATOR_OVERLOAD`. Overloaded operators also report `OVERLOAD_FUNGSI`.
+- A specialisation counts the same as a primary template. Unqualified `move(…)` is not `COPY_SEMANTICS`.
+- A pointer parameter of one's own function (`*p`, `&x` at the call) is `PARAMETER_REF`, not `POINTER`. `NULL` and `0` are not `MODERN_CPP`; `nullptr` is.
+- A struct member whose type is another *named* struct is `KOMPOSISI_AGREGASI`; an unnamed `typedef struct { … } T;` is not.
+- `catch (const exception &e)` is not `REFERENSI`.
+- A judged program can create and read back a file in its working directory; `/tmp` is not writable. All tests of one problem run in the same directory.
+
+### PBO301
+
+| Meeting | Topic | `periksa.py` | Quoted examples | Required in the student's code | Import | Commit |
+|---|---|---|---|---|---|---|
+| 9 | Abstract Class | 32 of 32, first run | 41 | `CLASS_OBJECT`, `INHERITANCE`, `ABSTRACT_CLASS` (32) | 32 accepted, 0 rejected | `1a4e097` |
+| 10 | Interface | 32 of 32, first run | 52 | `CLASS_OBJECT`, `INHERITANCE`, `INTERFACE` (32) | 32 accepted, 0 rejected | `e97925b` |
+| 11 | Operator Overloading | 32 of 32, first run | 39 | `CLASS_OBJECT`, `OPERATOR_OVERLOAD` (32) | 32 accepted, 0 rejected | `0122cfd` |
+| 12 | Templates 1 | 32 of 32, first run | 51 | `TEMPLATE_FUNGSI` (14), `CLASS_OBJECT` + `TEMPLATE_CLASS` (17), all three (1) | 32 accepted, 0 rejected | `2668eea` |
+| 13 | Templates 2, STL | 32 of 32, first run | 44 | by problem: templates (12), STL container / algorithm (14), `CLASS_OBJECT` + `SMART_POINTER` (6) | 32 accepted, 0 rejected | `caeb31c` |
+| 14 | Exception Handling Lanjut | 32 of 32, first run | 42 | `EXCEPTION` (11), `CLASS_OBJECT` + `INHERITANCE` + `EXCEPTION` (21) | 32 accepted, 0 rejected | `f138469` |
+| 15 | Review UAS | 32 of 32, first run | 42 | as in the source problem | 32 accepted, 0 rejected | `d149eb1` |
+
+- Read back from production after each import: 32 versions `PENDING_REVIEW` (8 / 8 / 6 / 6 / 4), 0 rows in `meeting_problems`, meeting not published.
+- **Meeting 15** holds 32 *copies*: 4 from meeting 7, 5 from each of 9–12, 4 from each of 13 and 14 (`buat-pbo301-pertemuan-15.py`, list `PILIH`). A problem can be attached to one meeting only, so each copy is a problem of its own in meeting 15 with the same slug; its version is new, so every student gets other data than in the source meeting. The only change is a first line naming the source meeting. Its `cek` file takes `JAWAB` and `CONTOH` from the source meetings' files.
+- **Meeting 15 was changed in production** (owner: "lakukan"): `enabled` 0 → 1 and title "Sequence Diagram, Use Case, Studi Kasus" → "Review UAS — Kompilasi Pertemuan 7–14", one audit row `pertemuan.diubah` with `lewat: cli`. `benih.json`, `docs/PETA-KONSEP.md` and `BenihKurikulumTest` follow in `8e24383` (`infra/tes.sh lokakode --filter BenihKurikulum` → `OK (4 tests, 120 assertions)`). **Until `lokakode` is deployed again, `benih:kurikulum --jalankan` in the running container would write the old titles back.**
+- Students during the imports (19:14–22:20 WIB, students were submitting all evening): longest wait of a `RUN` 28 s, of a `SUBMIT` 16 s.
+
+Weaker than it looks, for all seven meetings:
+
+- **Nobody but the writing agents has read these statements in any language.** English and Arabic carry the machine-translation badge; the Arabic technical vocabulary is the agents' choice.
+- **Every requirement is "the construct exists somewhere".** A dummy abstract class, interface, operator, template, `vector`, `unique_ptr` or `try` next to code that solves the problem with `if` earns full marks. What the statements prescribe beyond that (calls through the interface, `dynamic_cast`, specialisation, strong guarantee, RAII, the growth rule of a container) is not checked. The agents' reports list, per meeting, which lessons are invisible in the output.
+- **The reverse trap at meeting 10:** an "interface" to which a student adds a constructor, a data member or one helper method is no longer `INTERFACE`, and a correct answer then gets half marks.
+- The separate Python calculation of each problem was written by the same agent as its reference solution: a second implementation, not a second reader.
+- Many `mudah_sekali` problems have few distinct inputs; hard-coding is possible. Rare branches of some hard problems are hit only by chance in the hidden tests.
+- Memory errors (leaks, a missing virtual destructor) are invisible unless a destructor prints.
+- Meeting 14 `evaluator-ekspresi` demands that a syntax error anywhere takes priority over a division by zero earlier in the line; the statement says so, a single-pass evaluator fails.
+- `CONCEPT_NOT_MET` has still not been exercised with a real student submission.
+
+Interruptions: the account's usage limit stopped the work twice (about 12:30–19:00 and 21:45–22:10 WIB); the sub-agents were resumed from their transcripts. One import chain hung for about 20 minutes on a mistake of the agent's (a wait command that matched itself); nothing was imported partially.
