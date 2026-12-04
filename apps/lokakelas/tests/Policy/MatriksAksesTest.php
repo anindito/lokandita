@@ -47,13 +47,16 @@ final class MatriksAksesTest extends KelasCase
     {
         $mt   = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
         $k    = "/kelas/{$d['kelasXA']}";
-        $id   = ($id ?? []) + ['kTeks' => 1, 'kBerkas' => 1, 'kTautan' => 1, 'kStatus' => 1, 'mBerkas' => 1, 'mStatus' => 1, 'gk' => 1, 'gStatus' => 1, 'gm' => 1, 'gmStatus' => 1, 'pk' => 1, 'pkStatus' => 1, 'pm' => 1, 'pmStatus' => 1];
+        $id   = ($id ?? []) + ['kTeks' => 1, 'kBerkas' => 1, 'kTautan' => 1, 'kStatus' => 1, 'mBerkas' => 1, 'mStatus' => 1, 'gk' => 1, 'gStatus' => 1, 'gm' => 1, 'gmStatus' => 1, 'gg' => 1, 'kg' => 1, 'sk' => 1, 'skMhs' => 1, 'kgMhs' => 1, 'pk' => 1, 'pkStatus' => 1, 'pm' => 1, 'pmStatus' => 1];
         $pk   = "{$k}/pengumuman/{$id['pk']}";
         $pm   = "{$mt}/pengumuman/{$id['pm']}";
         $umum = ['judul' => 'Pengumuman matriks', 'isi' => 'Isi matriks.', 'pertemuan' => ''];
         $mhs  = ['mahasiswa'];
         $g    = "{$k}/tugas/{$id['gk']}";
         $gu   = "{$g}/mahasiswa/{$d['mhsA']['id']}";
+        $gg   = "{$k}/tugas/{$id['gg']}/kelompok/{$id['kg']}";
+        $sk   = "{$k}/kelompok/{$id['sk']}";
+        $sm   = "{$k}/kelompok/{$id['skMhs']}";
         $uuid = '([0-9a-f-]{36})';
         [$tb, $jb] = self::wib('-1 day');
         [$tt, $jt] = self::wib('+1 day');
@@ -111,6 +114,28 @@ final class MatriksAksesTest extends KelasCase
             "POST kelas/{n}/tugas/{n}/mahasiswa/{$uuid}/perpanjangan" => ["{$gu}/perpanjangan", ['tanggal' => $tp, 'jam' => $jp, 'alasan' => 'Alasan matriks'], $staf, 303],
             "GET kelas/{n}/tugas/{n}/mahasiswa/{$uuid}/kiriman/{n}/berkas/{n}" => ["{$gu}/kiriman/1/berkas/1", [], $staf, 200],
             "GET kelas/{n}/tugas/{n}/mahasiswa/{$uuid}/umpan-balik" => ["{$gu}/umpan-balik", [], $staf, 200],
+            // K4b — tugas kelompok per kelompok (staf kelas itu).
+            'GET kelas/{n}/tugas/{n}/kelompok/{n}'       => [$gg, [], $staf, 200],
+            'POST kelas/{n}/tugas/{n}/kelompok/{n}/nilai' => ["{$gg}/nilai", ['skor' => '85', 'umpan_balik' => 'Baik'], $staf, 303],
+            'POST kelas/{n}/tugas/{n}/kelompok/{n}/penyesuaian' => ["{$gg}/penyesuaian", ['user' => (string) $d['mhsA']['id'], 'skor' => '70', 'alasan' => 'Alasan matriks'], $staf, 303],
+            'POST kelas/{n}/tugas/{n}/kelompok/{n}/perpanjangan' => ["{$gg}/perpanjangan", ['tanggal' => $tp, 'jam' => $jp, 'alasan' => 'Alasan matriks'], $staf, 303],
+            'GET kelas/{n}/tugas/{n}/kelompok/{n}/kiriman/{n}/berkas/{n}' => ["{$gg}/kiriman/1/berkas/1", [], $staf, 200],
+            'GET kelas/{n}/tugas/{n}/kelompok/{n}/umpan-balik' => ["{$gg}/umpan-balik", [], $staf, 200],
+            // K4b — set kelompok kelas. Mahasiswa: melihat, dan mendaftar selama pendaftaran terbuka.
+            'GET kelas/{n}/kelompok'                     => ["{$k}/kelompok", [], self::PERAN, 200],
+            'GET kelas/{n}/kelompok/{n}'                 => [$sk, [], self::PERAN, 200],
+            'POST kelas/{n}/kelompok'                    => ["{$k}/kelompok", ['nama' => 'Set dari matriks'], $staf, [303, 422]],
+            'POST kelas/{n}/kelompok/{n}'                => [$sk, ['nama' => 'Set matriks'], $staf, 303],
+            'POST kelas/{n}/kelompok/{n}/pendaftaran'    => ["{$sk}/pendaftaran", ['tindakan' => 'buka', 'tanggal' => $tp, 'jam' => $jp, 'maks' => '5'], $staf, 303],
+            'POST kelas/{n}/kelompok/{n}/grup'           => ["{$sk}/grup", ['jumlah' => '1'], $staf, 303],
+            'POST kelas/{n}/kelompok/{n}/acak'           => ["{$sk}/acak", ['cara' => 'ada'], $staf, [303, 422]],
+            'POST kelas/{n}/kelompok/{n}/anggota'        => ["{$sk}/anggota", ['user' => (string) $d['mhsA']['id'], 'grup' => (string) $id['kg']], $staf, 303],
+            'POST kelas/{n}/kelompok/{n}/grup/{n}'       => ["{$sk}/grup/{$id['kg']}", ['nama' => 'Kelompok matriks'], $staf, 303],
+            'POST kelas/{n}/kelompok/{n}/grup/{n}/ketua' => ["{$sk}/grup/{$id['kg']}/ketua", ['user' => (string) $d['mhsA']['id']], $staf, 303],
+            'POST kelas/{n}/kelompok/{n}/buat'           => ["{$sm}/buat", ['nama' => 'Tim matriks'], $mhs, 303],
+            'POST kelas/{n}/kelompok/{n}/ketua'          => ["{$sm}/ketua", ['user' => (string) $d['mhsA']['id']], $mhs, 303],
+            'POST kelas/{n}/kelompok/{n}/gabung'         => ["{$sm}/gabung", ['grup' => (string) $id['kgMhs']], $mhs, 422],
+            'POST kelas/{n}/kelompok/{n}/keluar'         => ["{$sm}/keluar", [], $mhs, 303],
             // K4 — tugas tingkat mata kuliah.
             'GET mata-kuliah/{n}/{n}/tugas/baru'         => ["{$mt}/tugas/baru", [], $staf, 200],
             'POST mata-kuliah/{n}/{n}/tugas'             => ["{$mt}/tugas", self::TUGAS, $staf, 303],
@@ -195,6 +220,38 @@ final class MatriksAksesTest extends KelasCase
     }
 
     /**
+     * Kelompok uji untuk matriks, dibuat LEWAT APLIKASI di kelas XA: set `sk` dengan satu kelompok
+     * (`kg`) berisi mahasiswa A, dan tugas kelompok `gg` yang memakainya, dengan kiriman berberkas
+     * dan nilai berberkas umpan balik; dan set `skMhs` yang pendaftarannya terbuka dengan satu
+     * kelompok kosong (`kgMhs`), untuk rute mahasiswa.
+     *
+     * @param array<string, mixed> $d
+     *
+     * @return array<string, int>
+     */
+    private function kelompokMatriks(array $d): array
+    {
+        $admin = $this->sebagai($d['superadmin']);
+        $k     = "/kelas/{$d['kelasXA']}";
+        $id    = [];
+        foreach (['sk' => 'Set matriks', 'skMhs' => 'Set daftar matriks'] as $kunci => $nama) {
+            $id[$kunci] = $this->buatSet($admin, $d['kelasXA'], $nama);
+            $this->assertSame(303, $this->kirim($admin, "{$k}/kelompok/{$id[$kunci]}/grup", ['jumlah' => '1'])->status);
+            $id[$kunci === 'sk' ? 'kg' : 'kgMhs'] = (int) $this->db->query("SELECT id FROM kelompok WHERE set_id = {$id[$kunci]}")->fetch_assoc()['id'];
+        }
+        $this->assertSame(303, $this->kirim($admin, "{$k}/kelompok/{$id['sk']}/anggota", ['user' => (string) $d['mhsA']['id'], 'grup' => (string) $id['kg']])->status);
+        [$t, $j] = self::wib('+2 day');
+        $this->assertSame(303, $this->kirim($admin, "{$k}/kelompok/{$id['skMhs']}/pendaftaran", ['tindakan' => 'buka', 'tanggal' => $t, 'jam' => $j])->status);
+        $id['gg'] = $this->buatTugas($admin, $k, ['judul' => 'Tugas kelompok matriks', 'mode' => 'KELOMPOK'], true);
+        $this->bukaTugas($id['gg'], $d['kelasXA'], '-1 day', '+1 day', null, $id['sk']);
+        $g = "{$k}/tugas/{$id['gg']}";
+        $this->assertSame(303, $this->unggahBanyak($this->sebagai($d['mhsA']), "{$g}/kiriman", ['teks' => 'x'], [['k.pdf', self::pdf()]])->status);
+        $this->assertSame(303, $this->unggah($admin, "{$g}/kelompok/{$id['kg']}/nilai", ['skor' => '80', 'umpan_balik' => 'Baik'], 'u.pdf', self::pdf())->status);
+
+        return $id;
+    }
+
+    /**
      * Pengumuman uji untuk matriks, dibuat LEWAT APLIKASI: di kelas XA dan di mata kuliah X masing-
      * masing satu yang terbit dengan dua lampiran (nomor 1 dibuka, nomor 2 dilepas) dan satu draf
      * untuk diubah statusnya.
@@ -262,6 +319,9 @@ final class MatriksAksesTest extends KelasCase
             }
             if (! isset($id['gk']) && str_contains($pola, 'tugas')) {
                 $id += $this->tugasMatriks($d);
+            }
+            if (! isset($id['sk']) && str_contains($pola, 'kelompok')) {
+                $id += $this->kelompokMatriks($d);
             }
             if (! isset($id['pk']) && str_contains($pola, 'pengumuman')) {
                 $id += $this->pengumumanMatriks($d);

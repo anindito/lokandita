@@ -46,6 +46,10 @@ $routes->group('', ['filter' => 'masuk'], static function (RouteCollection $rout
     $routes->get('kelas/(:num)/pengumuman', 'Pengumuman::daftar/kelas/$1');
     $routes->get('kelas/(:num)/pengumuman/(:num)', 'Pengumuman::lihat/kelas/$1/$2');
     $routes->get('kelas/(:num)/pengumuman/(:num)/lampiran/(:num)', 'Pengumuman::lampiran/kelas/$1/$2/$3');
+    // Set kelompok kelas (K4b, KONTRAK.md §29): staf kelas itu mengelola; mahasiswanya melihat
+    // kelompoknya sendiri dan, selama pendaftaran terbuka, nama dan jumlah anggota kelompok lain.
+    $routes->get('kelas/(:num)/kelompok', 'Kelompok::daftar/$1');
+    $routes->get('kelas/(:num)/kelompok/(:num)', 'Kelompok::lihat/$1/$2');
     // Ekspor data sendiri (KONTRAK.md §14): tanpa id di alamat.
     $routes->get('data-saya', 'DataSaya::index');
     $routes->post('data-saya/unduh', 'DataSaya::unduh');
@@ -58,6 +62,11 @@ $routes->group('', ['filter' => 'masuk:mahasiswa'], static function (RouteCollec
     $routes->post('kelas/(:num)/tugas/(:num)/kiriman', 'Tugas::kirim/$1/$2');
     $routes->get('kelas/(:num)/tugas/(:num)/kiriman/(:num)/berkas/(:num)', 'Tugas::berkasSaya/$1/$2/$3/$4');
     $routes->get('kelas/(:num)/tugas/(:num)/umpan-balik', 'Tugas::umpanBalikSaya/$1/$2');
+    // Pendaftaran kelompok oleh mahasiswa (K4b): hanya selama pendaftaran set itu terbuka.
+    $routes->post('kelas/(:num)/kelompok/(:num)/buat', 'Kelompok::buatSendiri/$1/$2');
+    $routes->post('kelas/(:num)/kelompok/(:num)/gabung', 'Kelompok::gabung/$1/$2');
+    $routes->post('kelas/(:num)/kelompok/(:num)/keluar', 'Kelompok::keluar/$1/$2');
+    $routes->post('kelas/(:num)/kelompok/(:num)/ketua', 'Kelompok::pilihKetua/$1/$2');
 });
 
 // Staf. Mata kuliah atau kelas di luar lingkup dijawab 404 oleh controller, sama seperti
@@ -110,6 +119,23 @@ $routes->group('', ['filter' => 'masuk:superadmin,dosen'], static function (Rout
     $routes->post('kelas/(:num)/tugas/(:num)/mahasiswa/([0-9a-f-]{36})/perpanjangan', 'Tugas::perpanjangan/$1/$2/$3');
     $routes->get('kelas/(:num)/tugas/(:num)/mahasiswa/([0-9a-f-]{36})/kiriman/(:num)/berkas/(:num)', 'Tugas::berkasStaf/$1/$2/$3/$4/$5');
     $routes->get('kelas/(:num)/tugas/(:num)/mahasiswa/([0-9a-f-]{36})/umpan-balik', 'Tugas::umpanBalikStaf/$1/$2/$3');
+    // Tugas KELOMPOK (K4b, KONTRAK.md §29): per kelompok. Angka ketiga = id kelompok, selalu
+    // dibaca terikat ke set yang dipakai tugas itu di kelas pada angka pertama.
+    $routes->get('kelas/(:num)/tugas/(:num)/kelompok/(:num)', 'Tugas::kelompok/$1/$2/$3');
+    $routes->post('kelas/(:num)/tugas/(:num)/kelompok/(:num)/nilai', 'Tugas::nilaiKelompok/$1/$2/$3');
+    $routes->post('kelas/(:num)/tugas/(:num)/kelompok/(:num)/penyesuaian', 'Tugas::penyesuaian/$1/$2/$3');
+    $routes->post('kelas/(:num)/tugas/(:num)/kelompok/(:num)/perpanjangan', 'Tugas::perpanjanganKelompok/$1/$2/$3');
+    $routes->get('kelas/(:num)/tugas/(:num)/kelompok/(:num)/kiriman/(:num)/berkas/(:num)', 'Tugas::berkasKelompok/$1/$2/$3/$4/$5');
+    $routes->get('kelas/(:num)/tugas/(:num)/kelompok/(:num)/umpan-balik', 'Tugas::umpanBalikKelompok/$1/$2/$3');
+    // Set kelompok kelas (K4b): dikelola staf kelas itu.
+    $routes->post('kelas/(:num)/kelompok', 'Kelompok::buatSet/$1');
+    $routes->post('kelas/(:num)/kelompok/(:num)', 'Kelompok::ubahSet/$1/$2');
+    $routes->post('kelas/(:num)/kelompok/(:num)/pendaftaran', 'Kelompok::pendaftaran/$1/$2');
+    $routes->post('kelas/(:num)/kelompok/(:num)/grup', 'Kelompok::tambahGrup/$1/$2');
+    $routes->post('kelas/(:num)/kelompok/(:num)/acak', 'Kelompok::acak/$1/$2');
+    $routes->post('kelas/(:num)/kelompok/(:num)/anggota', 'Kelompok::anggota/$1/$2');
+    $routes->post('kelas/(:num)/kelompok/(:num)/grup/(:num)', 'Kelompok::ubahGrup/$1/$2/$3');
+    $routes->post('kelas/(:num)/kelompok/(:num)/grup/(:num)/ketua', 'Kelompok::ketua/$1/$2/$3');
 
     // Tugas tingkat mata kuliah (K4): dilihat staf mata kuliah itu, diubah pengampu dan superadmin.
     $routes->get('mata-kuliah/(:num)/(:num)/tugas/baru', 'Tugas::baru/matkul/$1/$2');

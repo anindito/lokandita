@@ -41,8 +41,10 @@ final class Kelas extends BaseController
             $userId   = $this->akses()->identitas()->userId;
             $tugasIds = array_map(static fn (array $g): int => (int) $g['id'], $tugas);
             $keadaan  = [];
-            foreach ($tugasIds as $tid) {
-                $keadaan[$tid] = Tugas::keadaan($tid, (int) $kelas['id'], $userId);
+            foreach ($tugas as $g) {
+                // Tugas kelompok: tenggat dan perpanjangannya milik kelompoknya untuk tugas itu.
+                $grup = $g['mode'] === 'KELOMPOK' ? (Tugas::kelompokUntuk($g, (int) $kelas['id'], $userId, null)['id'] ?? null) : null;
+                $keadaan[(int) $g['id']] = Tugas::keadaan((int) $g['id'], (int) $kelas['id'], $userId, $grup);
             }
 
             // Hanya pengumuman yang terbit dan sudah waktunya, milik mata kuliah ini atau kelas ini.

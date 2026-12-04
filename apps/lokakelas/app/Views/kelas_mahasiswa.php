@@ -43,6 +43,11 @@ foreach ($pengumuman as $n) {
     </p>
 </div>
 
+<h2><?= lang('Kelas.kelompok.judul') ?></h2>
+<div class="kartu" data-kelompok-ringkas>
+    <p><a href="/kelas/<?= (int) $kelas['id'] ?>/kelompok"><?= lang('Kelas.kelompok.lihatSaya') ?></a></p>
+</div>
+
 <?php
 // Materi yang terlihat, per nomor pertemuan; 0 = umum (tidak menempel ke pertemuan).
 $perPertemuan = [];

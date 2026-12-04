@@ -834,6 +834,28 @@ for jalur in /kelas/1/pengumuman/1/status /kelas/1/pengumuman/1/lampiran /kelas/
 	case "$j" in 404*) ok "lokakelas GET $jalur -> 404 (bukan rute)" ;; *) tidak "lokakelas GET $jalur -> '$j' (seharusnya 404)" ;; esac
 done
 
+echo "37. LokaKelas: tugas kelompok tahap K4b (KONTRAK.md §29)"
+tabel="$(mysql_root <<< "SELECT GROUP_CONCAT(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema='lokakelas' AND table_name IN ('set_kelompok','kelompok','anggota_kelompok','tugas_anggota','nilai_kelompok');")"
+if [ "$tabel" = "anggota_kelompok,kelompok,nilai_kelompok,set_kelompok,tugas_anggota" ]; then ok "skema lokakelas punya tabel $tabel"; else tidak "skema lokakelas: tabel '$tabel' (seharusnya anggota_kelompok,kelompok,nilai_kelompok,set_kelompok,tugas_anggota — infra/deploy.sh lokakelas menjalankan migrasinya)"; fi
+kolom="$(mysql_root <<< "SELECT GROUP_CONCAT(CONCAT(table_name,'.',column_name) ORDER BY table_name, column_name) FROM information_schema.columns WHERE table_schema='lokakelas' AND ((table_name IN ('kiriman','perpanjangan','nilai') AND column_name='kelompok_id') OR (table_name='tugas_kelas' AND column_name='set_kelompok_id'));")"
+if [ "$kolom" = "kiriman.kelompok_id,nilai.kelompok_id,perpanjangan.kelompok_id,tugas_kelas.set_kelompok_id" ]; then ok "tabel tugas punya kolom kelompok: $kolom"; else tidak "kolom kelompok pada tabel tugas: '$kolom'"; fi
+# Seorang mahasiswa paling banyak di satu kelompok per set: dijamin kunci unik, ditanyakan ke basis data yang berjalan.
+unik="$(mysql_root <<< "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema='lokakelas' AND table_name='anggota_kelompok' AND index_name='uq_anggota_satu' AND non_unique=0;")"
+if [ "$unik" = "3" ]; then ok "anggota_kelompok: kunci unik (set, mahasiswa, terbuka) ada"; else tidak "anggota_kelompok: kunci unik uq_anggota_satu tidak lengkap ($unik kolom, seharusnya 3)"; fi
+ganda="$(mysql_root <<< "SELECT COUNT(*) FROM (SELECT 1 FROM lokakelas.anggota_kelompok WHERE keluar_pada IS NULL GROUP BY set_id, user_id HAVING COUNT(*) > 1) x;")"
+if [ "$ganda" = "0" ]; then ok "tidak ada mahasiswa di dua kelompok pada set yang sama"; else tidak "$ganda mahasiswa berada di lebih dari satu kelompok pada set yang sama"; fi
+# Rute kelompok ada di kode yang berjalan, dan tanpa sesi tidak menjawab apa pun.
+for jalur in /kelas/1/kelompok /kelas/1/kelompok/1 /kelas/1/tugas/1/kelompok/1 /kelas/1/tugas/1/kelompok/1/kiriman/1/berkas/1 /kelas/1/tugas/1/kelompok/1/umpan-balik; do
+	j="$(tanya portal lokakelas "$jalur")"
+	harap="302 $login_url?next=$(jq -rn --arg u "$url$jalur" '$u|@uri')"
+	if [ "$j" = "$harap" ] && [ -z "$(isi portal)" ]; then ok "lokakelas GET $jalur tanpa cookie -> ke halaman masuk, tanpa isi"; else tidak "lokakelas GET $jalur tanpa cookie -> '$j' (seharusnya '$harap', tanpa isi)"; fi
+done
+# Mengubah hanya lewat POST: GET-nya bukan rute.
+for jalur in /kelas/1/kelompok/1/pendaftaran /kelas/1/kelompok/1/gabung /kelas/1/kelompok/1/keluar /kelas/1/kelompok/1/anggota /kelas/1/kelompok/1/acak /kelas/1/tugas/1/kelompok/1/nilai /kelas/1/tugas/1/kelompok/1/penyesuaian; do
+	j="$(tanya portal lokakelas "$jalur")"
+	case "$j" in 404*) ok "lokakelas GET $jalur -> 404 (bukan rute)" ;; *) tidak "lokakelas GET $jalur -> '$j' (seharusnya 404)" ;; esac
+done
+
 echo
 echo "smoke: $lulus lulus, $gagal_n gagal, $tunda belum aktif"
 if [ "$gagal_n" -gt 0 ]; then

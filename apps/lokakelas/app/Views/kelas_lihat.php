@@ -117,6 +117,12 @@ $lokal = static fn (?string $utc, string $format): string => $utc === null ? '' 
     <?= view('_tugas_tabel', ['tugas' => $tugas, 'dasar' => '/kelas/' . (int) $kelas['id'], 'kelasId' => (int) $kelas['id'], 'dikirim' => $dikirim, 'jumlahMahasiswa' => count($mahasiswa), 'bolehTambah' => $bolehUbah]) ?>
 <?php endif ?>
 
+<h2 id="kelompok"><?= lang('Kelas.kelompok.judul') ?></h2>
+<div class="kartu" data-kelompok-ringkas>
+    <p><?= lang('Kelas.kelompok.infoStaf') ?></p>
+    <div class="baris-tombol"><a class="tombol tombol-sekunder tombol-kecil" href="/kelas/<?= (int) $kelas['id'] ?>/kelompok"><?= lang('Kelas.kelompok.kelola') ?></a></div>
+</div>
+
 <h2 id="pengumuman"><?= lang('Kelas.pengumuman.judul') ?></h2>
 <div class="kartu" data-pengumuman-ringkas>
     <p><?= lang('Kelas.pengumuman.petunjuk.kelas') ?></p>

@@ -263,6 +263,18 @@ Settled: there are group assignments, and groups are formed by students or by th
 - Membership is history: leaving or being moved closes one row and opens another; nothing is overwritten.
 - No peer assessment.
 
+Settled by the owner on 2026-12-04 ("approve all" of the K4b plan; `DECISIONS.md`), and built as `KONTRAK.md` §29:
+
+- Sets and groups are made by any staff who see the class. A course-level tugas may be a group tugas: each class chooses its own set when it sets its times, and the tugas does not open for a class without a set.
+- Individual ↔ group can be changed only while the tugas has no kiriman; the set a class uses for a tugas only while that class has no kiriman for it.
+- **The members of a group for one tugas are fixed at the group's first kiriman (or first mark).** A member moved afterwards leaves the kiriman and the mark with the old group and its members of that time, and counts in the new group only for tugas not yet handed in. A student who joins a group after its first kiriman, or the class after the lock, is *belum berkelompok* for that tugas until staff place them.
+- A member's mark is the adjusted value if there is one, otherwise the group's. An adjustment is an absolute mark (0 to the maximum) with a required reason.
+- Random grouping takes a group size, spreads the remainder over the groups, and distributes only students who are in no group.
+- The ketua is chosen by staff, or by any member before the lock; a label only.
+- Groups made by staff are named "Kelompok 1, 2, …" and can be renamed by staff; a group made by a student is named by its creator (1–60 characters, unique in the set). An empty group is kept, never deleted.
+- A member sees the names of their own group. While registration is open students see the names and sizes of the groups of the set, never the members of another group.
+- The minimum size is shown to students as a rule and is not enforced by the system; the maximum size and the maximum number of groups are. Staff are not bound by either.
+
 ## 9. Pengumuman
 
 | Topic | Rule |
@@ -381,7 +393,7 @@ One stage per working session, a plan first, and a gate done by the owner in a b
 | K6 | **Presensi** (§10). Manual sheet per pertemuan, *Tandai semua Hadir*, recorded corrections, recap, threshold, export | The lecturer fills one pertemuan on a phone in a short time; another pengajar cannot open the sheet of this class; a correction after the window is possible only for the pengampu and is recorded; the recap matches a count by hand |
 | K7 | **Readiness** (§14). Full cross-class access test, load test of uploads near a deadline, restore of a backup including files, review of the three languages and of the phone layout, maintenance page off | All tests pass; one class uses LokaKelas for one whole pertemuan before all classes do |
 
-The order K3–K6 is settled: materi, tugas (K4 individual, K4b group), pengumuman, presensi. On the owner's order of 2026-12-04 K4b is built in the session of K5, after the announcements and with a plan of its own (`DECISIONS.md`).
+The order K3–K6 is settled: materi, tugas (K4 individual, K4b group), pengumuman, presensi. On the owner's order of 2026-12-04 K4b is built in the session of K5, after the announcements and with a plan of its own (`DECISIONS.md`); it is built on branch `k5-lokakelas` and described in `KONTRAK.md` §29.
 
 **Where K0 stands on 2026-11-29:**
 

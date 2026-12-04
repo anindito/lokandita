@@ -27,7 +27,7 @@ abstract class KelasCase extends TestCase
     protected \mysqli $db;     // lokakelas_test — skema aplikasi yang diuji
 
     /** Tabel LokaKelas, anak lebih dulu (urutan penghapusan mengikuti kunci asing). */
-    protected const TABEL = ['pengumuman_baca', 'pengumuman_lampiran', 'pengumuman', 'nilai', 'kiriman_berkas', 'kiriman', 'perpanjangan', 'tugas_kelas', 'tugas', 'akses_materi', 'materi_versi', 'materi', 'dokumen', 'jadwal_pertemuan', 'pertemuan', 'matkul_tahun', 'log_audit'];
+    protected const TABEL = ['pengumuman_baca', 'pengumuman_lampiran', 'pengumuman', 'nilai_kelompok', 'tugas_anggota', 'nilai', 'kiriman_berkas', 'kiriman', 'perpanjangan', 'tugas_kelas', 'anggota_kelompok', 'kelompok', 'set_kelompok', 'tugas', 'akses_materi', 'materi_versi', 'materi', 'dokumen', 'jadwal_pertemuan', 'pertemuan', 'matkul_tahun', 'log_audit'];
 
     protected function setUp(): void
     {
@@ -216,15 +216,28 @@ abstract class KelasCase extends TestCase
     }
 
     /**
-     * Waktu sebuah tugas untuk satu kelas, ditulis LANGSUNG ke lokakelas_test: hanya dengan begitu
+     * Waktu sebuah tugas untuk satu kelas, ditulis LANGSUNG ke lokakelas_test (untuk tugas kelompok dengan set kelasnya): hanya dengan begitu
      * tes bisa meletakkan tenggat di masa lalu tanpa menunggu. Waktu relatif terhadap sekarang
      * ('-1 hour', '+1 day'); jam MySQL dan jam tes adalah jam host yang sama.
      */
-    protected function bukaTugas(int $tugasId, int $kelasId, string $buka = '-1 day', string $tenggat = '+1 day', ?string $akhir = null): void
+    protected function bukaTugas(int $tugasId, int $kelasId, string $buka = '-1 day', string $tenggat = '+1 day', ?string $akhir = null, ?int $set = null): void
     {
         $t = static fn (?string $rel): string => $rel === null ? 'NULL' : "'" . gmdate('Y-m-d H:i:s', (int) strtotime($rel)) . "'";
-        $this->db->query("INSERT INTO tugas_kelas (tugas_id, class_id, buka_pada, tenggat, batas_akhir, diubah_oleh, diubah_pada) VALUES ({$tugasId}, {$kelasId}, {$t($buka)}, {$t($tenggat)}, {$t($akhir)}, 'tes', UTC_TIMESTAMP())
-            ON DUPLICATE KEY UPDATE buka_pada = VALUES(buka_pada), tenggat = VALUES(tenggat), batas_akhir = VALUES(batas_akhir)");
+        $s = $set === null ? 'NULL' : (string) $set;
+        $this->db->query("INSERT INTO tugas_kelas (tugas_id, class_id, buka_pada, tenggat, batas_akhir, set_kelompok_id, diubah_oleh, diubah_pada) VALUES ({$tugasId}, {$kelasId}, {$t($buka)}, {$t($tenggat)}, {$t($akhir)}, {$s}, 'tes', UTC_TIMESTAMP())
+            ON DUPLICATE KEY UPDATE buka_pada = VALUES(buka_pada), tenggat = VALUES(tenggat), batas_akhir = VALUES(batas_akhir), set_kelompok_id = VALUES(set_kelompok_id)");
+    }
+
+    /**
+     * Membuat satu set kelompok LEWAT APLIKASI sebagai staf $http di kelas $kelasId; mengembalikan id-nya.
+     */
+    protected function buatSet(Http $http, int $kelasId, string $nama = 'Kelompok proyek'): int
+    {
+        $r = $this->kirim($http, "/kelas/{$kelasId}/kelompok", ['nama' => $nama]);
+        $this->assertSame(303, $r->status, 'membuat set kelompok: ' . substr(strip_tags($r->body), 0, 300));
+        $this->assertSame(1, preg_match('#/kelompok/(\d+)\?pesan=setDibuat$#', (string) $r->header('Location'), $m));
+
+        return (int) $m[1];
     }
 
     /** [tanggal, jam] Asia/Jakarta untuk waktu relatif — seperti yang diketik di form. */

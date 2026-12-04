@@ -7,6 +7,7 @@ namespace Tests\Peramban;
 use Lokandita\Auth\Testing\Fixtures;
 use Lokandita\Auth\Testing\Kepala;
 use Lokandita\Auth\Testing\Peramban;
+use Lokandita\Auth\Testing\RosterFixtures;
 use Tests\Support\KelasCase;
 
 /**
@@ -361,5 +362,82 @@ final class HalamanTest extends KelasCase
         $this->assertStringContainsString('50 MB', (string) $besar[1]);
         $this->assertSame([], $p->js('window.__csp'));
         $this->assertSame([], $p->js('window.__galat'));
+    }
+
+    /**
+     * K4b — kelompok dan tugas kelompok: set (staf dan mahasiswa), tugas kelompok dari sisi staf
+     * dan mahasiswa, dalam tiga bahasa, terang dan gelap, sampai 360 px.
+     */
+    public function testHalamanKelompok(): void
+    {
+        $d = $this->dunia();
+        $this->isiLangsung($d['matkulX'], $d['tahun'], 'Topik');
+        $ajar = $this->sebagai($d['pengajarA']);
+        $k    = "/kelas/{$d['kelasXA']}";
+        $mhs  = [$d['mhsA']];
+        foreach (['Bima Nama Yang Cukup Panjang Sekali Untuk Layar Sempit', 'Cici', 'Dodi', 'Eka'] as $nama) {
+            $u = $this->user('mahasiswa', "Mahasiswa {$nama}");
+            RosterFixtures::daftar($this->roster, $d['kelasXA'], (string) $u['id']);
+            $mhs[] = $u;
+        }
+        $set = $this->buatSet($ajar, $d['kelasXA'], 'Kelompok proyek akhir semester ganjil dengan nama set yang panjang');
+        $s   = "{$k}/kelompok/{$set}";
+        $this->assertSame(303, $this->kirim($ajar, "{$s}/grup", ['jumlah' => '3'])->status);
+        $grup = array_map('intval', array_column($this->db->query("SELECT id FROM kelompok WHERE set_id = {$set} ORDER BY id")->fetch_all(MYSQLI_ASSOC), 'id'));
+        $this->assertSame(303, $this->kirim($ajar, "{$s}/grup/{$grup[0]}", ['nama' => 'فريق الصقور — Tim Elang Perkasa Nusantara Jaya Selalu'])->status);
+        foreach ([[0, 0], [1, 0], [2, 1]] as [$i, $g]) {
+            $this->assertSame(303, $this->kirim($ajar, "{$s}/anggota", ['user' => (string) $mhs[$i]['id'], 'grup' => (string) $grup[$g]])->status);
+        }
+        $this->assertSame(303, $this->kirim($ajar, "{$s}/grup/{$grup[0]}/ketua", ['user' => (string) $mhs[0]['id']])->status);
+        [$t, $j] = self::wib('+2 day');
+        $this->assertSame(303, $this->kirim($ajar, "{$s}/pendaftaran", ['tindakan' => 'buka', 'tanggal' => $t, 'jam' => $j, 'min' => '2', 'maks' => '2'])->status);
+        $kosong = $this->buatSet($ajar, $d['kelasXA'], 'Set kosong');
+
+        $tugas = $this->buatTugas($ajar, $k, ['judul' => 'Proyek akhir berkelompok dengan judul yang panjang supaya terlihat di layar sempit', 'mode' => 'KELOMPOK'], true);
+        $this->bukaTugas($tugas, $d['kelasXA'], '-1 day', '+1 day', null, $set);
+        $g = "{$k}/tugas/{$tugas}";
+        $this->assertSame(303, $this->unggahBanyak($this->sebagai($mhs[1]), "{$g}/kiriman", ['teks' => "# Laporan\n\nIsi laporan kelompok.", 'tautan' => 'https://github.com/contoh/proyek-akhir-kelompok-dengan-alamat-yang-sangat-panjang-sekali'], [['Laporan akhir kelompok elang revisi ketiga.pdf', self::pdf()]])->status);
+        $this->assertSame(303, $this->unggah($ajar, "{$g}/kelompok/{$grup[0]}/nilai", ['skor' => '88.5', 'umpan_balik' => 'Bagus. Lengkapi bab tiga.'], 'catatan.pdf', self::pdf())->status);
+        $this->assertSame(303, $this->kirim($ajar, "{$g}/kelompok/{$grup[0]}/penyesuaian", ['user' => (string) $mhs[1]['id'], 'skor' => '70', 'alasan' => 'Tidak ikut presentasi dan tidak mengerjakan bagiannya menurut laporan ketua kelompok'])->status);
+        [$pt, $pj] = self::wib('+3 day');
+        $this->assertSame(303, $this->kirim($ajar, "{$g}/kelompok/{$grup[1]}/perpanjangan", ['tanggal' => $pt, 'jam' => $pj, 'alasan' => 'Anggota sakit'])->status);
+        $this->assertSame(303, $this->kirim($ajar, "{$g}/rilis", ['tindakan' => 'rilis'])->status);
+        $tanpaSet = $this->buatTugas($ajar, $k, ['judul' => 'Tugas kelompok belum ber-set', 'mode' => 'KELOMPOK'], true);
+
+        $this->lihat($d['pengajarA'], [
+            'staf-kelompok-daftar'  => "{$k}/kelompok",
+            'staf-kelompok-set'     => $s,
+            'staf-kelompok-kosong'  => "{$k}/kelompok/{$kosong}",
+            'staf-tugas-kelompok'   => $g,
+            'staf-tugas-tanpa-set'  => "{$k}/tugas/{$tanpaSet}",
+            'staf-kelompok-dinilai' => "{$g}/kelompok/{$grup[0]}",
+            'staf-kelompok-belum'   => "{$g}/kelompok/{$grup[1]}",
+            'staf-tugas-baru-k4b'   => "{$k}/tugas/baru",
+            'staf-kelas-k4b'        => $k,
+        ]);
+        // Mahasiswa: anggota (dengan nilai yang disesuaikan), anggota kelompok lain, dan yang belum berkelompok.
+        $this->lihat($mhs[1], ['mhs-kelompok-daftar' => "{$k}/kelompok", 'mhs-kelompok-set' => $s, 'mhs-tugas-kelompok' => $g, 'mhs-kelas-k4b' => $k]);
+        $this->lihat($mhs[3], ['mhs-tanpa-kelompok-set' => $s, 'mhs-tanpa-kelompok-tugas' => $g]);
+
+        // Mahasiswa di ponsel 360 px: tidak ada tabel, tidak ada yang meluber, tidak ada nama anggota kelompok lain.
+        $p = new Peramban(self::ASAL);
+        $p->ukuran(360, 800);
+        $p->kuki('lokandita_sid', Fixtures::session($this->idn, (string) $mhs[3]['id']));
+        foreach ([$s, "{$k}/kelompok", $g] as $jalur) {
+            $this->assertSame(200, $p->buka($jalur), $jalur);
+            $this->assertLessThanOrEqual(1, $p->js('document.documentElement.scrollWidth - document.documentElement.clientWidth'), "{$jalur}: meluber; yang keluar: " . json_encode($p->js(self::MELUBER)));
+            $this->assertSame(0, $p->js('document.querySelectorAll("main table").length'), "{$jalur}: halaman mahasiswa tidak memakai tabel");
+            $this->assertSame([], $p->js('window.__csp'), $jalur);
+            $this->assertSame([], $p->js('window.__galat'), $jalur);
+            $this->assertFalse($p->js('document.querySelector("main").innerText.includes("Mahasiswa Cici") || document.querySelector("main").innerText.includes("Mahasiswa Ani")'), "{$jalur}: nama anggota kelompok lain tampil");
+        }
+        // Di halaman set: kelompok berbatas 2 yang sudah berisi 2 ditandai penuh; yang berisi 1 bisa dimasuki.
+        $this->assertSame(200, $p->buka($s));
+        $this->assertSame(1, $p->js('document.querySelectorAll("[data-kelompok-lain] [data-penuh]").length'));
+        $this->assertSame(2, $p->js('document.querySelectorAll("[data-kelompok-lain] [data-gabung]").length'));
+        // Bergabung lewat peramban: tombolnya bekerja dengan CSP yang berlaku.
+        $p->js('document.querySelector("[data-kelompok-lain] [data-gabung]").click()');
+        $p->tunggu('document.querySelector("[data-kelompok-saya]") !== null');
+        $this->assertSame(1, (int) $this->db->query("SELECT COUNT(*) AS n FROM anggota_kelompok WHERE user_id = '{$mhs[3]['id']}' AND keluar_pada IS NULL")->fetch_assoc()['n']);
     }
 }

@@ -2,7 +2,8 @@
 /**
  * Versi-versi kiriman satu mahasiswa. Variabel: $versi (Tugas::kirimanMilik, terbaru dulu),
  * $alamatBerkas (awalan alamat berkas: …/kiriman — lalu /{versi}/berkas/{urutan}), $staf (bool:
- * staf melihat alamat tautan; mahasiswa melihat tautannya sendiri juga).
+ * staf melihat alamat tautan; mahasiswa melihat tautannya sendiri juga). Untuk kiriman KELOMPOK:
+ * $orang (id => nama) — pengirim tiap versi ditampilkan.
  */
 use App\Libraries\Berkas\Unggah;
 use App\Libraries\Markdown;
@@ -16,7 +17,8 @@ use Lokandita\Auth\Waktu;
             <?php if ($i === 0): ?><span class="lencana keadaan-buka" data-versi-terakhir><?= lang('Kelas.tugas.versiTerakhir') ?></span><?php endif ?>
             <?php if ((int) $v['terlambat'] === 1): ?><span class="lencana" data-terlambat><?= lang('Kelas.tugas.keadaan.terlambat') ?></span><?php endif ?>
         </p>
-        <p class="redup"><?= lang('Kelas.tugas.dikirimPada') ?> <span class="ltr" data-dikirim-pada><?= esc(Waktu::lokal($v['dikirim_pada'])) ?></span></p>
+        <p class="redup"><?= lang('Kelas.tugas.dikirimPada') ?> <span class="ltr" data-dikirim-pada><?= esc(Waktu::lokal($v['dikirim_pada'])) ?></span>
+            <?php if (isset($orang)): ?> · <?= lang('Kelas.tugas.dikirimOleh') ?> <span data-pengirim><?= esc($orang[$v['user_id']]['nama'] ?? lang('Kelas.akunHilang')) ?></span><?php endif ?></p>
         <?php if ($v['berkas'] !== []): ?>
             <ul data-berkas-kiriman>
                 <?php foreach ($v['berkas'] as $b): ?>
