@@ -2895,3 +2895,50 @@ Weaker than it looks, in addition to the PBO301 list (which applies here too):
 - **Meeting 11, `POINTER`:** `*p` and `&x` used only for a pointer parameter of the student's own function count as `PARAMETER_REF`, not `POINTER`. The statements therefore ask for a pointer variable in `main` (for example `tukar-lewat-pointer`); a student who passes `&a` directly gets half marks for a correct answer.
 - **Meeting 14, files:** programs write and read a file in their working directory, and the tests of one submission share that directory. Statements have the program create the file before reading it; a program that only appends would see the previous test's data.
 - Meetings 9 and 10 have no requirement at all: any correct output passes, with or without an array.
+
+## LokaKelas K4b — tugas kelompok (2026-12-04/05)
+
+Branch `k5-lokakelas`, commits `53ff3cd`, `497458f`, `a003e6f`. **Built and tested; NOT deployed, not merged, not tagged.** The containers still run `461409a` (K4). Built in the K5 session on the owner's order ("Build group tugas in K5 too"); the plan with 12 decisions was answered "approve all" (`DECISIONS.md`). **The branch also carries commits of another session (problem production for PBO301 and DDP101, the meeting-15 seed change); a merge brings them along.**
+
+Built (`SPEC-LOKAKELAS.md` §8; `KONTRAK.md` §29): sets of groups per class; staff create groups, place and move students, name a ketua, divide the unplaced students at random (new groups of a size, or into existing groups); registration by students with a closing time, a maximum size and a maximum number of groups — create, join, leave, choose a ketua; a locked set cannot be changed by students. A tugas has a mode (individual or group) fixed like its form; a group tugas is opened for a class together with a set. One member hands in for the group, versions count per group, every member sees the kiriman and who sent it. The members are frozen per tugas at the group's first kiriman or mark. A group mark goes to every frozen member; a member's mark can be adjusted with a reason and is then not overwritten by a later group mark. Extension per group. CSV with group, group mark and adjustment reason; ZIP named by group. `/data-saya` holds the membership history and the adjustment.
+
+Evidence (all on `a003e6f`, working tree clean; each run was started only after a count-only check showed no LokaKode submission, no running exam and no LokaKelas kiriman for 30 minutes):
+
+- `infra/tes.sh lokakelas` → `OK (122 tests, 39925 assertions)`, `tes lokakelas: LULUS` (115 in K5). New: `tests/Kelompok/KelompokTest.php` (5: three form a group, the fourth is refused, a locked set cannot be left; two students race for the last place, exactly one gets it, three rounds; random division; one member hands in, all see mark and adjustment, move, extension, CSV, ZIP; individual tugas unchanged and `/data-saya`), 20 routes in `MatriksAksesTest`, `LingkupKelasTest::testKelompokKelasLainDijawabSepertiTidakAdaDiSetiapRute`, `HalamanTest::testHalamanKelompok` (id/en/ar, light/dark, 360/390/768 and wider).
+- `infra/tes.sh auth` → `OK (136 tests, 3180 assertions)`, `LULUS`; `lokaujian` → `OK (127 tests, 14445 assertions)`, `LULUS`; `portal` → `OK (104 tests, 15000 assertions)`, `LULUS`; `lokakode` → `OK (269 tests, 16512 assertions)`, `LULUS` (16857 in the K5 entry: the other session changed the seed test in between).
+- **`infra/tes.sh judge` → `262 passed in 1247.97s`, `tes judge: LULUS`** (04:06–04:27 WIB, 0 production submissions during the run). This is the rerun the K5 entry asked for: the sweeper test passes when no production job container exists. **The cause named there is not fixed:** the sweeper takes every container with the judge label, so the judge suite must not run while students submit.
+- No code outside `apps/lokakelas` changed by this stage. Outside it: `KONTRAK.md`, `SPEC-LOKAKELAS.md`, `DECISIONS.md`, `infra/smoke.sh` (check 37), `infra/uji-restore.sh` (table list), this file. Portal and `packages/lokandita-auth` are untouched.
+
+Failures on the way:
+
+- **A real bug, found by the first test run (6 of 122 failed):** `Roster::mahasiswaAktif` answers for staff only; for a student it returned nothing, so a student's group always looked empty — no student could hand in a group tugas, and a full group accepted a fourth member. Fixed with `Roster::aktifDiKelas` (a student gets the active students only of a class they are actively enrolled in), used in the four student paths. **The commit `53ff3cd` was pushed with this bug, marked as untested.**
+- A hand-in by two members at the same instant before the group's first kiriman could end in a deadlock error; the hand-in now retries on 1213 as on 1062. Found by reading; **no test of its own.**
+- Two faults of the tests themselves: the race test read the cookies before fetching the CSRF token; the browser test logged in as an account with a 54-character name.
+- **Seen there, not fixed (shared package):** an account name of that length wraps the page header to two lines at 768 px.
+- The first quiet window (21:45 WIB) was missed because the session was paused; the suites ran between 02:21 and 04:27 WIB.
+
+Choices of mine the owner may overrule (`DECISIONS.md`, e, g, j): the minimum group size is shown, not enforced; a student sees the reason for an adjustment of their own mark after release; a student who moves class after their old group handed in a course-level tugas has no group for that tugas in the new class.
+
+Not done, not verified:
+
+- **Nothing of K4b (or K5) runs in production.** Smoke checks 36 and 37 were not run; they fail until the deploy. The migration `2026-12-04-000002` has run only on `lokakelas_test`.
+- Pages seen in headless Chromium only; the Arabic texts were not read by a speaker.
+- No test with a class of realistic size (a set with 40 students and 10 groups) and none for a group ZIP of real file sizes.
+
+Found on the way, not touched:
+
+- **A third LokaKode submission is `MENUNGGU`:** a student's graded C++ submission from about 01:51 WIB on 2026-12-05, before any test run of this session. A later submission was judged and the worker runs. With the two of 2026-11-24 that makes three.
+- K4's leftovers are as they were: gate never run; the restore test has not seen a kiriman file (only the table list grew by the five group tables); `coba-badan` still stopped.
+
+Owner's gate for K4b (after a deploy at a quiet time: quiet check, `cek-env`, backup, `sidik-tetap.sh` before and after, `deploy.sh` for all components, smoke, `tes-infra`, backup, `uji-restore`):
+
+1. As a dosen: make a set in a class, open registration with a maximum of 3 and a closing time.
+2. As three students: one creates a group, two join; a fourth is refused. After the closing time nobody can leave.
+3. As the dosen: divide the remaining students at random; move one student by hand.
+4. Make a group tugas, open it for the class with that set. As one member: hand in. As another member: the kiriman and its sender are visible; hand in a second version.
+5. As the dosen: mark the group, adjust one member with a reason, release. Each member sees their mark; the adjusted one sees the reason. CSV and ZIP carry the group names.
+6. As a student of another class: the set, the group and the tugas say "tidak ditemukan".
+7. On a phone, in Indonesian and Arabic, light and dark: the set page and the group tugas.
+8. Say when the branch may be merged and tagged, and what to do with the other session's commits on it.
+
+Next: the owner's word on deploy, merge and tag. K6 not started.
