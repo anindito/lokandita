@@ -2747,3 +2747,211 @@ Next: the owner's word on the deploy, then the gate. K5 not started.
 - LokaKelas stays in maintenance.
 
 Next: K5 in a fresh session. Not started.
+
+## LokaKelas K5 — pengumuman (2026-12-04)
+
+Branch `k5-lokakelas`, on top of `main` (`874ccc8`). **Built and tested; NOT deployed, not merged, not tagged. One of the six suites did not pass (judge, 1 of 262 — see below), so K5 is not reported as done.** The containers still run `461409a` (K4). The host stays behind the maintenance page.
+
+Owner's answer to the plan: "do tugas on k5, aprrove everything else", and to the question what that meant: "Build group tugas in K5 too" (`DECISIONS.md`). So: no Portal badge in K5 (K7), all 21 behaviours as recommended, and **group tugas (§8, K4b) follow in this same session with a plan of their own — this breaks "one stage per session" on the owner's order.** This entry covers the announcements only; no group code exists.
+
+Built (`SPEC-LOKAKELAS.md` §9; `KONTRAK.md` §28): announcements for all classes of a course, one class, or one pertemuan of a class; Markdown; up to 5 attachments of 50 MB (one file per request); draft, publish now, schedule, back to draft, archive, restore — no delete; pin (at most 3 per class and 3 per course); edit in any status with the earlier title and text in the audit log and "Diubah" for students; "read" recorded when a mahasiswa opens the page or an attachment, first time kept; staff see "X of Y" per class and the names of who has not read; badge for unread announcements in the LokaKelas navigation and on each class card; badge on the class card for tugas that are open and not handed in; `/data-saya` (`pengumuman_dibaca`, `pengumuman_dibuat`); texts in `id`, `en`, `ar`. The year copy copies no announcement and is not blocked by one. 19 new routes, three new tables (migration `2026-12-04-000001`).
+
+Evidence (all on the working tree that this commit holds):
+
+- `infra/tes.sh lokakelas` → `OK (115 tests, 32266 assertions)`, `tes lokakelas: LULUS` (105 tests in K4). New: `tests/Pengumuman/PengumumanTest.php` (7), one test each in `LingkupKelasTest` (an announcement of class XB, of a pertemuan of XB, of class YA and of course Y: seven addresses each, through four base addresses, as pengajar of XA, mahasiswa of XA and a dosen without a class → the same `404` as a missing one, or `403` by filter; nothing in lists, `/beranda`, the class page, `/data-saya` and its export; no badge; no row written; then the shared course announcement — badge and "X of Y" per class; then a moved student), `SalinTest` (nothing copied, nothing blocked) and `HalamanTest` (three languages, light and dark, 1280/768/390/360 px; a student at 360 px; the size check before upload), and 19 rows in `MatriksAksesTest`.
+- `infra/tes.sh auth` → `OK (136 tests, 3180 assertions)`, `LULUS`; `lokaujian` → `OK (127 tests, 14445 assertions)`, `LULUS`; `portal` → `OK (104 tests, 15000 assertions)`, `LULUS`; `lokakode` → `OK (269 tests, 16857 assertions)`, `LULUS`.
+- **`infra/tes.sh judge` → `1 failed, 261 passed in 1908.81s`, `tes judge: GAGAL`.** See "Failures".
+- **Nothing outside LokaKelas changed in code:** `git status --short apps/portal packages apps/auth apps/lokakode apps/lokaujian judge` lists nothing. Outside `apps/lokakelas`: `KONTRAK.md`, `SPEC-LOKAKELAS.md`, `DECISIONS.md`, `infra/smoke.sh`, `infra/uji-restore.sh` and this file. `infra/sidik-tetap.sh` is expected to show no difference at the deploy.
+- `bash -n infra/smoke.sh` and `bash -n infra/uji-restore.sh` pass. Check 36 is new (three tables; nine announcement addresses without a cookie lead to login without content; six addresses that must not be `GET` routes → `404`). **It was not run: it fails in production until K5 is deployed.**
+
+Failures on the way:
+
+- **Judge suite: `tests/test_worker.py::test_penyapu_membuang_kontainer_judge_kedaluwarsa_dan_tidak_menyentuh_yang_lain` failed** (`assert 17 == (18 - 5)`). K5 changes no judge file. What was seen: the test's sweeper, run "as if 10 minutes from now", removed 5 containers instead of its own 1 — four named `judge-<hex>`, the names of job containers — and the container count had dropped by 1 only. **During the judge run (08:50–09:22 WIB) students were using LokaKode: 13 production submissions in that window, 33 in 150 minutes.** The likely cause, not proven: the sweeper filters by label only, not by instance, so with the clock moved 10 minutes ahead it also took job containers of the production worker. All 13 submissions of the window are `DINILAI` (5 AC, 3 WA, 5 CE; longest wait 38 s; no `MENUNGGU` besides the two old ones), so **no harm to a student's submission is visible — but a verdict produced after a container was removed under it cannot be ruled out from counts alone.** The suite was **not rerun**: rerunning it while students submit repeats the risk. It must be rerun at a quiet time before K5 counts as done.
+- **The six suites were run on a Friday morning while students worked** (load average 8 during the run). That was my mistake: the quiet check belongs before a full test run, not only before a deploy.
+- A real layout bug, found by the browser test: the staff announcement page was 45 px wider than a 360 px phone (a screen-reader-only heading inside the scrolling attachment table). Fixed; the heading is a visible "Status".
+- First runs of the new tests: 4 failures in the tests themselves (a badge expected on `/data-saya`, which has no LokaKelas navigation; a late tugas made without `terima_terlambat`; the export's JSON read under a wrong key; the export's own audit row counted as "data changed"), and one false alarm of the scroll check on the deliberately clipped screen-reader text of the badge.
+
+Not done, not verified:
+
+- **Nothing of K5 runs in production.** No real request, no smoke check 36, no backup or restore with an announcement attachment.
+- **No badge on `/data-saya`:** that page is the shared package's and has no LokaKelas navigation (`DECISIONS.md`, choice (h)).
+- The pages were seen in headless Chromium only; no real phone. The Arabic texts were not read by a speaker.
+- Two simultaneous pins of the last free place are guarded by row locks but have no test of their own.
+- An attachment of 50 MB was not sent through the real edge; the limit is tested with small files and the browser's size check.
+
+K4's leftovers, and whether K5 touches them:
+
+- **K4's gate was never run; production holds no tugas.** Touched indirectly: the tugas badge shows what K4's acceptance rule says. The rule itself is unchanged.
+- **The restore test has not seen a kiriman file.** Not closed: only the table list of `infra/uji-restore.sh` gained the three announcement tables.
+- **The stopped container `coba-badan`:** still there, not touched.
+- **Two LokaKode submissions `MENUNGGU` since 2026-11-24:** still there, not touched.
+
+Owner's gate for K5 (after a deploy):
+
+1. Say when the judge suite may be rerun (a quiet time), and when K5 may be deployed: quiet check, `cek-env`, backup, `sidik-tetap.sh` before and after, `deploy.sh` for all components, smoke, `tes-infra`, backup, `uji-restore`.
+2. As a dosen: write an announcement for one class with a PDF attached; publish it. Write one for all classes of the course; schedule it a few minutes ahead. Write one for a pertemuan.
+3. As a student of that class: the badge shows the number; the scheduled one appears by itself at its time; open one → the badge goes down; open the last → the badge is gone. The pertemuan announcement stands under its pertemuan.
+4. As a student of another class of the same course: the class announcement is in no list and its address says "tidak ditemukan"; the course announcement is there.
+5. As the dosen: "X of Y" and the names of who has not read. Edit the published announcement → the student sees "Diubah"; the earlier text is in `/audit` (superadmin).
+6. Pin one → it stands first. Archive one → gone for students, still listed for staff.
+7. On a phone, in Indonesian and Arabic, light and dark: the list and one announcement.
+8. On the class list of a student: the badge for a tugas that is open and not handed in (needs a tugas — K4's gate).
+9. Say when the branch may be merged and tagged.
+
+Next: the plan for group tugas (§8), given separately, and the owner's word on the judge rerun. K6 not started.
+
+## Operation — pre-generation of PBO301 meetings 1–7 (2026-12-04)
+
+Task from the owner, outside the stages: instances for every `AKTIF` student of 6A–6D, first for meetings 1–5 (2026-12-01), widened by the owner to 1–7. No code changed, nothing deployed.
+
+- **How it was triggered.** No command does pre-generation; the only existing way is the "siapkan" button (`Jendela::siapkan` → `Instans::siapkan`), and the agent has no account. On the owner's choice ("Claude, panggilan langsung") `Instans::siapkan` was called by a one-off script fed to `php` inside the `lokakode` container, as the superadmin account, for the 12 pairs meeting 5, 6, 7 × 6A–6D. No file was added to the repository. 12 audit rows `instans.disiapkan` with `lewat: cli`. The script checked `published_at` as the button does; all seven meetings were published by the owner beforehand.
+- **Two attempts failed before anything was written:** a wrong account status value in the agent's lookup, then the framework's console boot needing `ENVIRONMENT` defined.
+- **What was already there.** Meetings 1–4 were complete (13,184 instances, made 2–3 Dec through the panel, not by the agent) and were skipped.
+- **Result, read back from production:**
+
+| Meeting | Expected | Existed before | Made in this run | Failed | Missing |
+|---|---|---|---|---|---|
+| 1–4 (each) | 3,296 | 3,296 | 0 | 0 | 0 |
+| 5 | 3,296 | 0 | 3,296 | 0 | 0 |
+| 6 | 3,296 | 0 | 3,296 | 0 | 0 |
+| 7 | 3,296 | 0 | 3,296 | 0 | 0 |
+| Total | 23,072 | 13,184 | 9,888 | 0 | 0 |
+
+  32 approved problems × 103 students per meeting. No generator failed. Every instance is of the version now attached to its meeting and holds 12 tests (0 deviations).
+- **Measured.** 9,888 `GENERATE` jobs, all priority `low`, 06:53:40–11:41:36 WIB: 4 h 48 min, **0.57 instances per second** at `JUDGE_CONCURRENCY=4`, slower than the 0.64–0.68 of the earlier idle runs and than the agent's first estimate (finish 11:00–11:15). During the run students made 99 `SUBMIT` and 91 `RUN`: average wait before judging 1.4 s, longest 10 s, none failed. The 20-minute delay of 2026-11-23 did not recur at this load (about 190 student jobs in five hours; that day had 100–170 submissions per quarter hour).
+- **Not touched:** `INSTANCE_SECRET`, judge limits, approvals (224 versions `APPROVED` before and after), publishing, class windows (meetings 5–7 have none). After the run: both queues 0, 0 unfinished jobs, worker heartbeat alive on `461409a`.
+- **Not verified:** no student opened a meeting 5–7 problem; the instances are proven by counts and by the test count per instance, not by a judged submission.
+
+## Problem production — PBO301 meetings 9–15 and DDP101 meetings 9–15 (2026-12-04)
+
+Task from the owner, outside the stages: "generate soal" for PBO301 (7 and 8 untouched; 9–14 new; 15 a UAS review compiled from 7–14), then the same for DDP101 (9–14 new; 15 a UAS review). Method of stage 13: `buat-…py`, `cek-…py`, `periksa.py` must end "32 dari 32 soal lulus", `soal:impor`, review sheet, one commit per meeting. Everything is left `PENDING_REVIEW`; nothing was approved, attached, published or opened by the agent.
+
+**How it was made.** Each meeting was written by a separate sub-agent of this session from one written brief (conventions of the meeting 7 files, allowed concepts read from production, the detection facts below); the session's main agent checked the file shape, imported and committed. Checks on the judge were serialised with a lock so that only one ran at a time. Imports waited for ten minutes without a student submission.
+
+**Detection facts confirmed on the real analyser before writing** (26 probe programs through `kotak.analisis_banyak`, output in the session):
+
+- A class whose methods are all pure virtual and that has no data member is `INTERFACE`; with a data member, a constructor, a static member or one concrete method it is only `ABSTRACT_CLASS`. A class whose only pure virtual member is its destructor is not seen as abstract.
+- `pair` is `STL_CONTAINER`. `std::function`, `stringstream`, `initializer_list`, `noexcept`, `swap`, `min`, `max` are not counted.
+- `operator=` alone is `COPY_SEMANTICS`, not `OPERATOR_OVERLOAD`. Overloaded operators also report `OVERLOAD_FUNGSI`.
+- A specialisation counts the same as a primary template. Unqualified `move(…)` is not `COPY_SEMANTICS`.
+- A pointer parameter of one's own function (`*p`, `&x` at the call) is `PARAMETER_REF`, not `POINTER`. `NULL` and `0` are not `MODERN_CPP`; `nullptr` is.
+- A struct member whose type is another *named* struct is `KOMPOSISI_AGREGASI`; an unnamed `typedef struct { … } T;` is not.
+- `catch (const exception &e)` is not `REFERENSI`.
+- A judged program can create and read back a file in its working directory; `/tmp` is not writable. All tests of one problem run in the same directory.
+
+### PBO301
+
+| Meeting | Topic | `periksa.py` | Quoted examples | Required in the student's code | Import | Commit |
+|---|---|---|---|---|---|---|
+| 9 | Abstract Class | 32 of 32, first run | 41 | `CLASS_OBJECT`, `INHERITANCE`, `ABSTRACT_CLASS` (32) | 32 accepted, 0 rejected | `1a4e097` |
+| 10 | Interface | 32 of 32, first run | 52 | `CLASS_OBJECT`, `INHERITANCE`, `INTERFACE` (32) | 32 accepted, 0 rejected | `e97925b` |
+| 11 | Operator Overloading | 32 of 32, first run | 39 | `CLASS_OBJECT`, `OPERATOR_OVERLOAD` (32) | 32 accepted, 0 rejected | `0122cfd` |
+| 12 | Templates 1 | 32 of 32, first run | 51 | `TEMPLATE_FUNGSI` (14), `CLASS_OBJECT` + `TEMPLATE_CLASS` (17), all three (1) | 32 accepted, 0 rejected | `2668eea` |
+| 13 | Templates 2, STL | 32 of 32, first run | 44 | by problem: templates (12), STL container / algorithm (14), `CLASS_OBJECT` + `SMART_POINTER` (6) | 32 accepted, 0 rejected | `caeb31c` |
+| 14 | Exception Handling Lanjut | 32 of 32, first run | 42 | `EXCEPTION` (11), `CLASS_OBJECT` + `INHERITANCE` + `EXCEPTION` (21) | 32 accepted, 0 rejected | `f138469` |
+| 15 | Review UAS | 32 of 32, first run | 42 | as in the source problem | 32 accepted, 0 rejected | `d149eb1` |
+
+- Read back from production after each import: 32 versions `PENDING_REVIEW` (8 / 8 / 6 / 6 / 4), 0 rows in `meeting_problems`, meeting not published.
+- **Meeting 15** holds 32 *copies*: 4 from meeting 7, 5 from each of 9–12, 4 from each of 13 and 14 (`buat-pbo301-pertemuan-15.py`, list `PILIH`). A problem can be attached to one meeting only, so each copy is a problem of its own in meeting 15 with the same slug; its version is new, so every student gets other data than in the source meeting. The only change is a first line naming the source meeting. Its `cek` file takes `JAWAB` and `CONTOH` from the source meetings' files.
+- **Meeting 15 was changed in production** (owner: "lakukan"): `enabled` 0 → 1 and title "Sequence Diagram, Use Case, Studi Kasus" → "Review UAS — Kompilasi Pertemuan 7–14", one audit row `pertemuan.diubah` with `lewat: cli`. `benih.json`, `docs/PETA-KONSEP.md` and `BenihKurikulumTest` follow in `8e24383` (`infra/tes.sh lokakode --filter BenihKurikulum` → `OK (4 tests, 120 assertions)`). **Until `lokakode` is deployed again, `benih:kurikulum --jalankan` in the running container would write the old titles back.**
+- Students during the imports (19:14–22:20 WIB, students were submitting all evening): longest wait of a `RUN` 28 s, of a `SUBMIT` 16 s.
+
+Weaker than it looks, for all seven meetings:
+
+- **Nobody but the writing agents has read these statements in any language.** English and Arabic carry the machine-translation badge; the Arabic technical vocabulary is the agents' choice.
+- **Every requirement is "the construct exists somewhere".** A dummy abstract class, interface, operator, template, `vector`, `unique_ptr` or `try` next to code that solves the problem with `if` earns full marks. What the statements prescribe beyond that (calls through the interface, `dynamic_cast`, specialisation, strong guarantee, RAII, the growth rule of a container) is not checked. The agents' reports list, per meeting, which lessons are invisible in the output.
+- **The reverse trap at meeting 10:** an "interface" to which a student adds a constructor, a data member or one helper method is no longer `INTERFACE`, and a correct answer then gets half marks.
+- The separate Python calculation of each problem was written by the same agent as its reference solution: a second implementation, not a second reader.
+- Many `mudah_sekali` problems have few distinct inputs; hard-coding is possible. Rare branches of some hard problems are hit only by chance in the hidden tests.
+- Memory errors (leaks, a missing virtual destructor) are invisible unless a destructor prints.
+- Meeting 14 `evaluator-ekspresi` demands that a syntax error anywhere takes priority over a division by zero earlier in the line; the statement says so, a single-pass evaluator fails.
+- `CONCEPT_NOT_MET` has still not been exercised with a real student submission.
+
+Interruptions: the account's usage limit stopped the work twice (about 12:30–19:00 and 21:45–22:10 WIB); the sub-agents were resumed from their transcripts. One import chain hung for about 20 minutes on a mistake of the agent's (a wait command that matched itself); nothing was imported partially.
+
+### DDP101
+
+Same method, with a DDP101 addendum to the brief (beginner level, no base list of concepts). Required concepts by the owner's decision: none at meetings 9 and 10, from meeting 11 on.
+
+| Meeting | Topic | `periksa.py` | Quoted examples | Required in the student's code | Import | Commit |
+|---|---|---|---|---|---|---|
+| 9 | Array satu dimensi | 32 of 32, first run | 44 | none | 32 accepted, 0 rejected | `b4edf94` |
+| 10 | Array multidimensi | 32 of 32, first run | 42 | none | 32 accepted, 0 rejected | `49bc312` |
+| 11 | Pointer dan memori dinamis | 32 of 32, first run | 34 | `POINTER` (18), `MEMORI_DINAMIS` (13), both (1) | 32 accepted, 0 rejected | `1ff78e8` |
+| 12 | Struct, union, typedef | 32 of 32, first run | 38 | `STRUCT` (32) | 32 accepted, 0 rejected | `1a2a140` |
+| 13 | Pengenalan OOP | 32 of 32, first run | 39 | `CLASS_OBJECT` (32) | 32 accepted, 0 rejected | `bd63c2a` |
+| 14 | File handling dan exception | 32 of 32, second run (first: 30; two reference solutions printed a prefix before the function threw) | 42 | `FILE_IO` (14), `EXCEPTION` (14), both (4) | 32 accepted, 0 rejected | `d066ff6` |
+| 15 | Review UAS | 32 of 32, first run | 33 | as in the source problem (22 with, 10 without) | 32 accepted, 0 rejected | `13e1192` |
+
+- Read back from production after the last import: for each of meetings 9–15, 32 problems, 32 versions `PENDING_REVIEW`, 0 rows in `meeting_problems`, meeting not published.
+- **Meeting 15** holds 32 copies: 5 from each of 9, 10, 13, 14 and 6 from each of 11, 12 (`buat-ddp101-pertemuan-15.py`, list `PILIH`), made the same way as for PBO301.
+- **Meeting 15 was changed in production:** `enabled` 0 → 1, title → "Review UAS — Kompilasi Pertemuan 9–14", one audit row `pertemuan.diubah` with `lewat: cli`. The owner said "pertemuan 15 adalah pertemuan review uas"; enabling and renaming it was the agent's reading of that, by analogy with PBO301, and was reported to him. Seed, concept map and seed test are in `8e24383`; the same deploy caveat applies.
+- **The imports ran 02:01–02:28 WIB on 2026-12-05.** From 22:20 the script waited for ten minutes without a student submission and gave up five times (40 minutes each) before it got them. The quiet check counts `SUBMIT` only: during the imports 2–5 student `RUN` jobs per meeting waited up to 30 s.
+
+Weaker than it looks, in addition to the PBO301 list (which applies here too):
+
+- **Meeting 13 has no constructors.** `CONSTRUCTOR_DESTRUCTOR` is not in DDP101's allowed concepts in production, so every class is filled through setter methods. If the syllabus wants constructors at meeting 13, the concept must be added to the meeting and the problems revised. Owner's decision, open.
+- **Meeting 12 avoids a named struct inside a struct.** The analyser reports that as `KOMPOSISI_AGREGASI`, which DDP101 does not allow; the reference solutions use `typedef struct {…} T;` for the inner type. A student who writes the natural nested struct is not penalised (the list limits reference solutions only), but the statements steer towards the workaround. Owner's decision, open.
+- **Meeting 11, `POINTER`:** `*p` and `&x` used only for a pointer parameter of the student's own function count as `PARAMETER_REF`, not `POINTER`. The statements therefore ask for a pointer variable in `main` (for example `tukar-lewat-pointer`); a student who passes `&a` directly gets half marks for a correct answer.
+- **Meeting 14, files:** programs write and read a file in their working directory, and the tests of one submission share that directory. Statements have the program create the file before reading it; a program that only appends would see the previous test's data.
+- Meetings 9 and 10 have no requirement at all: any correct output passes, with or without an array.
+
+## LokaKelas K4b — tugas kelompok (2026-12-04/05)
+
+Branch `k5-lokakelas`, commits `53ff3cd`, `497458f`, `a003e6f`. **Built and tested; NOT deployed, not merged, not tagged.** The containers still run `461409a` (K4). Built in the K5 session on the owner's order ("Build group tugas in K5 too"); the plan with 12 decisions was answered "approve all" (`DECISIONS.md`). **The branch also carries commits of another session (problem production for PBO301 and DDP101, the meeting-15 seed change); a merge brings them along.**
+
+Built (`SPEC-LOKAKELAS.md` §8; `KONTRAK.md` §29): sets of groups per class; staff create groups, place and move students, name a ketua, divide the unplaced students at random (new groups of a size, or into existing groups); registration by students with a closing time, a maximum size and a maximum number of groups — create, join, leave, choose a ketua; a locked set cannot be changed by students. A tugas has a mode (individual or group) fixed like its form; a group tugas is opened for a class together with a set. One member hands in for the group, versions count per group, every member sees the kiriman and who sent it. The members are frozen per tugas at the group's first kiriman or mark. A group mark goes to every frozen member; a member's mark can be adjusted with a reason and is then not overwritten by a later group mark. Extension per group. CSV with group, group mark and adjustment reason; ZIP named by group. `/data-saya` holds the membership history and the adjustment.
+
+Evidence (all on `a003e6f`, working tree clean; each run was started only after a count-only check showed no LokaKode submission, no running exam and no LokaKelas kiriman for 30 minutes):
+
+- `infra/tes.sh lokakelas` → `OK (122 tests, 39925 assertions)`, `tes lokakelas: LULUS` (115 in K5). New: `tests/Kelompok/KelompokTest.php` (5: three form a group, the fourth is refused, a locked set cannot be left; two students race for the last place, exactly one gets it, three rounds; random division; one member hands in, all see mark and adjustment, move, extension, CSV, ZIP; individual tugas unchanged and `/data-saya`), 20 routes in `MatriksAksesTest`, `LingkupKelasTest::testKelompokKelasLainDijawabSepertiTidakAdaDiSetiapRute`, `HalamanTest::testHalamanKelompok` (id/en/ar, light/dark, 360/390/768 and wider).
+- `infra/tes.sh auth` → `OK (136 tests, 3180 assertions)`, `LULUS`; `lokaujian` → `OK (127 tests, 14445 assertions)`, `LULUS`; `portal` → `OK (104 tests, 15000 assertions)`, `LULUS`; `lokakode` → `OK (269 tests, 16512 assertions)`, `LULUS` (16857 in the K5 entry: the other session changed the seed test in between).
+- **`infra/tes.sh judge` → `262 passed in 1247.97s`, `tes judge: LULUS`** (04:06–04:27 WIB, 0 production submissions during the run). This is the rerun the K5 entry asked for: the sweeper test passes when no production job container exists. **The cause named there is not fixed:** the sweeper takes every container with the judge label, so the judge suite must not run while students submit.
+- No code outside `apps/lokakelas` changed by this stage. Outside it: `KONTRAK.md`, `SPEC-LOKAKELAS.md`, `DECISIONS.md`, `infra/smoke.sh` (check 37), `infra/uji-restore.sh` (table list), this file. Portal and `packages/lokandita-auth` are untouched.
+
+Failures on the way:
+
+- **A real bug, found by the first test run (6 of 122 failed):** `Roster::mahasiswaAktif` answers for staff only; for a student it returned nothing, so a student's group always looked empty — no student could hand in a group tugas, and a full group accepted a fourth member. Fixed with `Roster::aktifDiKelas` (a student gets the active students only of a class they are actively enrolled in), used in the four student paths. **The commit `53ff3cd` was pushed with this bug, marked as untested.**
+- A hand-in by two members at the same instant before the group's first kiriman could end in a deadlock error; the hand-in now retries on 1213 as on 1062. Found by reading; **no test of its own.**
+- Two faults of the tests themselves: the race test read the cookies before fetching the CSRF token; the browser test logged in as an account with a 54-character name.
+- **Seen there, not fixed (shared package):** an account name of that length wraps the page header to two lines at 768 px.
+- The first quiet window (21:45 WIB) was missed because the session was paused; the suites ran between 02:21 and 04:27 WIB.
+
+Choices of mine the owner may overrule (`DECISIONS.md`, e, g, j): the minimum group size is shown, not enforced; a student sees the reason for an adjustment of their own mark after release; a student who moves class after their old group handed in a course-level tugas has no group for that tugas in the new class.
+
+Not done, not verified:
+
+- **Nothing of K4b (or K5) runs in production.** Smoke checks 36 and 37 were not run; they fail until the deploy. The migration `2026-12-04-000002` has run only on `lokakelas_test`.
+- Pages seen in headless Chromium only; the Arabic texts were not read by a speaker.
+- No test with a class of realistic size (a set with 40 students and 10 groups) and none for a group ZIP of real file sizes.
+
+Found on the way, not touched:
+
+- **A third LokaKode submission is `MENUNGGU`:** a student's graded C++ submission from about 01:51 WIB on 2026-12-05, before any test run of this session. A later submission was judged and the worker runs. With the two of 2026-11-24 that makes three.
+- K4's leftovers are as they were: gate never run; the restore test has not seen a kiriman file (only the table list grew by the five group tables); `coba-badan` still stopped.
+
+Owner's gate for K4b (after a deploy at a quiet time: quiet check, `cek-env`, backup, `sidik-tetap.sh` before and after, `deploy.sh` for all components, smoke, `tes-infra`, backup, `uji-restore`):
+
+1. As a dosen: make a set in a class, open registration with a maximum of 3 and a closing time.
+2. As three students: one creates a group, two join; a fourth is refused. After the closing time nobody can leave.
+3. As the dosen: divide the remaining students at random; move one student by hand.
+4. Make a group tugas, open it for the class with that set. As one member: hand in. As another member: the kiriman and its sender are visible; hand in a second version.
+5. As the dosen: mark the group, adjust one member with a reason, release. Each member sees their mark; the adjusted one sees the reason. CSV and ZIP carry the group names.
+6. As a student of another class: the set, the group and the tugas say "tidak ditemukan".
+7. On a phone, in Indonesian and Arabic, light and dark: the set page and the group tugas.
+8. Say when the branch may be merged and tagged, and what to do with the other session's commits on it.
+
+Next: the owner's word on deploy, merge and tag. K6 not started.
+
+**2026-12-05 — K5 and K4b deployed, merged and tagged on the owner's word ("1 do it").** Commit `8b59e69`, 06:28–06:30 WIB (Saturday). The owner's other answers: the other session's commits on the branch go along ("can you ignore?"); the three choices e, g, j stay ("its okay"); the waiting submission is to be looked into and settled ("please do and settle"). **The owner's gate steps for K5 and K4b were not run; nothing behind login has been seen in production.**
+
+- Quiet check 06:28 WIB (counts only): 0 LokaKode submissions, 0 LokaKelas kiriman in 60 minutes, 0 exam attempts in progress. `infra/cek-env.sh` → `cek-env: LULUS`; `infra/backup.sh` → `backup SELESAI`.
+- `infra/deploy.sh` infra, lokakelas, auth, lokakode, portal, lokaujian (with its scheduler), judge: each verified `8b59e69b…`.
+- **`infra/sidik-tetap.sh` before and after differ in one line, as expected:** `lokakode: 2494 berkas` → `2495 berkas`. This branch changes LokaKode: the new command below and the other session's `benih.json` (meeting 15 as UAS review, owner's decision of 2026-12-04; the deploy does not run the seed). The other 73 lines are the same.
+- `infra/smoke.sh` → `214 lulus, 0 gagal, 0 belum aktif`, `smoke: LULUS`; checks 36 (announcements) and 37 (group tugas: five tables, four columns, the unique key, no student in two groups of a set, five addresses without a cookie lead to login without content, seven addresses are not `GET` routes) pass. `infra/tes-infra.sh` → `131 lulus, 0 gagal`.
+- `infra/backup.sh` after → `backup SELESAI`; `infra/uji-restore.sh` → `LULUS — 98 skema/tabel pulih dan sama dengan yang hidup; 12 berkas foto, 3 berkas gambar soal dan 4 berkas LokaKelas pulih` (90 after K4: three announcement and five group tables).
+- `lokakelas.lokandita.com` stays behind the maintenance page (gate permit present), as before.
+
+**The waiting LokaKode submissions — looked into and settled.** Nothing was lost. All three (two of 2026-11-24, one of 2026-12-05 01:51 WIB) had a judge job `DONE` with verdict `AC`, finished 11–12 seconds after the hand-in. LokaKode copies a judge result onto the submission only when that student next opens LokaKode or a staff member opens an analytics page (`Penilaian::selesaikan`); neither had happened. New: `spark kiriman:selesaikan` (`8b59e69`), which calls that same code for every such submission and prints counts only; test `PenilaianTest::testPerintahMenyelesaikanKirimanYangTidakDijemput`; `infra/tes.sh lokakode` → `OK (270 tests, 16521 assertions)`, `LULUS`. In production: `kiriman:selesaikan: 3 kiriman diselesaikan; 0 masih MENUNGGU`; submissions `MENUNGGU 3 / DINILAI 6302` → `DINILAI 6305`; the three are `AC` 10/10; `problem_scores` 4082 → 4083 rows; the sum of `meeting_scores` did not change. **Not closed: it will happen again** whenever a student leaves before the result and nobody looks; until someone does, that submission is missing from the leaderboard. A timer that runs the command would close it — the owner's decision (it needs a host timer or a scheduler container).
+
+K4's leftover "two submissions `MENUNGGU`" is closed by this. Still open: K4's gate; the restore test has not seen a kiriman file; `coba-badan`.

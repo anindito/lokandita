@@ -9,6 +9,7 @@ use App\Libraries\Berkas\Jenis;
 use App\Libraries\Berkas\Unggah;
 use App\Libraries\Csv;
 use App\Libraries\EksporTugas;
+use App\Libraries\Kelompok;
 use App\Libraries\Markdown;
 use App\Libraries\Materi;
 use App\Libraries\Struktur;
@@ -52,6 +53,8 @@ final class Tugas extends BaseController
         'rilisDitarik'    => ['sukses', 'Kelas.tugas.pesan.rilisDitarik'],
         'nilai'           => ['sukses', 'Kelas.tugas.pesan.nilai'],
         'perpanjangan'    => ['sukses', 'Kelas.tugas.pesan.perpanjangan'],
+        'penyesuaian'     => ['sukses', 'Kelas.tugas.pesan.penyesuaian'],
+        'penyesuaianBatal' => ['sukses', 'Kelas.tugas.pesan.penyesuaianBatal'],
         'zipKosong'       => ['galat', 'Kelas.tugas.pesan.zipKosong'],
         'dikirim'         => ['sukses', 'Kelas.tugas.pesan.dikirim'],
         'dikirimTerlambat' => ['sukses', 'Kelas.tugas.pesan.dikirimTerlambat'],
@@ -69,7 +72,7 @@ final class Tugas extends BaseController
         }
 
         return $this->tampilForm($ctx, [
-            'judul' => '', 'petunjuk' => '', 'bentuk' => 'BERKAS', 'tipe_boleh' => ['pdf'], 'maks_berkas' => '1', 'skor_maks' => '100', 'terima_terlambat' => false,
+            'judul' => '', 'petunjuk' => '', 'mode' => 'INDIVIDU', 'bentuk' => 'BERKAS', 'tipe_boleh' => ['pdf'], 'maks_berkas' => '1', 'skor_maks' => '100', 'terima_terlambat' => false,
             'pertemuan' => preg_match('/^([1-9]|1[0-6])$/', (string) $this->request->getGet('pertemuan')) === 1 ? (string) $this->request->getGet('pertemuan') : '',
         ], []);
     }
@@ -187,12 +190,23 @@ final class Tugas extends BaseController
                 }
             }
         }
+        // Tugas kelompok: set kelompok KELAS INI yang dipakai tugas ini (dibaca terikat ke kelasnya).
+        $isian['set'] = trim((string) $this->request->getPost('set'));
+        $setId        = null;
+        if ($g['mode'] === 'KELOMPOK' && $isian['set'] !== '') {
+            $set = ctype_digit($isian['set']) ? Kelompok::set((int) $isian['set'], (int) $ctx['kelas']) : null;
+            if ($set === null) {
+                $galat[] = lang('Kelas.tugas.galat.set');
+            } else {
+                $setId = (int) $set['id'];
+            }
+        }
         if ($galat !== []) {
             return $this->tampilLihat($ctx, $g, $galat, null, 422, $isian);
         }
-        $hasil = Isi::aturWaktu($g, (int) $ctx['kelas'], $buka, $tenggat, $akhir);
-        if ($hasil === 'adaKiriman') {
-            return $this->tampilLihat($ctx, $g, [lang('Kelas.tugas.galat.adaKiriman')], null, 422, $isian);
+        $hasil = Isi::aturWaktu($g, (int) $ctx['kelas'], $buka, $tenggat, $akhir, $setId);
+        if (in_array($hasil, ['adaKiriman', 'butuhSet', 'setTerkunci'], true)) {
+            return $this->tampilLihat($ctx, $g, [lang('Kelas.tugas.galat.' . $hasil)], null, 422, $isian);
         }
 
         return redirect()->to($ctx['dasar'] . '/tugas/' . (int) $g['id'] . '?pesan=' . ($hasil === 'berubah' ? 'waktu' : 'sama'), 303);
@@ -316,6 +330,144 @@ final class Tugas extends BaseController
         return $n === null || $n['kunci'] === null ? $this->tidakDitemukan('tugas_feedback') : $this->jawabBerkas($n, true);
     }
 
+    /** GET /kelas/{k}/tugas/{id}/kelompok/{g}: semua versi kiriman satu kelompok, nilainya, perpanjangannya, anggotanya. */
+    public function kelompok(string $k, string $id, string $grup): ResponseInterface
+    {
+        [$ctx, $g, $kel] = $this->sasaranKelompok($k, $id, $grup, false);
+        if ($ctx instanceof ResponseInterface) {
+            return $ctx;
+        }
+
+        return $this->tampilKelompok($ctx, $g, $kel, [], null);
+    }
+
+    /** POST …/kelompok/{g}/nilai: satu nilai untuk kelompok, sampai ke setiap anggotanya. */
+    public function nilaiKelompok(string $k, string $id, string $grup): ResponseInterface
+    {
+        [$ctx, $g, $kel] = $this->sasaranKelompok($k, $id, $grup, true);
+        if ($ctx instanceof ResponseInterface) {
+            return $ctx;
+        }
+        $isian = [
+            'skor'        => str_replace(',', '.', trim((string) $this->request->getPost('skor'))),
+            'umpan_balik' => trim(str_replace("\r\n", "\n", (string) $this->request->getPost('umpan_balik'))),
+        ];
+        $galat = [];
+        if (preg_match('/^\d{1,4}(\.\d{1,2})?$/', $isian['skor']) !== 1 || (float) $isian['skor'] > (int) $g['skor_maks']) {
+            $galat[] = lang('Kelas.tugas.galat.skor', [(int) $g['skor_maks']]);
+        }
+        if (mb_strlen($isian['umpan_balik']) > Isi::UMPAN_MAKS) {
+            $galat[] = lang('Kelas.tugas.galat.umpanBalik', [Isi::UMPAN_MAKS]);
+        }
+        if ($galat === [] && $kel['anggota'] === []) {
+            $galat[] = lang('Kelas.tugas.galat.kelompokKosong');
+        }
+        if ($galat !== []) {
+            return $this->tampilKelompok($ctx, $g, $kel, $galat, $isian, 422);
+        }
+        $berkas = null;
+        if (Unggah::ada('berkas')) {
+            $berkas = Unggah::bolehSekarang($this->akses()->identitas()->userId) ? Unggah::terima('berkas', Unggah::MAKS_KIRIMAN) : 'terlalu_sering';
+            if (is_string($berkas)) {
+                return $this->tampilKelompok($ctx, $g, $kel, [self::pesanUnggah($berkas, '')], $isian, self::statusUnggah($berkas));
+            }
+        }
+        try {
+            $hasil = Isi::beriNilaiKelompok($g, (int) $ctx['kelas'], $kel['id'], $kel['anggota'], $isian['skor'], $isian['umpan_balik'], $berkas);
+        } catch (\Throwable $e) {
+            self::yatim($berkas);
+
+            throw $e;
+        }
+        if ($hasil === 'kosong') {
+            self::yatim($berkas);
+
+            return $this->tampilKelompok($ctx, $g, $kel, [lang('Kelas.tugas.galat.kelompokKosong')], $isian, 422);
+        }
+
+        return redirect()->to($ctx['dasar'] . '/tugas/' . (int) $g['id'] . '/kelompok/' . $kel['id'] . '?pesan=' . ($hasil ? 'nilai' : 'sama'), 303);
+    }
+
+    /** POST …/kelompok/{g}/penyesuaian: user, skor (kosong = batalkan penyesuaian), alasan. */
+    public function penyesuaian(string $k, string $id, string $grup): ResponseInterface
+    {
+        [$ctx, $g, $kel] = $this->sasaranKelompok($k, $id, $grup, true);
+        if ($ctx instanceof ResponseInterface) {
+            return $ctx;
+        }
+        $user   = (string) $this->request->getPost('user');
+        $skor   = str_replace(',', '.', trim((string) $this->request->getPost('skor')));
+        $alasan = trim((string) $this->request->getPost('alasan'));
+        if (! in_array($user, $kel['anggota'], true)) {
+            return $this->tidakDitemukan('tugas_student');
+        }
+        $galat = [];
+        if ($skor !== '' && (preg_match('/^\d{1,4}(\.\d{1,2})?$/', $skor) !== 1 || (float) $skor > (int) $g['skor_maks'])) {
+            $galat[] = lang('Kelas.tugas.galat.skor', [(int) $g['skor_maks']]);
+        }
+        if ($skor !== '' && ($alasan === '' || mb_strlen($alasan) > Isi::ALASAN_MAKS)) {
+            $galat[] = lang('Kelas.tugas.galat.alasanPenyesuaian', [Isi::ALASAN_MAKS]);
+        }
+        $hasil = $galat === [] ? Isi::sesuaikan($g, (int) $ctx['kelas'], $kel['id'], $user, $skor === '' ? null : $skor, mb_substr($alasan, 0, Isi::ALASAN_MAKS)) : '';
+        if ($hasil === 'belumDinilai' || $hasil === 'bukanAnggota') {
+            $galat[] = lang('Kelas.tugas.galat.' . $hasil);
+        }
+        if ($galat !== []) {
+            return $this->tampilKelompok($ctx, $g, $kel, $galat, null, 422);
+        }
+
+        return redirect()->to($ctx['dasar'] . '/tugas/' . (int) $g['id'] . '/kelompok/' . $kel['id'] . '?pesan=' . ($hasil === 'sama' ? 'sama' : ($skor === '' ? 'penyesuaianBatal' : 'penyesuaian')), 303);
+    }
+
+    /** POST …/kelompok/{g}/perpanjangan: tenggat baru (WIB) untuk kelompok itu, dan alasannya. */
+    public function perpanjanganKelompok(string $k, string $id, string $grup): ResponseInterface
+    {
+        [$ctx, $g, $kel] = $this->sasaranKelompok($k, $id, $grup, true);
+        if ($ctx instanceof ResponseInterface) {
+            return $ctx;
+        }
+        $tenggat = Wib::keUtc(trim((string) $this->request->getPost('tanggal')), trim((string) $this->request->getPost('jam')));
+        $alasan  = trim((string) $this->request->getPost('alasan'));
+        $galat   = [];
+        if ($tenggat === null) {
+            $galat[] = lang('Kelas.tugas.galat.waktuPerpanjangan');
+        }
+        if ($alasan === '' || mb_strlen($alasan) > Isi::ALASAN_MAKS) {
+            $galat[] = lang('Kelas.tugas.galat.alasan', [Isi::ALASAN_MAKS]);
+        }
+        if ($galat === [] && ($hasil = Isi::perpanjang($g, (int) $ctx['kelas'], null, (string) $tenggat, $alasan, $kel['id'])) !== 'ok') {
+            $galat[] = lang('Kelas.tugas.galat.' . $hasil);
+        }
+        if ($galat !== []) {
+            return $this->tampilKelompok($ctx, $g, $kel, $galat, null, 422);
+        }
+
+        return redirect()->to($ctx['dasar'] . '/tugas/' . (int) $g['id'] . '/kelompok/' . $kel['id'] . '?pesan=perpanjangan', 303);
+    }
+
+    /** GET …/kelompok/{g}/kiriman/{v}/berkas/{n}: berkas ke-n versi v kiriman kelompok itu. */
+    public function berkasKelompok(string $k, string $id, string $grup, string $v, string $n): ResponseInterface
+    {
+        [$ctx, $g, $kel] = $this->sasaranKelompok($k, $id, $grup, false);
+        if ($ctx instanceof ResponseInterface) {
+            return $ctx;
+        }
+
+        return $this->jawabKiriman((int) $g['id'], null, (int) $v, (int) $n, $kel['id']);
+    }
+
+    /** GET …/kelompok/{g}/umpan-balik: berkas umpan balik kelompok itu. */
+    public function umpanBalikKelompok(string $k, string $id, string $grup): ResponseInterface
+    {
+        [$ctx, $g, $kel] = $this->sasaranKelompok($k, $id, $grup, false);
+        if ($ctx instanceof ResponseInterface) {
+            return $ctx;
+        }
+        $n = Isi::ringkasanKelompok((int) $g['id'], $kel['id'])['nilai'];
+
+        return $n === null || $n['kunci'] === null ? $this->tidakDitemukan('tugas_feedback') : $this->jawabBerkas($n, true);
+    }
+
     /** POST /kelas/{k}/tugas/{id}/kiriman: mahasiswa kelas itu mengirim — selalu sebagai versi baru yang lengkap. */
     public function kirim(string $k, string $id): ResponseInterface
     {
@@ -334,7 +486,12 @@ final class Tugas extends BaseController
         ];
         // Aturannya ditanya dua kali: di sini, sebelum berkas apa pun disimpan, dan sekali lagi
         // di dalam transaksi yang menulis kirimannya (Isi::kirim).
-        $keadaan = Isi::keadaan((int) $g['id'], (int) $ctx['kelas'], $userId)['keadaan'];
+        // Tugas kelompok: yang mengirim adalah kelompoknya; tanpa kelompok ia tidak bisa mengirim.
+        $kelompok = $g['mode'] === 'KELOMPOK' ? Isi::kelompokUntuk($g, (int) $ctx['kelas'], $userId, $this->roster()->aktifDiKelas((int) $ctx['kelas'])) : null;
+        if ($g['mode'] === 'KELOMPOK' && $kelompok === null) {
+            return $this->tampilMahasiswa($ctx, $g, [lang('Kelas.tugas.galat.tanpaKelompok')], $isian, 422);
+        }
+        $keadaan = Isi::keadaan((int) $g['id'], (int) $ctx['kelas'], $userId, $kelompok['id'] ?? null)['keadaan'];
         if ($keadaan === 'tutup' || $keadaan === 'lewat') {
             return $this->tampilMahasiswa($ctx, $g, [lang('Kelas.tugas.galat.' . $keadaan)], $isian, 422);
         }
@@ -372,7 +529,7 @@ final class Tugas extends BaseController
             }
         }
         try {
-            $hasil = Isi::kirim($g, (int) $ctx['kelas'], $userId, $adaTeks ? $isian['teks'] : null, $isian['tautan'] === '' ? null : $isian['tautan'], $berkas);
+            $hasil = Isi::kirim($g, (int) $ctx['kelas'], $userId, $adaTeks ? $isian['teks'] : null, $isian['tautan'] === '' ? null : $isian['tautan'], $berkas, $kelompok);
         } catch (\Throwable $e) {
             array_map(static fn (array $b) => self::yatim($b), $berkas);
 
@@ -398,7 +555,15 @@ final class Tugas extends BaseController
             return $this->tidakDitemukan('tugas_file'); // staf membuka berkas lewat alamat mahasiswanya
         }
 
-        return $this->jawabKiriman((int) $g['id'], $this->akses()->identitas()->userId, (int) $v, (int) $n);
+        $userId = $this->akses()->identitas()->userId;
+        if ($g['mode'] === 'KELOMPOK') {
+            // Berkas kiriman KELOMPOKNYA untuk tugas ini; tanpa kelompok tidak ada yang bisa dibuka.
+            $kelompok = Isi::kelompokUntuk($g, (int) $ctx['kelas'], $userId, null);
+
+            return $kelompok === null ? $this->tidakDitemukan('tugas_file') : $this->jawabKiriman((int) $g['id'], null, (int) $v, (int) $n, $kelompok['id']);
+        }
+
+        return $this->jawabKiriman((int) $g['id'], $userId, (int) $v, (int) $n);
     }
 
     /** GET /kelas/{k}/tugas/{id}/umpan-balik: berkas umpan balik MILIK SENDIRI, hanya sesudah nilainya dirilis. */
@@ -421,10 +586,11 @@ final class Tugas extends BaseController
             return $ctx;
         }
         [$urut, $orang] = $this->orang((int) $g['id'], (int) $ctx['kelas']);
-        $baris          = EksporTugas::baris($g, (string) $ctx['namaKelas'], $urut, $orang, Isi::ringkasan((int) $g['id'], $urut), false);
+        $grup           = $g['mode'] === 'KELOMPOK';
+        $baris          = EksporTugas::baris($g, (string) $ctx['namaKelas'], $urut, $orang, $this->ringkasan($g, (int) $ctx['kelas'], $urut), false, $grup);
         Audit::catat('ekspor.csv', 'tugas', (int) $g['id'], null, ['judul' => $g['judul'], 'baris' => count($baris)], $ctx['matkul'], $ctx['tahun'], (int) $ctx['kelas']);
 
-        return $this->jawabCsv(EksporTugas::kepala(false), $baris, 'nilai_' . $ctx['kode'] . '_' . $ctx['namaKelas'] . '_' . $g['judul']);
+        return $this->jawabCsv(EksporTugas::kepala(false, $grup), $baris, 'nilai_' . $ctx['kode'] . '_' . $ctx['namaKelas'] . '_' . $g['judul']);
     }
 
     /** POST /kelas/{k}/tugas/csv: nilai SEMUA tugas kelas ini yang bukan draf, satu baris per mahasiswa per tugas. */
@@ -440,13 +606,14 @@ final class Tugas extends BaseController
         }
         $baris = [];
         $tugas = array_values(array_filter(Isi::daftar($ctx['matkul'], $ctx['tahun'], $ctx['kelas'], false), static fn (array $g): bool => $g['status'] !== 'DRAF'));
+        $grup  = array_filter($tugas, static fn (array $g): bool => $g['mode'] === 'KELOMPOK') !== [];
         foreach ($tugas as $g) {
             [$urut, $orang] = $this->orang((int) $g['id'], (int) $ctx['kelas']);
-            $baris          = array_merge($baris, EksporTugas::baris($g, (string) $ctx['namaKelas'], $urut, $orang, Isi::ringkasan((int) $g['id'], $urut), true));
+            $baris          = array_merge($baris, EksporTugas::baris($g, (string) $ctx['namaKelas'], $urut, $orang, $this->ringkasan($g, (int) $ctx['kelas'], $urut), true, $grup));
         }
         Audit::catat('ekspor.csv', 'kelas', (int) $ctx['kelas'], null, ['tugas' => count($tugas), 'baris' => count($baris)], $ctx['matkul'], $ctx['tahun'], (int) $ctx['kelas']);
 
-        return $this->jawabCsv(EksporTugas::kepala(true), $baris, 'nilai_' . $ctx['kode'] . '_' . $ctx['namaKelas']);
+        return $this->jawabCsv(EksporTugas::kepala(true, $grup), $baris, 'nilai_' . $ctx['kode'] . '_' . $ctx['namaKelas']);
     }
 
     /**
@@ -460,7 +627,8 @@ final class Tugas extends BaseController
             return $ctx;
         }
         [$urut, $orang] = $this->orang((int) $g['id'], (int) $ctx['kelas']);
-        $isi            = EksporTugas::isiZip($g, $urut, $orang);
+        $kelompok       = $g['mode'] === 'KELOMPOK' ? array_map(static fn (array $k): string => $k['nama'], Isi::kelompokTugas($g, $this->roster()->mahasiswaAktif((int) $ctx['kelas']))) : null;
+        $isi            = EksporTugas::isiZip($g, $urut, $orang, $kelompok);
         if ($isi === []) {
             return redirect()->to($ctx['dasar'] . '/tugas/' . (int) $g['id'] . '?pesan=zipKosong', 303);
         }
@@ -545,6 +713,10 @@ final class Tugas extends BaseController
         if ($ctx instanceof ResponseInterface) {
             return [$ctx, null, null];
         }
+        if ($g['mode'] === 'KELOMPOK') {
+            // Tugas kelompok dikelola per kelompok (…/kelompok/{g}); alamat per mahasiswa tidak ada untuknya.
+            return [$this->tidakDitemukan('tugas_student'), null, null];
+        }
         $aktif = $this->roster()->mahasiswaAktif((int) $ctx['kelas']);
         if (in_array($u, $aktif, true)) {
             return [$ctx, $g, ['id' => $u, 'aktif' => true]];
@@ -554,6 +726,80 @@ final class Tugas extends BaseController
         }
 
         return [$this->tidakDitemukan('tugas_student'), null, null];
+    }
+
+    /**
+     * tugasKelas() untuk tugas KELOMPOK, dan kelompok $grup — yang harus kelompok dari set yang
+     * dipakai tugas ini DI KELAS INI. Kelompok kelas lain, kelompok set lain dan tugas perorangan
+     * dijawab seperti id yang tidak ada.
+     *
+     * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array{id: int, nama: string, ketua: string|null, anggota: list<string>, beku: bool}}|array{0: ResponseInterface, 1: null, 2: null}
+     */
+    private function sasaranKelompok(string $k, string $id, string $grup, bool $menulis): array
+    {
+        [$ctx, $g] = $this->tugasKelas($k, $id, $menulis);
+        if ($ctx instanceof ResponseInterface) {
+            return [$ctx, null, null];
+        }
+        $kel = Isi::kelompokTugas($g, $this->roster()->mahasiswaAktif((int) $ctx['kelas']))[(int) $grup] ?? null;
+
+        return $kel === null ? [$this->tidakDitemukan('tugas_group'), null, null] : [$ctx, $g, $kel];
+    }
+
+    /**
+     * Halaman satu kelompok pada satu tugas, untuk staf.
+     *
+     * @param array<string, mixed>       $ctx
+     * @param array<string, mixed>       $g
+     * @param array<string, mixed>       $kel
+     * @param list<string>               $galat
+     * @param array<string, string>|null $isian
+     */
+    private function tampilKelompok(array $ctx, array $g, array $kel, array $galat, ?array $isian, int $status = 200): ResponseInterface
+    {
+        $r     = Isi::ringkasanKelompok((int) $g['id'], $kel['id']);
+        $versi = Isi::kirimanMilik((int) $g['id'], null, $kel['id']);
+
+        return $this->halaman('tugas_kelompok', [
+            'judul'      => $g['judul'],
+            'ctx'        => $ctx,
+            'g'          => $g,
+            'kel'        => $kel,
+            'orang'      => UserDirectory::byIds(array_values(array_unique(array_filter(array_merge($kel['anggota'], array_map(static fn (array $v): string => (string) $v['user_id'], $versi), [$r['nilai']['dinilai_oleh'] ?? null, $r['perpanjangan']['dibuat_oleh'] ?? null]))))),
+            'versi'      => $versi,
+            'nilai'      => $r['nilai'],
+            'anggota'    => $r['anggota'],
+            'panjang'    => $r['perpanjangan'],
+            'keadaan'    => Isi::keadaan((int) $g['id'], (int) $ctx['kelas'], null, $kel['id']),
+            'isian'      => $isian ?? ['skor' => Isi::tampilSkor($r['nilai']['skor'] ?? null), 'umpan_balik' => (string) ($r['nilai']['umpan_balik'] ?? '')],
+            'bolehKelas' => (bool) $ctx['kelasAktif'],
+            'maksMb'     => intdiv(Unggah::MAKS_KIRIMAN, 1024 * 1024),
+            'galat'      => $galat,
+            'pesan'      => $this->pesanDariQuery(self::PESAN),
+        ], $status);
+    }
+
+    /**
+     * Tugas::ringkasan() untuk ekspor. Untuk tugas kelompok, mahasiswa yang kelompoknya belum
+     * dibekukan (belum ada kiriman atau nilai) tetap membawa nama kelompoknya sekarang.
+     *
+     * @param array<string, mixed> $g
+     * @param list<string>         $urut
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function ringkasan(array $g, int $kelasId, array $urut): array
+    {
+        $r = Isi::ringkasan((int) $g['id'], $urut);
+        foreach (Isi::kelompokTugas($g, $this->roster()->mahasiswaAktif($kelasId)) as $kel) {
+            foreach ($kel['anggota'] as $u) {
+                if (isset($r[$u])) {
+                    $r[$u]['kelompok'] ??= $kel['nama'];
+                }
+            }
+        }
+
+        return $r;
     }
 
     /**
@@ -623,6 +869,7 @@ final class Tugas extends BaseController
             'judul'            => trim((string) $this->request->getPost('judul')),
             'petunjuk'         => str_replace("\r\n", "\n", (string) $this->request->getPost('petunjuk')),
             'pertemuan'        => trim((string) $this->request->getPost('pertemuan')),
+            'mode'             => (string) ($this->request->getPost('mode') ?? 'INDIVIDU'),
             'bentuk'           => (string) $this->request->getPost('bentuk'),
             'tipe_boleh'       => is_array($tipe) ? array_values(array_filter($tipe, 'is_string')) : [],
             'maks_berkas'      => trim((string) $this->request->getPost('maks_berkas')),
@@ -648,6 +895,9 @@ final class Tugas extends BaseController
         if ($isian['pertemuan'] !== '' && preg_match('/^([1-9]|1[0-6])$/', $isian['pertemuan']) !== 1) {
             $galat[] = lang('Kelas.materi.galat.pertemuan');
         }
+        if (! in_array($isian['mode'], Isi::MODE, true)) {
+            $galat[] = lang('Kelas.tugas.galat.mode');
+        }
         if (! in_array($isian['bentuk'], Isi::BENTUK, true)) {
             $galat[] = lang('Kelas.tugas.galat.bentuk');
         } elseif ($isian['bentuk'] !== 'TEKS') {
@@ -671,14 +921,14 @@ final class Tugas extends BaseController
      *
      * @param array<string, mixed> $isian
      *
-     * @return array{judul: string, petunjuk: string, bentuk: string, tipe_boleh: list<string>, maks_berkas: int, skor_maks: int, terima_terlambat: bool}
+     * @return array{judul: string, petunjuk: string, mode: string, bentuk: string, tipe_boleh: list<string>, maks_berkas: int, skor_maks: int, terima_terlambat: bool}
      */
     private static function isi(array $isian): array
     {
         $teks = $isian['bentuk'] === 'TEKS';
 
         return [
-            'judul' => $isian['judul'], 'petunjuk' => $isian['petunjuk'], 'bentuk' => $isian['bentuk'],
+            'judul' => $isian['judul'], 'petunjuk' => $isian['petunjuk'], 'mode' => $isian['mode'], 'bentuk' => $isian['bentuk'],
             'tipe_boleh'  => $teks ? [] : array_values(array_intersect(array_keys(Jenis::TIPE), $isian['tipe_boleh'])),
             'maks_berkas' => $teks ? 1 : (int) $isian['maks_berkas'], 'skor_maks' => (int) $isian['skor_maks'], 'terima_terlambat' => (bool) $isian['terima_terlambat'],
         ];
@@ -708,9 +958,9 @@ final class Tugas extends BaseController
     /**
      * Berkas ke-$n dari versi $v kiriman SATU mahasiswa pada satu tugas; selalu lampiran.
      */
-    private function jawabKiriman(int $tugasId, string $userId, int $v, int $n): ResponseInterface
+    private function jawabKiriman(int $tugasId, ?string $userId, int $v, int $n, ?int $kelompokId = null): ResponseInterface
     {
-        foreach (Isi::kirimanMilik($tugasId, $userId) as $versi) {
+        foreach (Isi::kirimanMilik($tugasId, $userId, $kelompokId) as $versi) {
             if ((int) $versi['versi'] === $v) {
                 foreach ($versi['berkas'] as $b) {
                     if ((int) $b['urutan'] === $n) {
@@ -776,7 +1026,7 @@ final class Tugas extends BaseController
             'g'         => $g,
             'bolehUbah' => self::bolehUbah($ctx, $g),
             'isian'     => $isian ?? [
-                'judul' => $g['judul'], 'petunjuk' => $g['petunjuk'], 'pertemuan' => (string) ($g['pertemuan_nomor'] ?? ''), 'bentuk' => $g['bentuk'],
+                'judul' => $g['judul'], 'petunjuk' => $g['petunjuk'], 'pertemuan' => (string) ($g['pertemuan_nomor'] ?? ''), 'mode' => $g['mode'], 'bentuk' => $g['bentuk'],
                 'tipe_boleh' => Isi::tipeBoleh($g), 'maks_berkas' => (string) $g['maks_berkas'], 'skor_maks' => (string) $g['skor_maks'], 'terima_terlambat' => (int) $g['terima_terlambat'] === 1,
             ],
             'pertemuan' => Struktur::pertemuan($ctx['matkul'], $ctx['tahun']),
@@ -795,8 +1045,15 @@ final class Tugas extends BaseController
             return $this->halaman('tugas_lihat', $data + ['kelas' => $kelas, 'orang' => UserDirectory::byIds([(string) $g['dibuat_oleh']])], $status);
         }
         [$urut, $orang, $mantan] = $this->orang((int) $g['id'], (int) $ctx['kelas']);
+        // Tugas kelompok: daftar per kelompok, dan mahasiswa aktif yang tidak berkelompok untuk tugas ini.
+        $kelompok = Isi::kelompokTugas($g, array_values(array_diff($urut, $mantan)));
+        $berkelompok = array_merge([], ...array_values(array_map(static fn (array $k): array => $k['anggota'], $kelompok)));
 
         return $this->halaman('tugas_lihat', $data + [
+            'setKelompok'      => $g['mode'] === 'KELOMPOK' ? Kelompok::daftarSet((int) $ctx['kelas']) : [],
+            'kelompok'         => $kelompok,
+            'ringkasKelompok'  => Isi::ringkasanSemuaKelompok((int) $g['id'], array_keys($kelompok)),
+            'tanpaKelompok'    => $g['mode'] === 'KELOMPOK' ? array_values(array_diff($urut, $mantan, $berkelompok)) : [],
             'urut'       => $urut,
             'mantan'     => $mantan,
             'orang'      => $orang + UserDirectory::byIds([(string) $g['dibuat_oleh']]),
@@ -849,14 +1106,21 @@ final class Tugas extends BaseController
     private function tampilMahasiswa(array $ctx, array $g, array $galat, ?array $isian, int $status = 200): ResponseInterface
     {
         $userId = $this->akses()->identitas()->userId;
+        // Tugas kelompok: kiriman, tenggat dan versi adalah milik KELOMPOKNYA untuk tugas ini.
+        $grup     = $g['mode'] === 'KELOMPOK';
+        $kelompok = $grup ? Isi::kelompokUntuk($g, (int) $ctx['kelas'], $userId, $this->roster()->aktifDiKelas((int) $ctx['kelas'])) : null;
+        $versi    = $grup ? ($kelompok === null ? [] : Isi::kirimanMilik((int) $g['id'], null, $kelompok['id'])) : Isi::kirimanMilik((int) $g['id'], $userId);
 
         return $this->halaman('tugas_mahasiswa', [
             'judul'   => $g['judul'],
             'ctx'     => $ctx,
             'g'       => $g,
             'html'    => Markdown::html((string) $g['petunjuk']),
-            'keadaan' => Isi::keadaan((int) $g['id'], (int) $ctx['kelas'], $userId),
-            'versi'   => Isi::kirimanMilik((int) $g['id'], $userId),
+            'kelompok' => $kelompok,
+            // Nama anggota kelompoknya sendiri dan pengirim tiap versi — tidak pernah orang di luar kelompoknya.
+            'orang'   => $kelompok === null ? [] : UserDirectory::byIds(array_values(array_unique(array_merge($kelompok['anggota'], array_map(static fn (array $v): string => (string) $v['user_id'], $versi))))),
+            'keadaan' => Isi::keadaan((int) $g['id'], (int) $ctx['kelas'], $userId, $kelompok['id'] ?? null),
+            'versi'   => $versi,
             'nilai'   => Isi::nilaiDirilis((int) $g['id'], (int) $ctx['kelas'], $userId),
             'isian'   => $isian ?? ['teks' => '', 'tautan' => ''],
             'maksMb'  => intdiv(Unggah::MAKS_KIRIMAN, 1024 * 1024),

@@ -210,7 +210,7 @@ final class PenilaianTest extends KodeCase
         $this->assertSame('1', $this->nilaiPertemuan($d['mhsA'], $d['pertemuanX1'])['submissions']);
 
         // Mahasiswa yang kirimannya hanya gagal di judge tidak punya nilai sama sekali.
-        $this->kirim($d['mhsB'], $soal, null);
+        $this->kirim($d['mhsA'], $soal, null);
         Penilaian::selesaikan();
         $this->assertNull($this->nilaiPertemuan($d['mhsB'], $d['pertemuanX1']));
     }
@@ -268,5 +268,38 @@ final class PenilaianTest extends KodeCase
         $this->db->query('DELETE FROM meeting_scores');
         $this->assertSame(2, Penilaian::hitungUlangPertemuan($d['pertemuanX1']));
         $this->assertSame($awal, $potret());
+    }
+
+    /**
+     * `spark kiriman:selesaikan`: hasil judge yang tidak pernah dijemput (mahasiswanya tidak kembali,
+     * tidak ada staf yang membuka analitik) disalin dengan kode yang sama dengan lewat web.
+     */
+    public function testPerintahMenyelesaikanKirimanYangTidakDijemput(): void
+    {
+        $d    = $this->dunia();
+        $soal = $this->soalSiap($d['pertemuanX1'], 'sedang-cli', 'SEDANG');
+        $k1   = $this->kirim($d['mhsA'], $soal, $this->hasil(10));
+        $k2   = $this->kirim($d['mhsA'], $soal, null);
+        // Pekerjaan yang belum berakhir: kirimannya tidak disentuh.
+        $k3 = $this->kirim($d['mhsA'], $soal, $this->hasil(10));
+        $this->db->query("UPDATE judge_jobs j JOIN submissions s ON s.job_id = j.id SET j.status = 'RUNNING', j.finished_at = NULL WHERE s.id = {$k3}");
+
+        $jalan = static function (): array {
+            $proses = proc_open(['php', 'spark', 'kiriman:selesaikan', '--no-header'], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipa, ROOTPATH);
+            $keluar = (string) stream_get_contents($pipa[1]) . (string) stream_get_contents($pipa[2]);
+
+            return [proc_close($proses), $keluar];
+        };
+        [$kode, $keluar] = $jalan();
+        $this->assertSame(0, $kode, $keluar);
+        $this->assertStringContainsString('2 kiriman diselesaikan; 1 masih MENUNGGU', $keluar);
+        $this->assertSame(['DINILAI', 'AC', '10.00'], array_values($this->row("SELECT status, verdict, score FROM submissions WHERE id = {$k1}")));
+        $this->assertSame(['GAGAL', 'FAILED'], array_values($this->row("SELECT status, verdict FROM submissions WHERE id = {$k2}")));
+        $this->assertSame('MENUNGGU', $this->row("SELECT status FROM submissions WHERE id = {$k3}")['status']);
+        $this->assertSame('10.00', $this->row("SELECT best_score FROM problem_scores WHERE user_id = '{$d['mhsA']['id']}' AND meeting_problem_id = {$soal['mp']}")['best_score']);
+
+        [$kode, $keluar] = $jalan();
+        $this->assertSame(0, $kode, $keluar);
+        $this->assertStringContainsString('0 kiriman diselesaikan; 1 masih MENUNGGU', $keluar);
     }
 }

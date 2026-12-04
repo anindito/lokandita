@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Libraries\Materi;
+use App\Libraries\Pengumuman;
 use App\Libraries\Struktur;
 use App\Libraries\Tugas;
 use App\Libraries\Wib;
@@ -40,11 +41,18 @@ final class Kelas extends BaseController
             $userId   = $this->akses()->identitas()->userId;
             $tugasIds = array_map(static fn (array $g): int => (int) $g['id'], $tugas);
             $keadaan  = [];
-            foreach ($tugasIds as $tid) {
-                $keadaan[$tid] = Tugas::keadaan($tid, (int) $kelas['id'], $userId);
+            foreach ($tugas as $g) {
+                // Tugas kelompok: tenggat dan perpanjangannya milik kelompoknya untuk tugas itu.
+                $grup = $g['mode'] === 'KELOMPOK' ? (Tugas::kelompokUntuk($g, (int) $kelas['id'], $userId, null)['id'] ?? null) : null;
+                $keadaan[(int) $g['id']] = Tugas::keadaan((int) $g['id'], (int) $kelas['id'], $userId, $grup);
             }
 
+            // Hanya pengumuman yang terbit dan sudah waktunya, milik mata kuliah ini atau kelas ini.
+            $pengumuman = Pengumuman::daftar((int) $kelas['course_id'], (int) $kelas['academic_year_id'], (int) $kelas['id'], true);
+
             return $this->halaman('kelas_mahasiswa', [
+                'pengumuman' => $pengumuman,
+                'dibaca'     => Pengumuman::sudahDibaca(array_map(static fn (array $n): int => (int) $n['id'], $pengumuman), $userId),
                 'judul'     => $kelas['matkul_kode'] . ' ' . $kelas['name'],
                 'kelas'     => $kelas,
                 'pengajar'  => $pengajar,

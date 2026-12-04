@@ -18,9 +18,15 @@ final class EksporTugas
     /**
      * @return list<string>
      */
-    public static function kepala(bool $denganTugas): array
+    public static function kepala(bool $denganTugas, bool $denganKelompok = false): array
     {
+        // Kolom kelompok hanya ada bila yang diekspor memuat tugas kelompok (KONTRAK.md §29).
         $k = ['kelas', 'nomorInduk', 'nama', 'status', 'waktu', 'versi', 'terlambat', 'tautan', 'nilai', 'skorMaks', 'umpanBalik'];
+        if ($denganKelompok) {
+            // nilai = nilai yang berlaku bagi mahasiswa itu; nilai kelompok dan alasan penyesuaian di sebelahnya.
+            array_splice($k, 10, 0, ['nilaiKelompok', 'alasanPenyesuaian']);
+            array_splice($k, 3, 0, ['kelompok']);
+        }
         if ($denganTugas) {
             array_unshift($k, 'tugas');
         }
@@ -38,7 +44,7 @@ final class EksporTugas
      *
      * @return list<list<string|int|float|null>>
      */
-    public static function baris(array $g, string $namaKelas, array $userIds, array $orang, array $ringkasan, bool $denganTugas): array
+    public static function baris(array $g, string $namaKelas, array $userIds, array $orang, array $ringkasan, bool $denganTugas, bool $denganKelompok = false): array
     {
         $baris = [];
         foreach ($userIds as $u) {
@@ -58,6 +64,13 @@ final class EksporTugas
                 (int) $g['skor_maks'],
                 $n === null ? null : (string) $n['umpan_balik'],
             ];
+            if ($denganKelompok) {
+                array_splice($b, 10, 0, [
+                    ($r['skor_kelompok'] ?? null) === null ? null : (float) $r['skor_kelompok'],
+                    $n !== null && (int) ($n['disesuaikan'] ?? 0) === 1 ? (string) $n['alasan_penyesuaian'] : null,
+                ]);
+                array_splice($b, 3, 0, [(string) ($r['kelompok'] ?? '')]);
+            }
             if ($denganTugas) {
                 array_unshift($b, (string) $g['judul']);
             }
@@ -89,21 +102,30 @@ final class EksporTugas
      * @param array<string, mixed>                $g
      * @param list<string>                        $userIds
      * @param array<string, array<string, mixed>> $orang
+     * @param array<int, string>|null             $kelompok id kelompok => nama, untuk tugas kelompok
      *
      * @return list<array{nama: string, jalur?: string, isi?: string}>
      */
-    public static function isiZip(array $g, array $userIds, array $orang): array
+    public static function isiZip(array $g, array $userIds, array $orang, ?array $kelompok = null): array
     {
         $simpanan = new Penyimpanan();
         $isi      = [];
         $terpakai = [];
         $hilang   = [];
-        foreach ($userIds as $u) {
-            $k = Tugas::kirimanMilik((int) $g['id'], $u)[0] ?? null;
+        // Tugas kelompok ($kelompok: id => nama): satu kiriman per KELOMPOK, berkasnya `NamaKelompok_namaasli`.
+        $pemilik = [];
+        foreach ($kelompok ?? [] as $id => $nama) {
+            $pemilik[] = [self::aman((string) $nama), Tugas::kirimanMilik((int) $g['id'], null, (int) $id)[0] ?? null];
+        }
+        if ($kelompok === null) {
+            foreach ($userIds as $u) {
+                $pemilik[] = [self::aman(($orang[$u]['nomor_induk'] ?? 'tanpa-nomor') . '_' . ($orang[$u]['nama'] ?? 'tanpa-nama')), Tugas::kirimanMilik((int) $g['id'], $u)[0] ?? null];
+            }
+        }
+        foreach ($pemilik as [$awalan, $k]) {
             if ($k === null) {
                 continue;
             }
-            $awalan = self::aman(($orang[$u]['nomor_induk'] ?? 'tanpa-nomor') . '_' . ($orang[$u]['nama'] ?? 'tanpa-nama'));
             foreach ($k['berkas'] as $b) {
                 $nama  = self::unik($awalan . '_' . Unggah::namaUnduh((string) $b['nama_asli'], (string) $b['tipe']), $terpakai);
                 $jalur = $simpanan->jalur((string) $b['kunci']);

@@ -151,7 +151,7 @@ final class Roster
     public function kelasSaya(): array
     {
         return $this->baris("
-            SELECT k.id, k.name, c.code AS matkul_kode, c.name AS matkul_nama
+            SELECT k.id, k.course_id, k.academic_year_id, k.name, c.code AS matkul_kode, c.name AS matkul_nama
             FROM roster_enrollments e
             JOIN roster_classes k ON k.id = e.class_id
             JOIN roster_courses c ON c.id = k.course_id
@@ -221,5 +221,26 @@ final class Roster
             JOIN roster_courses c ON c.id = k.course_id
             WHERE e.class_id = ? AND e.status = 'AKTIF' AND {$this->akses->lihatKelas()}
             ORDER BY e.id", [$kelasId]), 'user_id'));
+    }
+
+    /**
+     * id mahasiswa AKTIF satu kelas, untuk siapa pun yang boleh di kelas itu: staf dengan syarat
+     * lihat yang sama, MAHASISWA hanya untuk kelas tempat ia sendiri terdaftar aktif (teman
+     * sekelasnya). Dipakai tugas kelompok: siapa anggota kelompok yang masih di kelas ini.
+     * Untuk kelas lain hasilnya kosong.
+     *
+     * @return list<string>
+     */
+    public function aktifDiKelas(int $kelasId): array
+    {
+        if (! $this->akses->mahasiswa()) {
+            return $this->mahasiswaAktif($kelasId);
+        }
+        if ($this->kelasMahasiswa($kelasId) === null) {
+            return [];
+        }
+
+        return array_map('strval', array_column($this->baris("
+            SELECT e.user_id FROM roster_enrollments e WHERE e.class_id = ? AND e.status = 'AKTIF' ORDER BY e.id", [$kelasId]), 'user_id'));
     }
 }

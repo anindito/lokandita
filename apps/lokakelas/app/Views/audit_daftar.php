@@ -9,7 +9,7 @@
 $jam   = static fn (string $utc): string => (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Asia/Jakarta'))->format('d-m-Y H:i:s');
 $query = static fn (int $h): string => '/audit?' . http_build_query(($dipilih === '' ? [] : ['aksi' => $dipilih]) + ['hal' => $h]);
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <h1><?= lang('Kelas.audit.judul') ?></h1>
 <p class="redup"><?= lang('Kelas.audit.info') ?></p>
 <form method="get" action="/audit" class="kartu" data-audit-saring>

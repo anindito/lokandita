@@ -1,0 +1,1224 @@
+{
+  "course": "DDP101",
+  "meeting": 11,
+  "language": "cpp",
+  "problems": [
+    {
+      "slug": "ubah-lewat-pointer",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Mengubah lewat Pointer",
+          "statement": "Pointer adalah variabel yang menyimpan **alamat** variabel lain. `int *p = &a;` membuat `p` menunjuk ke `a`, dan `*p` berarti \"variabel yang ditunjuk `p`\", yaitu `a` itu sendiri.\n\nBaca a dan k. Buat pointer `p` yang menunjuk ke `a`. Lalu, **hanya lewat `*p`** (tanpa menulis `a`), tambahkan k ke a dan kalikan hasilnya dengan 2. Terakhir cetak `a`.\n\nUntuk `5 3` keluarannya 16.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu baris berisi a dan k.",
+          "output_format": "Satu bilangan bulat: nilai a sesudah diubah.",
+          "constraints": "−100 ≤ a ≤ 100; 1 ≤ k ≤ 50"
+        },
+        "en": {
+          "title": "Changing through a Pointer",
+          "statement": "A pointer is a variable that stores the **address** of another variable. `int *p = &a;` makes `p` point to `a`, and `*p` means \"the variable `p` points to\", which is `a` itself.\n\nRead a and k. Make a pointer `p` that points to `a`. Then, **only through `*p`** (without writing `a`), add k to a and multiply the result by 2. Finally print `a`.\n\nFor `5 3` the output is 16.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One line with a and k.",
+          "output_format": "One integer: the value of a after the changes.",
+          "constraints": "−100 ≤ a ≤ 100; 1 ≤ k ≤ 50",
+          "machine": true
+        },
+        "ar": {
+          "title": "التغيير عبر مؤشر",
+          "statement": "المؤشر متغير يخزّن **عنوان** متغير آخر. التعليمة `int *p = &a;` تجعل `p` يشير إلى `a`، و `*p` تعني «المتغير الذي يشير إليه `p`» أي `a` نفسه.\n\nاقرأ a و k. أنشئ مؤشرًا `p` يشير إلى `a`. ثم، **عبر `*p` فقط** (دون كتابة `a`)، أضف k إلى a واضرب الناتج في 2. وأخيرًا اطبع `a`.\n\nعند `5 3` يكون المخرج 16.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد فيه a و k.",
+          "output_format": "عدد صحيح واحد: قيمة a بعد التغيير.",
+          "constraints": "−100 ≤ a ≤ 100؛ 1 ≤ k ≤ 50",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nprint(r.randint(-100, 100), r.randint(1, 50))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, k;\n    cin >> a >> k;\n    int *p = &a;\n    *p = *p + k;\n    *p = *p * 2;\n    cout << a << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "dua-pointer-satu-variabel",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Dua Pointer, Satu Variabel",
+          "statement": "Dua pointer boleh menunjuk ke variabel yang **sama**. Perubahan lewat salah satunya terlihat lewat yang lain, sebab variabelnya hanya satu.\n\nBaca x, a, dan b. Buat dua pointer `p` dan `q` yang keduanya menunjuk ke `x`. Tambahkan a lewat `*p`, lalu kalikan dengan b lewat `*q`. Cetak `x`, `*p`, dan `*q` dalam satu baris.\n\nUntuk `4 3 2` keluarannya `14 14 14`.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu baris berisi x, a, dan b.",
+          "output_format": "Satu baris: x, *p, dan *q, dipisah satu spasi.",
+          "constraints": "−50 ≤ x ≤ 50; 1 ≤ a ≤ 20; 2 ≤ b ≤ 5"
+        },
+        "en": {
+          "title": "Two Pointers, One Variable",
+          "statement": "Two pointers may point to the **same** variable. A change made through one of them is seen through the other, because there is only one variable.\n\nRead x, a and b. Make two pointers `p` and `q` that both point to `x`. Add a through `*p`, then multiply by b through `*q`. Print `x`, `*p` and `*q` on one line.\n\nFor `4 3 2` the output is `14 14 14`.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One line with x, a and b.",
+          "output_format": "One line: x, *p and *q, separated by single spaces.",
+          "constraints": "−50 ≤ x ≤ 50; 1 ≤ a ≤ 20; 2 ≤ b ≤ 5",
+          "machine": true
+        },
+        "ar": {
+          "title": "مؤشران ومتغير واحد",
+          "statement": "يجوز أن يشير مؤشران إلى المتغير **نفسه**. التغيير عبر أحدهما يظهر عبر الآخر، لأن المتغير واحد.\n\nاقرأ x و a و b. أنشئ مؤشرين `p` و `q` يشيران كلاهما إلى `x`. أضف a عبر `*p` ثم اضرب في b عبر `*q`. اطبع `x` و `*p` و `*q` في سطر واحد.\n\nعند `4 3 2` يكون المخرج `14 14 14`.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد فيه x و a و b.",
+          "output_format": "سطر واحد: x و *p و *q تفصل بينها مسافة واحدة.",
+          "constraints": "−50 ≤ x ≤ 50؛ 1 ≤ a ≤ 20؛ 2 ≤ b ≤ 5",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nprint(r.randint(-50, 50), r.randint(1, 20), r.randint(2, 5))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x, a, b;\n    cin >> x >> a >> b;\n    int *p = &x;\n    int *q = &x;\n    *p = *p + a;\n    *q = *q * b;\n    cout << x << \" \" << *p << \" \" << *q << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "pointer-pindah-sasaran",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Pointer Pindah Sasaran",
+          "statement": "Sebuah pointer bisa **dipindahkan** agar menunjuk ke variabel lain: `p = &b;`. Perhatikan bedanya: `p = …` mengubah ke mana pointer menunjuk, sedangkan `*p = …` mengubah variabel yang ditunjuk.\n\nBaca a, b, dan k. Pakai **satu** pointer `p`: arahkan ke `a` dan tambahkan k lewat `*p`; lalu arahkan ke `b` dan kurangi k lewat `*p`. Cetak a dan b.\n\nUntuk `10 20 3` keluarannya `13 17`.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu baris berisi a, b, dan k.",
+          "output_format": "Satu baris: a dan b sesudah diubah.",
+          "constraints": "−100 ≤ a, b ≤ 100; 1 ≤ k ≤ 50"
+        },
+        "en": {
+          "title": "A Pointer Changes Its Target",
+          "statement": "A pointer can be **moved** to point to another variable: `p = &b;`. Mind the difference: `p = …` changes where the pointer points, while `*p = …` changes the variable it points to.\n\nRead a, b and k. Use **one** pointer `p`: point it to `a` and add k through `*p`; then point it to `b` and subtract k through `*p`. Print a and b.\n\nFor `10 20 3` the output is `13 17`.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One line with a, b and k.",
+          "output_format": "One line: a and b after the changes.",
+          "constraints": "−100 ≤ a, b ≤ 100; 1 ≤ k ≤ 50",
+          "machine": true
+        },
+        "ar": {
+          "title": "مؤشر يغيّر هدفه",
+          "statement": "يمكن **نقل** المؤشر ليشير إلى متغير آخر: `p = &b;`. انتبه إلى الفرق: `p = …` تغيّر الموضع الذي يشير إليه المؤشر، أما `*p = …` فتغيّر المتغير المشار إليه.\n\nاقرأ a و b و k. استعمل مؤشرًا **واحدًا** `p`: وجّهه إلى `a` وأضف k عبر `*p`؛ ثم وجّهه إلى `b` واطرح k عبر `*p`. اطبع a و b.\n\nعند `10 20 3` يكون المخرج `13 17`.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد فيه a و b و k.",
+          "output_format": "سطر واحد: a و b بعد التغيير.",
+          "constraints": "−100 ≤ a, b ≤ 100؛ 1 ≤ k ≤ 50",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nprint(r.randint(-100, 100), r.randint(-100, 100), r.randint(1, 50))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b, k;\n    cin >> a >> b >> k;\n    int *p = &a;\n    *p = *p + k;\n    p = &b;\n    *p = *p - k;\n    cout << a << \" \" << b << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "tukar-lewat-pointer",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Tukar lewat Pointer",
+          "statement": "Fungsi biasa hanya menerima **salinan** nilai, jadi tidak bisa menukar dua variabel milik pemanggilnya. Bila yang dikirim adalah alamatnya, fungsi bisa mengubah variabel aslinya.\n\nTulis fungsi `void tukar(int *x, int *y)` yang menukar isi dua variabel yang ditunjuk. Di `main`, baca a dan b, buat dua pointer `int *pa = &a;` dan `int *pb = &b;`, panggil `tukar(pa, pb)`, lalu cetak a dan b.\n\nUntuk `3 8` keluarannya `8 3`.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu baris berisi a dan b.",
+          "output_format": "Satu baris: a dan b sesudah ditukar.",
+          "constraints": "−1000 ≤ a, b ≤ 1000"
+        },
+        "en": {
+          "title": "Swapping through Pointers",
+          "statement": "An ordinary function receives only **copies** of values, so it cannot swap two variables of its caller. When their addresses are passed instead, the function can change the original variables.\n\nWrite a function `void tukar(int *x, int *y)` (tukar = swap) that swaps the contents of the two variables pointed to. In `main`, read a and b, make two pointers `int *pa = &a;` and `int *pb = &b;`, call `tukar(pa, pb)`, then print a and b.\n\nFor `3 8` the output is `8 3`.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One line with a and b.",
+          "output_format": "One line: a and b after the swap.",
+          "constraints": "−1000 ≤ a, b ≤ 1000",
+          "machine": true
+        },
+        "ar": {
+          "title": "التبديل عبر المؤشرات",
+          "statement": "الدالة العادية تستقبل **نسخًا** من القيم فقط، فلا تستطيع تبديل متغيرين عند من استدعاها. أما إذا أُرسل عنواناهما فتستطيع الدالة تغيير المتغيرين الأصليين.\n\nاكتب الدالة `void tukar(int *x, int *y)` (tukar = بدّل) التي تبدّل محتوى المتغيرين المشار إليهما. في `main` اقرأ a و b، وأنشئ مؤشرين `int *pa = &a;` و `int *pb = &b;`، واستدعِ `tukar(pa, pb)` ثم اطبع a و b.\n\nعند `3 8` يكون المخرج `8 3`.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد فيه a و b.",
+          "output_format": "سطر واحد: a و b بعد التبديل.",
+          "constraints": "−1000 ≤ a, b ≤ 1000",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\na, b = r.randint(-1000, 1000), r.randint(-1000, 1000)\nif i == 2:\n    b = a\nprint(a, b)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nvoid tukar(int *x, int *y) {\n    int sementara = *x;\n    *x = *y;\n    *y = sementara;\n}\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    int *pa = &a;\n    int *pb = &b;\n    tukar(pa, pb);\n    cout << a << \" \" << b << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "dua-nilai-dinamis",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Dua Nilai di Memori Dinamis",
+          "statement": "`new int` meminta tempat untuk satu `int` saat program berjalan dan mengembalikan alamatnya. Tempat itu tidak punya nama; satu-satunya jalan ke sana adalah pointer yang menyimpan alamatnya. Setelah tidak dipakai, tempat itu dikembalikan dengan `delete`.\n\nBuat dua `int` dengan `new` (tanpa variabel `int` biasa), baca dua bilangan ke dalamnya, lalu cetak jumlah dan hasil kalinya. Jangan lupa `delete` keduanya.\n\nUntuk `6 7` keluarannya `13 42`.\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Satu baris berisi dua bilangan bulat.",
+          "output_format": "Satu baris: jumlah dan hasil kali kedua bilangan.",
+          "constraints": "Tiap bilangan antara −100 dan 100."
+        },
+        "en": {
+          "title": "Two Values in Dynamic Memory",
+          "statement": "`new int` asks for room for one `int` while the program runs and returns its address. That room has no name; the only way to it is the pointer that keeps its address. When it is no longer needed, the room is given back with `delete`.\n\nCreate two `int`s with `new` (no ordinary `int` variables), read two numbers into them, then print their sum and their product. Do not forget to `delete` both.\n\nFor `6 7` the output is `13 42`.\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "One line with two integers.",
+          "output_format": "One line: the sum and the product of the two numbers.",
+          "constraints": "Each number is between −100 and 100.",
+          "machine": true
+        },
+        "ar": {
+          "title": "قيمتان في الذاكرة الديناميكية",
+          "statement": "التعبير `new int` يطلب مكانًا لعدد `int` واحد أثناء تشغيل البرنامج ويُرجع عنوانه. هذا المكان بلا اسم؛ والطريق الوحيد إليه هو المؤشر الذي يحفظ عنوانه. وبعد الانتهاء منه يُعاد المكان بالتعليمة `delete`.\n\nأنشئ عددين `int` باستعمال `new` (دون متغيرات `int` عادية)، واقرأ فيهما عددين، ثم اطبع مجموعهما وحاصل ضربهما. لا تنسَ `delete` لكليهما.\n\nعند `6 7` يكون المخرج `13 42`.\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد فيه عددان صحيحان.",
+          "output_format": "سطر واحد: مجموع العددين وحاصل ضربهما.",
+          "constraints": "كل عدد بين −100 و 100.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nprint(r.randint(-100, 100), r.randint(-100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int *a = new int;\n    int *b = new int;\n    cin >> *a >> *b;\n    cout << *a + *b << \" \" << *a * *b << endl;\n    delete a;\n    delete b;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "balik-urutan-dinamis",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Array Seukuran Masukan",
+          "statement": "Ukuran array biasa harus sudah diketahui saat program ditulis. Dengan `new int[n]`, array dibuat **saat program berjalan**, tepat sebesar n yang baru saja dibaca. Hasilnya adalah pointer ke elemen pertama, dan elemennya tetap dipakai sebagai `a[i]`. Array seperti ini dikembalikan dengan `delete[]`.\n\nBaca n, buat array dinamis berisi n bilangan, baca isinya, lalu cetak dalam urutan terbalik.\n\nUntuk n = 4 dan isi `3 1 4 2` keluarannya `2 4 1 3`.\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat.",
+          "output_format": "Satu baris: n bilangan itu dari yang terakhir ke yang pertama.",
+          "constraints": "1 ≤ n ≤ 20; tiap bilangan antara −99 dan 99"
+        },
+        "en": {
+          "title": "An Array as Large as the Input",
+          "statement": "The size of an ordinary array must be known when the program is written. With `new int[n]` the array is created **while the program runs**, exactly as large as the n just read. The result is a pointer to the first element, and the elements are still used as `a[i]`. Such an array is given back with `delete[]`.\n\nRead n, create a dynamic array of n numbers, read its contents, then print them in reverse order.\n\nFor n = 4 and the contents `3 1 4 2` the output is `2 4 1 3`.\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers.",
+          "output_format": "One line: the n numbers from the last to the first.",
+          "constraints": "1 ≤ n ≤ 20; each number is between −99 and 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "مصفوفة بحجم المدخل",
+          "statement": "حجم المصفوفة العادية يجب أن يكون معروفًا عند كتابة البرنامج. أما `new int[n]` فتنشئ المصفوفة **أثناء تشغيل البرنامج** بحجم n المقروء تمامًا. الناتج مؤشر إلى العنصر الأول، وتُستعمل العناصر كالعادة `a[i]`. وتُعاد مصفوفة كهذه بالتعليمة `delete[]`.\n\nاقرأ n، وأنشئ مصفوفة ديناميكية من n عددًا، واقرأ محتواها، ثم اطبعها بترتيب معكوس.\n\nعند n = 4 والمحتوى `3 1 4 2` يكون المخرج `2 4 1 3`.\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا.",
+          "output_format": "سطر واحد: الأعداد من الأخير إلى الأول.",
+          "constraints": "1 ≤ n ≤ 20؛ كل عدد بين −99 و 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {2: 1, 3: 20}.get(i, (r.randint(2, 5) if i % 2 == 0 else r.randint(6, 9)))\nprint(n)\nprint(*[r.randint(-99, 99) for _ in range(n)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int *a = new int[n];\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    for (int i = n - 1; i >= 0; i--) {\n        cout << a[i];\n        if (i > 0) {\n            cout << \" \";\n        }\n    }\n    cout << endl;\n    delete[] a;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "jumlah-lewat-pointer",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Menjumlah dengan *(p + i)",
+          "statement": "Nama sebuah array bisa dipakai sebagai pointer ke elemen pertamanya: `int *p = a;`. Maka `p + i` adalah alamat elemen ke-i, dan `*(p + i)` sama persis dengan `a[i]`.\n\nBaca n bilangan ke dalam array. Buat pointer `p` ke elemen pertama, lalu hitung jumlah semua elemen dengan `*(p + i)`, tanpa kurung siku.\n\nUntuk n = 4 dan isi `3 1 4 2` keluarannya 10.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat.",
+          "output_format": "Satu bilangan bulat: jumlah semua elemen.",
+          "constraints": "1 ≤ n ≤ 50; tiap bilangan antara −100 dan 100"
+        },
+        "en": {
+          "title": "Summing with *(p + i)",
+          "statement": "The name of an array can be used as a pointer to its first element: `int *p = a;`. Then `p + i` is the address of element i, and `*(p + i)` is exactly the same as `a[i]`.\n\nRead n numbers into an array. Make a pointer `p` to the first element, then compute the sum of all elements with `*(p + i)`, without square brackets.\n\nFor n = 4 and the contents `3 1 4 2` the output is 10.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers.",
+          "output_format": "One integer: the sum of all elements.",
+          "constraints": "1 ≤ n ≤ 50; each number is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "الجمع باستعمال *(p + i)",
+          "statement": "يمكن استعمال اسم المصفوفة مؤشرًا إلى عنصرها الأول: `int *p = a;`. عندئذ `p + i` هو عنوان العنصر رقم i، و `*(p + i)` يساوي `a[i]` تمامًا.\n\nاقرأ n عددًا في مصفوفة. أنشئ مؤشرًا `p` إلى العنصر الأول، ثم احسب مجموع كل العناصر باستعمال `*(p + i)` دون أقواس مربعة.\n\nعند n = 4 والمحتوى `3 1 4 2` يكون المخرج 10.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا.",
+          "output_format": "عدد صحيح واحد: مجموع كل العناصر.",
+          "constraints": "1 ≤ n ≤ 50؛ كل عدد بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {2: 1, 3: 50}.get(i, (r.randint(2, 5) if i % 2 == 0 else r.randint(6, 9)))\nprint(n)\nprint(*[r.randint(-100, 100) for _ in range(n)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a[50];\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    int *p = a;\n    int jumlah = 0;\n    for (int i = 0; i < n; i++) {\n        jumlah = jumlah + *(p + i);\n    }\n    cout << jumlah << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "nolkan-yang-besar",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Nolkan yang Lebih Besar",
+          "statement": "Pointer berguna ketika program baru tahu **saat berjalan** variabel mana yang harus diubah.\n\nBaca a dan b. Arahkan pointer `p` ke variabel yang nilainya lebih besar (ke `a` bila keduanya sama). Lalu jadikan variabel itu nol dengan `*p = 0;` dan cetak a dan b.\n\nUntuk `7 12` keluarannya `7 0`. Untuk `5 5` keluarannya `0 5`.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu baris berisi a dan b.",
+          "output_format": "Satu baris: a dan b sesudah salah satunya dinolkan.",
+          "constraints": "1 ≤ a, b ≤ 1000"
+        },
+        "en": {
+          "title": "Zero the Larger One",
+          "statement": "A pointer is useful when the program learns only **while running** which variable has to be changed.\n\nRead a and b. Point the pointer `p` to the variable with the larger value (to `a` when they are equal). Then make that variable zero with `*p = 0;` and print a and b.\n\nFor `7 12` the output is `7 0`. For `5 5` the output is `0 5`.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One line with a and b.",
+          "output_format": "One line: a and b after one of them was set to zero.",
+          "constraints": "1 ≤ a, b ≤ 1000",
+          "machine": true
+        },
+        "ar": {
+          "title": "تصفير الأكبر",
+          "statement": "يفيد المؤشر حين لا يعرف البرنامج إلا **أثناء التشغيل** أيَّ متغير يجب تغييره.\n\nاقرأ a و b. وجّه المؤشر `p` إلى المتغير ذي القيمة الأكبر (إلى `a` عند التساوي). ثم اجعل ذلك المتغير صفرًا بالتعليمة `*p = 0;` واطبع a و b.\n\nعند `7 12` يكون المخرج `7 0`. وعند `5 5` يكون المخرج `0 5`.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد فيه a و b.",
+          "output_format": "سطر واحد: a و b بعد تصفير أحدهما.",
+          "constraints": "1 ≤ a, b ≤ 1000",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\na, b = r.randint(1, 1000), r.randint(1, 1000)\nif i == 2:\n    b = a\nif i == 3:\n    a, b = max(a, b) + 1, min(a, b)\nprint(a, b)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    int *p = &a;\n    if (b > a) {\n        p = &b;\n    }\n    *p = 0;\n    cout << a << \" \" << b << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "jumlah-berjalan",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Jumlah Berjalan dengan p++",
+          "statement": "Pointer ke elemen array bisa digeser: `p++` membuatnya menunjuk ke elemen berikutnya, dan `*(p - 1)` adalah elemen tepat sebelum yang ditunjuk. Sebuah array bisa dijelajahi tanpa indeks sama sekali:\n\n`for (int *p = a; p < a + n; p++)`\n\nBaca n bilangan. Ubah array itu **di tempat** sehingga setiap elemen berisi jumlah dirinya dan semua elemen sebelumnya, lalu cetak. Jelajahi array dengan pointer yang digeser, bukan dengan indeks.\n\nUntuk `3 1 4 2` keluarannya `3 4 8 10`.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat.",
+          "output_format": "Satu baris: n jumlah berjalan.",
+          "constraints": "1 ≤ n ≤ 30; tiap bilangan antara −50 dan 50"
+        },
+        "en": {
+          "title": "Running Total with p++",
+          "statement": "A pointer to an array element can be moved: `p++` makes it point to the next element, and `*(p - 1)` is the element just before the one pointed to. An array can be walked without any index:\n\n`for (int *p = a; p < a + n; p++)`\n\nRead n numbers. Change the array **in place** so that every element holds the sum of itself and all elements before it, then print it. Walk the array with a moving pointer, not with an index.\n\nFor `3 1 4 2` the output is `3 4 8 10`.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers.",
+          "output_format": "One line: the n running totals.",
+          "constraints": "1 ≤ n ≤ 30; each number is between −50 and 50",
+          "machine": true
+        },
+        "ar": {
+          "title": "المجموع التراكمي باستعمال p++",
+          "statement": "يمكن تحريك المؤشر إلى عنصر في مصفوفة: `p++` تجعله يشير إلى العنصر التالي، و `*(p - 1)` هو العنصر الذي قبل المشار إليه مباشرة. ويمكن المرور على المصفوفة بلا أي فهرس:\n\n`for (int *p = a; p < a + n; p++)`\n\nاقرأ n عددًا. غيّر المصفوفة **في مكانها** حتى يحوي كل عنصر مجموعه مع كل العناصر التي قبله، ثم اطبعها. مُرَّ على المصفوفة بمؤشر متحرك لا بفهرس.\n\nعند `3 1 4 2` يكون المخرج `3 4 8 10`.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا.",
+          "output_format": "سطر واحد: المجاميع التراكمية.",
+          "constraints": "1 ≤ n ≤ 30؛ كل عدد بين −50 و 50",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {2: 1, 3: 30}.get(i, (r.randint(2, 5) if i % 2 == 0 else r.randint(6, 9)))\nprint(n)\nprint(*[r.randint(-50, 50) for _ in range(n)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a[30];\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    for (int *p = a + 1; p < a + n; p++) {\n        *p = *p + *(p - 1);\n    }\n    for (int *p = a; p < a + n; p++) {\n        if (p > a) {\n            cout << \" \";\n        }\n        cout << *p;\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "jarak-min-maks",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Jarak Terkecil ke Terbesar",
+          "statement": "Dua pointer yang menunjuk ke dalam array yang **sama** boleh dikurangkan. Hasilnya bukan selisih alamat dalam byte, melainkan **banyak elemen** di antara keduanya: bila `p` menunjuk `a[1]` dan `q` menunjuk `a[4]`, maka `q - p` adalah 3 dan `p - q` adalah −3.\n\nBaca n bilangan. Arahkan `pmin` ke elemen terkecil dan `pmaks` ke elemen terbesar (bila ada yang kembar, ke yang paling kiri). Cetak nilai terkecil, nilai terbesar, dan `pmaks - pmin`.\n\nUntuk `4 9 2 7 9` keluarannya `2 9 -1`: yang terbesar berada satu langkah di kiri yang terkecil.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat.",
+          "output_format": "Satu baris: nilai terkecil, nilai terbesar, dan pmaks − pmin.",
+          "constraints": "1 ≤ n ≤ 30; tiap bilangan antara 1 dan 20"
+        },
+        "en": {
+          "title": "Distance from Smallest to Largest",
+          "statement": "Two pointers into the **same** array may be subtracted. The result is not the difference of the addresses in bytes but the **number of elements** between them: if `p` points to `a[1]` and `q` to `a[4]`, then `q - p` is 3 and `p - q` is −3.\n\nRead n numbers. Point `pmin` to the smallest element and `pmaks` to the largest one (the leftmost one when there are equal values). Print the smallest value, the largest value and `pmaks - pmin`.\n\nFor `4 9 2 7 9` the output is `2 9 -1`: the largest is one step to the left of the smallest.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers.",
+          "output_format": "One line: the smallest value, the largest value and pmaks − pmin.",
+          "constraints": "1 ≤ n ≤ 30; each number is between 1 and 20",
+          "machine": true
+        },
+        "ar": {
+          "title": "المسافة من الأصغر إلى الأكبر",
+          "statement": "يجوز طرح مؤشرين يشيران داخل المصفوفة **نفسها**. الناتج ليس فرق العنوانين بالبايت بل **عدد العناصر** بينهما: إذا كان `p` يشير إلى `a[1]` و `q` إلى `a[4]` فإن `q - p` يساوي 3 و `p - q` يساوي −3.\n\nاقرأ n عددًا. وجّه `pmin` إلى أصغر عنصر و `pmaks` إلى أكبر عنصر (إلى أقصى اليسار عند تساوي القيم). اطبع القيمة الصغرى والقيمة الكبرى و `pmaks - pmin`.\n\nعند `4 9 2 7 9` يكون المخرج `2 9 -1`: الأكبر يقع خطوة واحدة إلى يسار الأصغر.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا.",
+          "output_format": "سطر واحد: القيمة الصغرى والقيمة الكبرى و pmaks − pmin.",
+          "constraints": "1 ≤ n ≤ 30؛ كل عدد بين 1 و 20",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {2: 1, 3: 30}.get(i, (r.randint(3, 6) if i % 2 == 0 else r.randint(7, 10)))\nprint(n)\nprint(*[r.randint(1, 20) for _ in range(n)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a[30];\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    int *pmin = a;\n    int *pmaks = a;\n    for (int *p = a; p < a + n; p++) {\n        if (*p < *pmin) {\n            pmin = p;\n        }\n        if (*p > *pmaks) {\n            pmaks = p;\n        }\n    }\n    cout << *pmin << \" \" << *pmaks << \" \" << pmaks - pmin << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "panjang-teks",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Panjang Teks",
+          "statement": "Teks gaya C disimpan dalam array `char` dan diakhiri karakter khusus `'\\0'`. Itulah cara sebuah fungsi tahu di mana teks berakhir, padahal yang diterimanya hanya pointer ke huruf pertama.\n\nTulis sendiri fungsi `int panjang(const char *s)` yang mengembalikan banyak huruf sebelum `'\\0'`: geser sebuah pointer dari `s` sampai bertemu `'\\0'`, lalu kurangkan kedua pointer. Jangan memakai `strlen`. Kata `const` berarti fungsi ini berjanji tidak mengubah teksnya.\n\nBaca satu kata ke `char kata[51]` dan cetak panjangnya.\n\nUntuk `kampus` keluarannya 6.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu kata dari huruf kecil.",
+          "output_format": "Satu bilangan bulat: panjang kata itu.",
+          "constraints": "Panjang kata 1 sampai 50 huruf."
+        },
+        "en": {
+          "title": "Length of a Text",
+          "statement": "A C-style text is stored in a `char` array and ends with the special character `'\\0'`. That is how a function knows where the text ends although all it receives is a pointer to the first letter.\n\nWrite your own function `int panjang(const char *s)` (panjang = length) that returns the number of letters before `'\\0'`: move a pointer from `s` until it meets `'\\0'`, then subtract the two pointers. Do not use `strlen`. The word `const` means the function promises not to change the text.\n\nRead one word into `char kata[51]` and print its length.\n\nFor `kampus` the output is 6.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One word of lowercase letters.",
+          "output_format": "One integer: the length of the word.",
+          "constraints": "The word has 1 to 50 letters.",
+          "machine": true
+        },
+        "ar": {
+          "title": "طول النص",
+          "statement": "يُخزَّن النص على طريقة C في مصفوفة `char` وينتهي بالمحرف الخاص `'\\0'`. بهذا تعرف الدالة أين ينتهي النص مع أنها لا تستقبل إلا مؤشرًا إلى الحرف الأول.\n\nاكتب بنفسك الدالة `int panjang(const char *s)` (panjang = الطول) التي تُرجع عدد الحروف قبل `'\\0'`: حرّك مؤشرًا من `s` حتى يبلغ `'\\0'` ثم اطرح المؤشرين. لا تستعمل `strlen`. الكلمة `const` تعني أن الدالة تتعهد بألّا تغيّر النص.\n\nاقرأ كلمة واحدة في `char kata[51]` واطبع طولها.\n\nللكلمة `kampus` يكون المخرج 6.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "كلمة واحدة من حروف صغيرة.",
+          "output_format": "عدد صحيح واحد: طول الكلمة.",
+          "constraints": "طول الكلمة من 1 إلى 50 حرفًا.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nKATA = ['belajar', 'program', 'kampus', 'buku', 'meja', 'layar', 'kode', 'data', 'angka', 'huruf', 'kelas', 'tugas', 'matematika', 'katak', 'malam', 'pointer', 'memori', 'alamat']\nprint(KATA[r.randrange(len(KATA) // 2) * 2 + i % 2] if i < 2 else ''.join(r.choice('abcdefghijklmnopqrstuvwxyz') for _ in range({2: 1, 3: 50}.get(i, r.randint(1, 50)))))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint panjang(const char *s) {\n    const char *p = s;\n    while (*p != '\\0') {\n        p++;\n    }\n    return p - s;\n}\n\nint main() {\n    char kata[51];\n    cin >> kata;\n    cout << panjang(kata) << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "pointer-ke-pointer",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Pointer ke Pointer",
+          "statement": "Pointer juga variabel, jadi ia pun punya alamat. Alamat itu bisa disimpan di **pointer ke pointer**: `int **pp = &p;`. Maka `*pp` adalah `p` itu sendiri, dan `**pp` adalah variabel yang ditunjuk `p`.\n\nBaca a, b, dan k, lalu kerjakan tepat ini:\n\n1. `int *p = &a;` dan `int **pp = &p;`\n2. tambahkan k ke a lewat `**pp`;\n3. lewat `*pp`, buat `p` menunjuk ke `b` (`*pp = &b;`);\n4. kalikan b dengan k lewat `*p`.\n\nCetak a dan b.\n\nUntuk `5 7 3` keluarannya `8 21`.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu baris berisi a, b, dan k.",
+          "output_format": "Satu baris: a dan b sesudah diubah.",
+          "constraints": "−50 ≤ a, b ≤ 50; 2 ≤ k ≤ 9"
+        },
+        "en": {
+          "title": "Pointer to Pointer",
+          "statement": "A pointer is a variable too, so it has an address as well. That address can be kept in a **pointer to a pointer**: `int **pp = &p;`. Then `*pp` is `p` itself, and `**pp` is the variable `p` points to.\n\nRead a, b and k, then do exactly this:\n\n1. `int *p = &a;` and `int **pp = &p;`\n2. add k to a through `**pp`;\n3. through `*pp`, make `p` point to `b` (`*pp = &b;`);\n4. multiply b by k through `*p`.\n\nPrint a and b.\n\nFor `5 7 3` the output is `8 21`.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One line with a, b and k.",
+          "output_format": "One line: a and b after the changes.",
+          "constraints": "−50 ≤ a, b ≤ 50; 2 ≤ k ≤ 9",
+          "machine": true
+        },
+        "ar": {
+          "title": "مؤشر إلى مؤشر",
+          "statement": "المؤشر متغير أيضًا، فله عنوان كذلك. يمكن حفظ هذا العنوان في **مؤشر إلى مؤشر**: `int **pp = &p;`. عندئذ `*pp` هو `p` نفسه، و `**pp` هو المتغير الذي يشير إليه `p`.\n\nاقرأ a و b و k ثم نفّذ هذا بالضبط:\n\n1. `int *p = &a;` و `int **pp = &p;`\n2. أضف k إلى a عبر `**pp`؛\n3. عبر `*pp` اجعل `p` يشير إلى `b` (`*pp = &b;`)؛\n4. اضرب b في k عبر `*p`.\n\nاطبع a و b.\n\nعند `5 7 3` يكون المخرج `8 21`.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد فيه a و b و k.",
+          "output_format": "سطر واحد: a و b بعد التغيير.",
+          "constraints": "−50 ≤ a, b ≤ 50؛ 2 ≤ k ≤ 9",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nprint(r.randint(-50, 50), r.randint(-50, 50), r.randint(2, 9))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b, k;\n    cin >> a >> b >> k;\n    int *p = &a;\n    int **pp = &p;\n    **pp = **pp + k;\n    *pp = &b;\n    *p = *p * k;\n    cout << a << \" \" << b << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "sambung-dua-array",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Menyambung Dua Array",
+          "statement": "Baca array pertama (n bilangan) dan array kedua (m bilangan), masing-masing ke array dinamis yang ukurannya pas. Buat array dinamis **ketiga** berukuran n + m, salin isi array pertama lalu isi array kedua ke dalamnya, hapus dua array yang lama, lalu cetak array ketiga.\n\nSetiap `new[]` harus punya `delete[]`-nya.\n\nUntuk array `1 2 3` dan `9 8` keluarannya `1 2 3 9 8`.\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat. Baris ketiga: m. Baris keempat: m bilangan bulat.",
+          "output_format": "Satu baris: n + m bilangan.",
+          "constraints": "1 ≤ n, m ≤ 8; tiap bilangan antara −99 dan 99"
+        },
+        "en": {
+          "title": "Joining Two Arrays",
+          "statement": "Read the first array (n numbers) and the second array (m numbers), each into a dynamic array of exactly the right size. Create a **third** dynamic array of size n + m, copy the first array and then the second array into it, delete the two old arrays, then print the third one.\n\nEvery `new[]` must have its `delete[]`.\n\nFor the arrays `1 2 3` and `9 8` the output is `1 2 3 9 8`.\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers. Third line: m. Fourth line: m integers.",
+          "output_format": "One line: the n + m numbers.",
+          "constraints": "1 ≤ n, m ≤ 8; each number is between −99 and 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "وصل مصفوفتين",
+          "statement": "اقرأ المصفوفة الأولى (n عددًا) والمصفوفة الثانية (m عددًا)، كلًّا منهما في مصفوفة ديناميكية بالحجم المطلوب تمامًا. أنشئ مصفوفة ديناميكية **ثالثة** حجمها n + m، وانسخ إليها المصفوفة الأولى ثم الثانية، واحذف المصفوفتين القديمتين، ثم اطبع الثالثة.\n\nلكل `new[]` يجب أن يوجد `delete[]`.\n\nللمصفوفتين `1 2 3` و `9 8` يكون المخرج `1 2 3 9 8`.\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا. السطر الثالث: m. السطر الرابع: m عددًا صحيحًا.",
+          "output_format": "سطر واحد: الأعداد n + m.",
+          "constraints": "1 ≤ n, m ≤ 8؛ كل عدد بين −99 و 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {2: 1}.get(i, (r.randint(2, 4) if i % 2 == 0 else r.randint(5, 8)))\nm = {2: 1, 3: 8}.get(i, r.randint(1, 8))\nprint(n)\nprint(*[r.randint(-99, 99) for _ in range(n)])\nprint(m)\nprint(*[r.randint(-99, 99) for _ in range(m)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    cin >> n;\n    int *a = new int[n];\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    cin >> m;\n    int *b = new int[m];\n    for (int i = 0; i < m; i++) {\n        cin >> b[i];\n    }\n    int *c = new int[n + m];\n    for (int i = 0; i < n; i++) {\n        c[i] = a[i];\n    }\n    for (int i = 0; i < m; i++) {\n        c[n + i] = b[i];\n    }\n    delete[] a;\n    delete[] b;\n    for (int i = 0; i < n + m; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << c[i];\n    }\n    cout << endl;\n    delete[] c;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "saring-genap",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Menyaring Bilangan Genap",
+          "statement": "Baca n bilangan ke array dinamis. Hitung dulu berapa yang genap, lalu buat array dinamis **baru yang ukurannya tepat sebanyak itu** dan salin bilangan-bilangan genap ke sana dengan urutan yang sama. Hapus array yang lama.\n\nCetak banyaknya bilangan genap, lalu di baris berikutnya isi array baru. Bila tidak ada bilangan genap, baris kedua berisi kata `kosong`.\n\nUntuk `3 8 -2 7 10` keluarannya:\n\n```\n3\n8 -2 10\n```\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat.",
+          "output_format": "Baris pertama: banyaknya bilangan genap. Baris kedua: bilangan-bilangan genap itu, atau `kosong`.",
+          "constraints": "1 ≤ n ≤ 12; tiap bilangan antara −101 dan 101"
+        },
+        "en": {
+          "title": "Filtering the Even Numbers",
+          "statement": "Read n numbers into a dynamic array. First count how many are even, then create a **new dynamic array of exactly that size** and copy the even numbers into it in the same order. Delete the old array.\n\nPrint the number of even numbers, then on the next line the contents of the new array. If there is no even number, the second line holds the word `kosong` (empty).\n\nFor `3 8 -2 7 10` the output is:\n\n```\n3\n8 -2 10\n```\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers.",
+          "output_format": "First line: the number of even numbers. Second line: those even numbers, or `kosong`.",
+          "constraints": "1 ≤ n ≤ 12; each number is between −101 and 101",
+          "machine": true
+        },
+        "ar": {
+          "title": "ترشيح الأعداد الزوجية",
+          "statement": "اقرأ n عددًا في مصفوفة ديناميكية. عُدَّ أولًا كم عددًا زوجيًّا فيها، ثم أنشئ **مصفوفة ديناميكية جديدة بهذا الحجم تمامًا** وانسخ إليها الأعداد الزوجية بالترتيب نفسه. احذف المصفوفة القديمة.\n\nاطبع عدد الأعداد الزوجية، ثم في السطر التالي محتوى المصفوفة الجديدة. إن لم يوجد عدد زوجي ففي السطر الثاني الكلمة `kosong` (فارغ).\n\nعند `3 8 -2 7 10` يكون المخرج:\n\n```\n3\n8 -2 10\n```\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا.",
+          "output_format": "السطر الأول: عدد الأعداد الزوجية. السطر الثاني: تلك الأعداد، أو `kosong`.",
+          "constraints": "1 ≤ n ≤ 12؛ كل عدد بين −101 و 101",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {4: 1}.get(i, (r.randint(3, 6) if i % 2 == 0 else r.randint(7, 12)))\na = [r.randint(-50, 50) for _ in range(n)]\nif i == 2:\n    a = [x * 2 + 1 for x in a]\nif i == 3:\n    a = [x * 2 for x in a]\nprint(n)\nprint(*a)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int *a = new int[n];\n    int banyak = 0;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n        if (a[i] % 2 == 0) {\n            banyak++;\n        }\n    }\n    int *genap = new int[banyak];\n    int j = 0;\n    for (int i = 0; i < n; i++) {\n        if (a[i] % 2 == 0) {\n            genap[j] = a[i];\n            j++;\n        }\n    }\n    delete[] a;\n    cout << banyak << endl;\n    if (banyak == 0) {\n        cout << \"kosong\" << endl;\n    } else {\n        for (int i = 0; i < banyak; i++) {\n            if (i > 0) {\n                cout << \" \";\n            }\n            cout << genap[i];\n        }\n        cout << endl;\n    }\n    delete[] genap;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "hitung-huruf",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Menghitung Huruf",
+          "statement": "Tulis fungsi `int hitung(const char *s, char c)` yang mengembalikan berapa kali huruf `c` muncul di teks `s`. Jelajahi teks dengan pointer yang digeser sampai bertemu `'\\0'`:\n\n`for (const char *p = s; *p != '\\0'; p++)`\n\nTulisan `const char *p` berarti huruf yang ditunjuk tidak boleh diubah lewat `p`; pointernya sendiri tetap boleh digeser.\n\nBaca satu kata dan satu huruf, lalu cetak hasilnya.\n\nUntuk `matematika a` keluarannya 3.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu baris: sebuah kata dari huruf kecil, lalu satu huruf kecil.",
+          "output_format": "Satu bilangan bulat: banyaknya huruf itu di dalam kata.",
+          "constraints": "Panjang kata 1 sampai 50 huruf."
+        },
+        "en": {
+          "title": "Counting a Letter",
+          "statement": "Write a function `int hitung(const char *s, char c)` (hitung = count) that returns how many times the letter `c` occurs in the text `s`. Walk the text with a moving pointer until it meets `'\\0'`:\n\n`for (const char *p = s; *p != '\\0'; p++)`\n\nWriting `const char *p` means the letter pointed to may not be changed through `p`; the pointer itself may still be moved.\n\nRead one word and one letter, then print the result.\n\nFor `matematika a` the output is 3.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One line: a word of lowercase letters, then one lowercase letter.",
+          "output_format": "One integer: how many times the letter occurs in the word.",
+          "constraints": "The word has 1 to 50 letters.",
+          "machine": true
+        },
+        "ar": {
+          "title": "عدّ حرف",
+          "statement": "اكتب الدالة `int hitung(const char *s, char c)` (hitung = عُدَّ) التي تُرجع عدد مرات ظهور الحرف `c` في النص `s`. مُرَّ على النص بمؤشر متحرك حتى يبلغ `'\\0'`:\n\n`for (const char *p = s; *p != '\\0'; p++)`\n\nكتابة `const char *p` تعني أن الحرف المشار إليه لا يجوز تغييره عبر `p`؛ أما المؤشر نفسه فيجوز تحريكه.\n\nاقرأ كلمة واحدة وحرفًا واحدًا ثم اطبع الناتج.\n\nعند `matematika a` يكون المخرج 3.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد: كلمة من حروف صغيرة ثم حرف صغير واحد.",
+          "output_format": "عدد صحيح واحد: عدد مرات ظهور الحرف في الكلمة.",
+          "constraints": "طول الكلمة من 1 إلى 50 حرفًا.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nKATA = ['belajar', 'program', 'kampus', 'buku', 'meja', 'layar', 'kode', 'data', 'angka', 'huruf', 'kelas', 'tugas', 'matematika', 'katak', 'malam', 'pointer', 'memori', 'alamat']\nk = KATA[r.randrange(len(KATA) // 2) * 2 + i % 2] if i < 4 else ''.join(r.choice('abcde') for _ in range(r.randint(1, 50)))\nh = r.choice(k) if i % 4 != 2 else 'z'\nprint(k, h)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint hitung(const char *s, char c) {\n    int banyak = 0;\n    for (const char *p = s; *p != '\\0'; p++) {\n        if (*p == c) {\n            banyak++;\n        }\n    }\n    return banyak;\n}\n\nint main() {\n    char kata[51];\n    char huruf;\n    cin >> kata >> huruf;\n    cout << hitung(kata, huruf) << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "balik-ruas",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Membalik Sebagian Array",
+          "statement": "Dua pointer ke array yang sama juga boleh **dibandingkan**: `kiri < kanan` benar bila `kiri` menunjuk elemen yang lebih awal.\n\nBaca n bilangan, lalu dua posisi L dan R (elemen pertama bernomor 1). Balik urutan elemen dari posisi L sampai R saja: arahkan pointer `kiri` ke elemen ke-L dan `kanan` ke elemen ke-R; selama `kiri < kanan`, tukar kedua elemen yang ditunjuk, lalu `kiri++` dan `kanan--`. Cetak seluruh array.\n\nUntuk array `1 2 3 4 5 6` dengan L = 2 dan R = 5 keluarannya `1 5 4 3 2 6`.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat. Baris ketiga: L dan R.",
+          "output_format": "Satu baris: seluruh array sesudah ruas itu dibalik.",
+          "constraints": "1 ≤ n ≤ 30; 1 ≤ L ≤ R ≤ n; tiap bilangan antara 1 dan 99"
+        },
+        "en": {
+          "title": "Reversing Part of an Array",
+          "statement": "Two pointers into the same array may also be **compared**: `kiri < kanan` is true when `kiri` points to the earlier element.\n\nRead n numbers, then two positions L and R (the first element has number 1). Reverse the order of the elements from position L to R only: point `kiri` (left) to element L and `kanan` (right) to element R; while `kiri < kanan`, swap the two elements pointed to, then `kiri++` and `kanan--`. Print the whole array.\n\nFor the array `1 2 3 4 5 6` with L = 2 and R = 5 the output is `1 5 4 3 2 6`.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers. Third line: L and R.",
+          "output_format": "One line: the whole array after that part was reversed.",
+          "constraints": "1 ≤ n ≤ 30; 1 ≤ L ≤ R ≤ n; each number is between 1 and 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "عكس جزء من مصفوفة",
+          "statement": "يجوز كذلك **مقارنة** مؤشرين إلى المصفوفة نفسها: `kiri < kanan` صحيحة إذا كان `kiri` يشير إلى العنصر الأسبق.\n\nاقرأ n عددًا ثم موضعين L و R (رقم العنصر الأول 1). اعكس ترتيب العناصر من الموضع L إلى R فقط: وجّه المؤشر `kiri` (اليسار) إلى العنصر L و `kanan` (اليمين) إلى العنصر R؛ وما دام `kiri < kanan` بدّل العنصرين المشار إليهما ثم `kiri++` و `kanan--`. اطبع المصفوفة كلها.\n\nللمصفوفة `1 2 3 4 5 6` مع L = 2 و R = 5 يكون المخرج `1 5 4 3 2 6`.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا. السطر الثالث: L و R.",
+          "output_format": "سطر واحد: المصفوفة كلها بعد عكس ذلك الجزء.",
+          "constraints": "1 ≤ n ≤ 30؛ 1 ≤ L ≤ R ≤ n؛ كل عدد بين 1 و 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {4: 1}.get(i, (r.randint(4, 7) if i % 2 == 0 else r.randint(8, 12)))\nkiri = r.randint(1, n)\nkanan = r.randint(kiri, n)\nif i == 2:\n    kanan = kiri\nif i == 3:\n    kiri, kanan = 1, n\nprint(n)\nprint(*[r.randint(1, 99) for _ in range(n)])\nprint(kiri, kanan)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a[30];\n    int n, l, r;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    cin >> l >> r;\n    int *kiri = a + (l - 1);\n    int *kanan = a + (r - 1);\n    while (kiri < kanan) {\n        int sementara = *kiri;\n        *kiri = *kanan;\n        *kanan = sementara;\n        kiri++;\n        kanan--;\n    }\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << a[i];\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "balik-teks",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Membalik Teks",
+          "statement": "Tulis fungsi `void balik(char *s)` yang membalik teks `s` **di tempat**, tanpa array kedua. Kali ini parameternya `char *`, bukan `const char *`, karena fungsi memang mengubah teksnya.\n\nCaranya: pointer `kiri` mulai di huruf pertama; pointer `kanan` digeser sampai `'\\0'` lalu mundur satu langkah sehingga menunjuk huruf terakhir. Selama `kiri < kanan`, tukar dua huruf yang ditunjuk dan dekatkan kedua pointer. Karakter `'\\0'` tetap di tempatnya.\n\nBaca satu kata ke `char kata[51]`, panggil `balik(kata)`, lalu cetak `kata`.\n\nUntuk `kampus` keluarannya `supmak`.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu kata dari huruf kecil.",
+          "output_format": "Satu baris: kata itu dibalik.",
+          "constraints": "Panjang kata 1 sampai 50 huruf."
+        },
+        "en": {
+          "title": "Reversing a Text",
+          "statement": "Write a function `void balik(char *s)` (balik = reverse) that reverses the text `s` **in place**, without a second array. This time the parameter is `char *`, not `const char *`, because the function does change the text.\n\nHow: the pointer `kiri` (left) starts at the first letter; the pointer `kanan` (right) is moved up to `'\\0'` and then one step back so that it points to the last letter. While `kiri < kanan`, swap the two letters pointed to and move the pointers towards each other. The character `'\\0'` stays where it is.\n\nRead one word into `char kata[51]`, call `balik(kata)`, then print `kata`.\n\nFor `kampus` the output is `supmak`.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One word of lowercase letters.",
+          "output_format": "One line: the word reversed.",
+          "constraints": "The word has 1 to 50 letters.",
+          "machine": true
+        },
+        "ar": {
+          "title": "عكس النص",
+          "statement": "اكتب الدالة `void balik(char *s)` (balik = اعكس) التي تعكس النص `s` **في مكانه** دون مصفوفة ثانية. الوسيط هذه المرة `char *` لا `const char *` لأن الدالة تغيّر النص فعلًا.\n\nالطريقة: يبدأ المؤشر `kiri` (اليسار) عند الحرف الأول؛ ويُحرَّك المؤشر `kanan` (اليمين) حتى `'\\0'` ثم يرجع خطوة واحدة ليشير إلى الحرف الأخير. ما دام `kiri < kanan` بدّل الحرفين المشار إليهما وقرّب المؤشرين. المحرف `'\\0'` يبقى في مكانه.\n\nاقرأ كلمة واحدة في `char kata[51]` واستدعِ `balik(kata)` ثم اطبع `kata`.\n\nللكلمة `kampus` يكون المخرج `supmak`.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "كلمة واحدة من حروف صغيرة.",
+          "output_format": "سطر واحد: الكلمة معكوسة.",
+          "constraints": "طول الكلمة من 1 إلى 50 حرفًا.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nKATA = ['belajar', 'program', 'kampus', 'buku', 'meja', 'layar', 'kode', 'data', 'angka', 'huruf', 'kelas', 'tugas', 'matematika', 'katak', 'malam', 'pointer', 'memori', 'alamat']\nprint(KATA[r.randrange(len(KATA) // 2) * 2 + i % 2] if i < 2 else ''.join(r.choice('abcdefghijklmnopqrstuvwxyz') for _ in range({2: 1, 3: 50, 4: 2}.get(i, r.randint(1, 50)))))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nvoid balik(char *s) {\n    char *kiri = s;\n    char *kanan = s;\n    while (*kanan != '\\0') {\n        kanan++;\n    }\n    kanan--;\n    while (kiri < kanan) {\n        char sementara = *kiri;\n        *kiri = *kanan;\n        *kanan = sementara;\n        kiri++;\n        kanan--;\n    }\n}\n\nint main() {\n    char kata[51];\n    cin >> kata;\n    balik(kata);\n    cout << kata << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "ulang-teks",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Menyalin Teks Berulang",
+          "statement": "Tulis dua fungsi sendiri, tanpa `strlen` dan `strcpy`:\n\n- `int panjang(const char *s)` — banyak huruf sebelum `'\\0'`;\n- `void salin(char *tujuan, const char *sumber)` — menyalin teks `sumber`, **termasuk `'\\0'`-nya**, ke tempat yang ditunjuk `tujuan`.\n\nBaca sebuah kata dan bilangan k. Susun teks baru di `char hasil[51]` yang berisi kata itu diulang k kali: salinan pertama ditaruh di `hasil`, salinan kedua di `hasil + n` (n = panjang kata), dan seterusnya. Tujuan penyalinan adalah pointer ke **tengah** array. Terakhir cetak `hasil` satu kali dengan `cout << hasil`.\n\nUntuk `aku 3` keluarannya `akuakuaku`.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu baris: sebuah kata dari huruf kecil dan bilangan k.",
+          "output_format": "Satu baris: kata itu diulang k kali tanpa pemisah.",
+          "constraints": "Panjang kata 1 sampai 10 huruf; 1 ≤ k ≤ 5"
+        },
+        "en": {
+          "title": "Copying a Text Repeatedly",
+          "statement": "Write two functions yourself, without `strlen` and `strcpy`:\n\n- `int panjang(const char *s)` (length) — the number of letters before `'\\0'`;\n- `void salin(char *tujuan, const char *sumber)` (copy; tujuan = destination, sumber = source) — copies the text `sumber`, **including its `'\\0'`**, to the place `tujuan` points to.\n\nRead a word and a number k. Build a new text in `char hasil[51]` that holds the word repeated k times: the first copy goes to `hasil`, the second to `hasil + n` (n = the length of the word), and so on. The destination of a copy is a pointer into the **middle** of the array. Finally print `hasil` once with `cout << hasil`.\n\nFor `aku 3` the output is `akuakuaku`.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One line: a word of lowercase letters and the number k.",
+          "output_format": "One line: the word repeated k times without separators.",
+          "constraints": "The word has 1 to 10 letters; 1 ≤ k ≤ 5",
+          "machine": true
+        },
+        "ar": {
+          "title": "نسخ نص عدة مرات",
+          "statement": "اكتب بنفسك دالتين، دون `strlen` و `strcpy`:\n\n- `int panjang(const char *s)` (الطول) — عدد الحروف قبل `'\\0'`؛\n- `void salin(char *tujuan, const char *sumber)` (انسخ؛ tujuan = الوجهة، sumber = المصدر) — تنسخ النص `sumber`، **مع `'\\0'`**، إلى الموضع الذي يشير إليه `tujuan`.\n\nاقرأ كلمة وعددًا k. كوّن نصًّا جديدًا في `char hasil[51]` يحوي الكلمة مكررة k مرة: النسخة الأولى توضع في `hasil`، والثانية في `hasil + n` (n = طول الكلمة)، وهكذا. وجهة النسخ مؤشر إلى **وسط** المصفوفة. وأخيرًا اطبع `hasil` مرة واحدة بالتعليمة `cout << hasil`.\n\nعند `aku 3` يكون المخرج `akuakuaku`.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد: كلمة من حروف صغيرة والعدد k.",
+          "output_format": "سطر واحد: الكلمة مكررة k مرة بلا فواصل.",
+          "constraints": "طول الكلمة من 1 إلى 10 أحرف؛ 1 ≤ k ≤ 5",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nKATA = ['belajar', 'program', 'kampus', 'buku', 'meja', 'layar', 'kode', 'data', 'angka', 'huruf', 'kelas', 'tugas', 'matematika', 'katak', 'malam', 'pointer', 'memori', 'alamat']\nk = KATA[r.randrange(len(KATA) // 2) * 2 + i % 2] if i < 4 else ''.join(r.choice('abcdefghijklmnopqrstuvwxyz') for _ in range({4: 1, 5: 10}.get(i, r.randint(1, 10))))\nprint(k, {2: 1, 3: 5, 5: 5}.get(i, r.randint(2, 5)))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint panjang(const char *s) {\n    const char *p = s;\n    while (*p != '\\0') {\n        p++;\n    }\n    return p - s;\n}\n\nvoid salin(char *tujuan, const char *sumber) {\n    while (*sumber != '\\0') {\n        *tujuan = *sumber;\n        tujuan++;\n        sumber++;\n    }\n    *tujuan = '\\0';\n}\n\nint main() {\n    char kata[11];\n    char hasil[51];\n    int k;\n    cin >> kata >> k;\n    int n = panjang(kata);\n    char *akhir = hasil;\n    for (int i = 0; i < k; i++) {\n        salin(akhir, kata);\n        akhir = akhir + n;\n    }\n    cout << hasil << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "cari-pertama",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Mencari dan Mencoret",
+          "statement": "Sebuah fungsi boleh **mengembalikan pointer**. Tulis `int *cari(int *a, int n, int x)` yang mengembalikan pointer ke elemen pertama yang nilainya x, atau `NULL` bila tidak ada. `NULL` adalah pointer yang tidak menunjuk ke mana pun; pemanggil **wajib memeriksanya** sebelum memakai `*`.\n\nBaca n bilangan positif, lalu q bilangan yang dicari. Untuk setiap x yang dicari, berurutan:\n\n- bila ditemukan, cetak `x di indeks i` (i dihitung dari 0, yaitu pointer hasil dikurangi `a`), lalu **coret** elemen itu dengan mengisinya 0 lewat pointer tersebut;\n- bila tidak, cetak `x tidak ada`.\n\nTerakhir cetak isi array.\n\nUntuk array `3 7 3 9 7` dan pencarian `3 3 3 8` keluarannya:\n\n```\n3 di indeks 0\n3 di indeks 2\n3 tidak ada\n8 tidak ada\n0 7 0 9 7\n```\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat. Baris ketiga: q. Baris keempat: q bilangan yang dicari.",
+          "output_format": "q baris hasil pencarian, lalu satu baris isi array.",
+          "constraints": "1 ≤ n ≤ 20; 1 ≤ q ≤ 10; semua bilangan antara 1 dan 9"
+        },
+        "en": {
+          "title": "Find and Cross Out",
+          "statement": "A function may **return a pointer**. Write `int *cari(int *a, int n, int x)` (cari = find) that returns a pointer to the first element whose value is x, or `NULL` when there is none. `NULL` is a pointer that points nowhere; the caller **must check for it** before using `*`.\n\nRead n positive numbers, then q numbers to look for. For every wanted x, in order:\n\n- if it is found, print `x di indeks i` (\"x at index i\"; i counts from 0 and is the returned pointer minus `a`), then **cross out** that element by setting it to 0 through that pointer;\n- if not, print `x tidak ada` (\"x is absent\").\n\nFinally print the array.\n\nFor the array `3 7 3 9 7` and the searches `3 3 3 8` the output is:\n\n```\n3 di indeks 0\n3 di indeks 2\n3 tidak ada\n8 tidak ada\n0 7 0 9 7\n```\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers. Third line: q. Fourth line: the q numbers to look for.",
+          "output_format": "q lines with the search results, then one line with the array.",
+          "constraints": "1 ≤ n ≤ 20; 1 ≤ q ≤ 10; all numbers are between 1 and 9",
+          "machine": true
+        },
+        "ar": {
+          "title": "ابحث واشطب",
+          "statement": "يجوز للدالة أن **تُرجع مؤشرًا**. اكتب `int *cari(int *a, int n, int x)` (cari = ابحث) التي تُرجع مؤشرًا إلى أول عنصر قيمته x، أو `NULL` إن لم يوجد. `NULL` مؤشر لا يشير إلى شيء؛ و**يجب على المستدعي فحصه** قبل استعمال `*`.\n\nاقرأ n عددًا موجبًا ثم q عددًا يُبحث عنها. لكل x مطلوب، بالترتيب:\n\n- إن وُجد فاطبع `x di indeks i` («x عند الفهرس i»؛ يبدأ i من 0 وهو المؤشر المُرجَع ناقص `a`)، ثم **اشطب** ذلك العنصر بجعله 0 عبر ذلك المؤشر؛\n- وإلا فاطبع `x tidak ada` («x غير موجود»).\n\nوأخيرًا اطبع المصفوفة.\n\nللمصفوفة `3 7 3 9 7` وعمليات البحث `3 3 3 8` يكون المخرج:\n\n```\n3 di indeks 0\n3 di indeks 2\n3 tidak ada\n8 tidak ada\n0 7 0 9 7\n```\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا. السطر الثالث: q. السطر الرابع: الأعداد q المطلوبة.",
+          "output_format": "q سطرًا بنتائج البحث ثم سطر واحد فيه المصفوفة.",
+          "constraints": "1 ≤ n ≤ 20؛ 1 ≤ q ≤ 10؛ كل الأعداد بين 1 و 9",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = (r.randint(3, 5) if i % 2 == 0 else r.randint(6, 10))\na = [r.randint(1, 6) for _ in range(n)]\nq = r.randint(3, 8)\nprint(n)\nprint(*a)\nprint(q)\nprint(*[r.choice(a) if r.random() < 0.8 else r.randint(7, 9) for _ in range(q)])\n",
+      "reference_solution": "#include <iostream>\n#include <cstddef>\nusing namespace std;\n\nint *cari(int *a, int n, int x) {\n    for (int *p = a; p < a + n; p++) {\n        if (*p == x) {\n            return p;\n        }\n    }\n    return NULL;\n}\n\nint main() {\n    int a[20];\n    int n, q;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    cin >> q;\n    for (int i = 0; i < q; i++) {\n        int x;\n        cin >> x;\n        int *p = cari(a, n, x);\n        if (p == NULL) {\n            cout << x << \" tidak ada\" << endl;\n        } else {\n            cout << x << \" di indeks \" << p - a << endl;\n            *p = 0;\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << a[i];\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "pangkas-terbesar",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Memangkas yang Terbesar",
+          "statement": "Tulis fungsi `int *terbesar(int *a, int n)` yang mengembalikan **pointer ke elemen terbesar** array (yang paling kiri bila ada yang kembar). Karena yang dikembalikan pointer, bukan nilai, pemanggil bisa langsung mengubah elemen itu.\n\nBaca n bilangan dan bilangan k. Lakukan k kali: panggil `terbesar`, cetak nilai elemen yang ditunjuk, lalu bagi dua elemen itu (pembagian bulat) lewat pointer yang sama. Cetak k nilai itu dalam satu baris, lalu isi array di baris berikutnya.\n\nUntuk array `5 12 8 12` dan k = 3 keluarannya:\n\n```\n12 12 8\n5 6 4 6\n```\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat. Baris ketiga: k.",
+          "output_format": "Baris pertama: k nilai terbesar yang dipangkas, berurutan. Baris kedua: isi array pada akhirnya.",
+          "constraints": "1 ≤ n ≤ 20; 1 ≤ k ≤ 10; tiap bilangan antara 1 dan 100"
+        },
+        "en": {
+          "title": "Trimming the Largest",
+          "statement": "Write a function `int *terbesar(int *a, int n)` (terbesar = largest) that returns a **pointer to the largest element** of the array (the leftmost one when there are equal values). Because a pointer is returned, not a value, the caller can change that element directly.\n\nRead n numbers and a number k. Do this k times: call `terbesar`, print the value of the element pointed to, then halve that element (integer division) through the same pointer. Print the k values on one line, then the array on the next line.\n\nFor the array `5 12 8 12` and k = 3 the output is:\n\n```\n12 12 8\n5 6 4 6\n```\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers. Third line: k.",
+          "output_format": "First line: the k largest values that were trimmed, in order. Second line: the array at the end.",
+          "constraints": "1 ≤ n ≤ 20; 1 ≤ k ≤ 10; each number is between 1 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "تقليص الأكبر",
+          "statement": "اكتب الدالة `int *terbesar(int *a, int n)` (terbesar = الأكبر) التي تُرجع **مؤشرًا إلى أكبر عنصر** في المصفوفة (أقصى اليسار عند تساوي القيم). ولأن المُرجَع مؤشر لا قيمة، يستطيع المستدعي تغيير ذلك العنصر مباشرة.\n\nاقرأ n عددًا وعددًا k. كرّر k مرة: استدعِ `terbesar`، واطبع قيمة العنصر المشار إليه، ثم نصِّف ذلك العنصر (قسمة صحيحة) عبر المؤشر نفسه. اطبع القيم k في سطر واحد ثم المصفوفة في السطر التالي.\n\nللمصفوفة `5 12 8 12` و k = 3 يكون المخرج:\n\n```\n12 12 8\n5 6 4 6\n```\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا. السطر الثالث: k.",
+          "output_format": "السطر الأول: القيم k الكبرى التي قُلِّصت بالترتيب. السطر الثاني: المصفوفة في النهاية.",
+          "constraints": "1 ≤ n ≤ 20؛ 1 ≤ k ≤ 10؛ كل عدد بين 1 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {2: 1}.get(i, (r.randint(3, 5) if i % 2 == 0 else r.randint(6, 10)))\na = [r.randint(1, 100) for _ in range(n)]\nif i == 3:\n    a = [r.choice([64, 32]) for _ in range(n)]\nprint(n)\nprint(*a)\nprint(r.randint(1, 10))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint *terbesar(int *a, int n) {\n    int *hasil = a;\n    for (int *p = a + 1; p < a + n; p++) {\n        if (*p > *hasil) {\n            hasil = p;\n        }\n    }\n    return hasil;\n}\n\nint main() {\n    int a[20];\n    int n, k;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    cin >> k;\n    for (int i = 0; i < k; i++) {\n        int *p = terbesar(a, n);\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << *p;\n        *p = *p / 2;\n    }\n    cout << endl;\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << a[i];\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "array-tumbuh",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Array yang Tumbuh",
+          "statement": "Banyaknya data kali ini **tidak diketahui di awal**: bilangan dibaca terus sampai muncul 0 (angka 0 itu sendiri bukan data). Array dinamis tidak bisa diperbesar, tetapi bisa **diganti** dengan yang lebih besar.\n\nAturannya tepat begini:\n\n- mula-mula buat array dinamis berkapasitas 2;\n- setiap kali sebuah bilangan akan disimpan padahal array sudah penuh (banyak isi = kapasitas): buat array baru berkapasitas **dua kali** yang lama, salin semua isi, `delete[]` array lama, lalu cetak `kapasitas K` dengan K kapasitas yang baru;\n- baru kemudian simpan bilangan itu.\n\nSetelah 0 terbaca, cetak `banyak N`, lalu semua bilangan dalam satu baris sesuai urutan masuknya.\n\nUntuk masukan `5 3 8 1 9 0` keluarannya:\n\n```\nkapasitas 4\nkapasitas 8\nbanyak 5\n5 3 8 1 9\n```\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Satu baris: bilangan-bilangan bukan nol, diakhiri 0.",
+          "output_format": "Satu baris `kapasitas K` untuk tiap pembesaran, lalu `banyak N`, lalu N bilangan itu.",
+          "constraints": "Ada 1 sampai 40 bilangan sebelum 0; tiap bilangan antara −99 dan 99"
+        },
+        "en": {
+          "title": "A Growing Array",
+          "statement": "This time the amount of data is **not known in advance**: numbers are read until a 0 appears (the 0 itself is not data). A dynamic array cannot be enlarged, but it can be **replaced** by a bigger one.\n\nThe rule is exactly this:\n\n- start with a dynamic array of capacity 2;\n- whenever a number is about to be stored while the array is full (number of items = capacity): create a new array with **twice** the old capacity, copy all items, `delete[]` the old array, then print `kapasitas K` (capacity) where K is the new capacity;\n- only then store the number.\n\nAfter the 0 has been read, print `banyak N` (count), then all numbers on one line in the order they came in.\n\nFor the input `5 3 8 1 9 0` the output is:\n\n```\nkapasitas 4\nkapasitas 8\nbanyak 5\n5 3 8 1 9\n```\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "One line: non-zero numbers, ended by 0.",
+          "output_format": "One line `kapasitas K` for each growth, then `banyak N`, then the N numbers.",
+          "constraints": "There are 1 to 40 numbers before the 0; each number is between −99 and 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "مصفوفة تكبر",
+          "statement": "عدد البيانات هذه المرة **غير معروف مسبقًا**: تُقرأ الأعداد حتى يظهر 0 (والصفر نفسه ليس من البيانات). المصفوفة الديناميكية لا يمكن تكبيرها، لكن يمكن **استبدالها** بأكبر منها.\n\nالقاعدة بالضبط:\n\n- ابدأ بمصفوفة ديناميكية سعتها 2؛\n- كلما أُريد تخزين عدد والمصفوفة ممتلئة (عدد العناصر = السعة): أنشئ مصفوفة جديدة سعتها **ضعف** القديمة، وانسخ كل العناصر، ونفّذ `delete[]` للقديمة، ثم اطبع `kapasitas K` (السعة) حيث K السعة الجديدة؛\n- وبعد ذلك فقط خزّن العدد.\n\nبعد قراءة 0 اطبع `banyak N` (العدد) ثم كل الأعداد في سطر واحد بترتيب دخولها.\n\nللمدخل `5 3 8 1 9 0` يكون المخرج:\n\n```\nkapasitas 4\nkapasitas 8\nbanyak 5\n5 3 8 1 9\n```\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد: أعداد غير صفرية تنتهي بـ 0.",
+          "output_format": "سطر `kapasitas K` لكل تكبير، ثم `banyak N`، ثم الأعداد N.",
+          "constraints": "يوجد من 1 إلى 40 عددًا قبل 0؛ كل عدد بين −99 و 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {2: 1, 3: 2, 4: 3, 5: 40, 6: 16, 7: 17}.get(i, (r.randint(4, 7) if i % 2 == 0 else r.randint(8, 12)))\nprint(*[r.choice([-1, 1]) * r.randint(1, 99) for _ in range(n)], 0)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int kapasitas = 2;\n    int banyak = 0;\n    int *a = new int[kapasitas];\n    int x;\n    cin >> x;\n    while (x != 0) {\n        if (banyak == kapasitas) {\n            int *baru = new int[kapasitas * 2];\n            for (int i = 0; i < banyak; i++) {\n                baru[i] = a[i];\n            }\n            delete[] a;\n            a = baru;\n            kapasitas = kapasitas * 2;\n            cout << \"kapasitas \" << kapasitas << endl;\n        }\n        a[banyak] = x;\n        banyak++;\n        cin >> x;\n    }\n    cout << \"banyak \" << banyak << endl;\n    for (int i = 0; i < banyak; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << a[i];\n    }\n    cout << endl;\n    delete[] a;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "transpos-dinamis",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Matriks Dinamis",
+          "statement": "Matriks yang ukurannya baru diketahui saat program berjalan bisa dibuat sebagai **array berisi pointer**: `int **m = new int *[b];` membuat b pointer, lalu tiap `m[i] = new int[k];` membuat satu baris berisi k bilangan. Setelah itu elemennya dipakai seperti biasa, `m[i][j]`.\n\nMenghapusnya berurutan terbalik: `delete[] m[i]` untuk setiap baris, baru kemudian `delete[] m`.\n\nBaca banyak baris b dan banyak kolom k, lalu isi matriksnya. Cetak **transposnya**: baris ke-j keluaran berisi kolom ke-j matriks, dari atas ke bawah.\n\nUntuk matriks 2 × 3\n\n```\n1 2 3\n4 5 6\n```\n\nkeluarannya:\n\n```\n1 4\n2 5\n3 6\n```\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: b dan k. Lalu b baris, masing-masing k bilangan bulat.",
+          "output_format": "k baris, masing-masing b bilangan.",
+          "constraints": "1 ≤ b, k ≤ 6; tiap bilangan antara 0 dan 99"
+        },
+        "en": {
+          "title": "A Dynamic Matrix",
+          "statement": "A matrix whose size is known only while the program runs can be built as an **array of pointers**: `int **m = new int *[b];` creates b pointers, then each `m[i] = new int[k];` creates one row of k numbers. After that the elements are used as usual, `m[i][j]`.\n\nDeleting goes in the opposite order: `delete[] m[i]` for every row, and only then `delete[] m`.\n\nRead the number of rows b and the number of columns k, then the matrix. Print its **transpose**: output line j holds column j of the matrix, from top to bottom.\n\nFor the 2 × 3 matrix\n\n```\n1 2 3\n4 5 6\n```\n\nthe output is:\n\n```\n1 4\n2 5\n3 6\n```\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: b and k. Then b lines of k integers each.",
+          "output_format": "k lines of b numbers each.",
+          "constraints": "1 ≤ b, k ≤ 6; each number is between 0 and 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "مصفوفة ثنائية ديناميكية",
+          "statement": "المصفوفة الثنائية التي لا يُعرف حجمها إلا أثناء التشغيل يمكن بناؤها **مصفوفةً من المؤشرات**: `int **m = new int *[b];` تنشئ b مؤشرًا، ثم كل `m[i] = new int[k];` تنشئ صفًّا من k عددًا. بعد ذلك تُستعمل العناصر كالعادة `m[i][j]`.\n\nوالحذف بالترتيب المعاكس: `delete[] m[i]` لكل صف، ثم بعد ذلك `delete[] m`.\n\nاقرأ عدد الصفوف b وعدد الأعمدة k ثم المصفوفة. اطبع **منقولها**: السطر j من المخرج يحوي العمود j من المصفوفة من الأعلى إلى الأسفل.\n\nللمصفوفة 2 × 3\n\n```\n1 2 3\n4 5 6\n```\n\nيكون المخرج:\n\n```\n1 4\n2 5\n3 6\n```\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: b و k. ثم b سطرًا في كل منها k عددًا صحيحًا.",
+          "output_format": "k سطرًا في كل منها b عددًا.",
+          "constraints": "1 ≤ b, k ≤ 6؛ كل عدد بين 0 و 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nb = {2: 1, 3: 6}.get(i, (r.randint(2, 3) if i % 2 == 0 else r.randint(4, 5)))\nk = {2: 5, 4: 1}.get(i, r.randint(1, 6))\nprint(b, k)\nfor _ in range(b):\n    print(*[r.randint(0, 99) for _ in range(k)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int b, k;\n    cin >> b >> k;\n    int **m = new int *[b];\n    for (int i = 0; i < b; i++) {\n        m[i] = new int[k];\n        for (int j = 0; j < k; j++) {\n            cin >> m[i][j];\n        }\n    }\n    for (int j = 0; j < k; j++) {\n        for (int i = 0; i < b; i++) {\n            if (i > 0) {\n                cout << \" \";\n            }\n            cout << m[i][j];\n        }\n        cout << endl;\n    }\n    for (int i = 0; i < b; i++) {\n        delete[] m[i];\n    }\n    delete[] m;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "baris-bergerigi",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Baris Bergerigi",
+          "statement": "Pada matriks yang dibuat sebagai array pointer, tiap baris dialokasikan sendiri-sendiri, jadi **panjang tiap baris boleh berbeda**. Susunan seperti ini disebut array bergerigi. Panjang tiap baris perlu dicatat di array dinamis lain.\n\nBaca banyak baris b. Tiap baris masukan berisi panjang baris itu, k, diikuti k bilangan. Simpan semuanya, masing-masing baris dalam array dinamis yang panjangnya pas.\n\nLalu cetak baris-baris itu **dari yang terakhir ke yang pertama**. Tiap baris keluaran berisi bilangan-bilangannya, lalu `=`, lalu jumlahnya, semua dipisah satu spasi.\n\nUntuk masukan\n\n```\n3\n2 5 1\n4 2 2 2 2\n1 -7\n```\n\nkeluarannya:\n\n```\n-7 = -7\n2 2 2 2 = 8\n5 1 = 6\n```\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: b. Lalu b baris: k diikuti k bilangan bulat.",
+          "output_format": "b baris: isi tiap baris masukan mulai dari yang terakhir, diikuti `=` dan jumlahnya.",
+          "constraints": "1 ≤ b ≤ 8; 1 ≤ k ≤ 6; tiap bilangan antara −20 dan 20"
+        },
+        "en": {
+          "title": "Jagged Rows",
+          "statement": "In a matrix built as an array of pointers every row is allocated separately, so **each row may have a different length**. Such a structure is called a jagged array. The length of each row has to be kept in another dynamic array.\n\nRead the number of rows b. Each input row holds the length of that row, k, followed by k numbers. Store everything, each row in a dynamic array of exactly its length.\n\nThen print the rows **from the last to the first**. Each output line holds the numbers of the row, then `=`, then their sum, all separated by single spaces.\n\nFor the input\n\n```\n3\n2 5 1\n4 2 2 2 2\n1 -7\n```\n\nthe output is:\n\n```\n-7 = -7\n2 2 2 2 = 8\n5 1 = 6\n```\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: b. Then b lines: k followed by k integers.",
+          "output_format": "b lines: the contents of each input row starting from the last, followed by `=` and the sum.",
+          "constraints": "1 ≤ b ≤ 8; 1 ≤ k ≤ 6; each number is between −20 and 20",
+          "machine": true
+        },
+        "ar": {
+          "title": "صفوف متفاوتة الطول",
+          "statement": "في المصفوفة الثنائية المبنية مصفوفةً من المؤشرات يُحجز كل صف على حدة، ولذلك **يجوز أن يختلف طول كل صف**. تسمى هذه البنية مصفوفة متعرجة. ويجب حفظ طول كل صف في مصفوفة ديناميكية أخرى.\n\nاقرأ عدد الصفوف b. في كل سطر من المدخل طول ذلك الصف k ثم k عددًا. خزّن الكل، كل صف في مصفوفة ديناميكية بطوله تمامًا.\n\nثم اطبع الصفوف **من الأخير إلى الأول**. في كل سطر من المخرج أعداد الصف ثم `=` ثم مجموعها، تفصل بينها مسافة واحدة.\n\nللمدخل\n\n```\n3\n2 5 1\n4 2 2 2 2\n1 -7\n```\n\nيكون المخرج:\n\n```\n-7 = -7\n2 2 2 2 = 8\n5 1 = 6\n```\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: b. ثم b سطرًا: k يليه k عددًا صحيحًا.",
+          "output_format": "b سطرًا: محتوى كل صف من المدخل بدءًا من الأخير، يليه `=` والمجموع.",
+          "constraints": "1 ≤ b ≤ 8؛ 1 ≤ k ≤ 6؛ كل عدد بين −20 و 20",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nb = {2: 1, 3: 8}.get(i, (r.randint(2, 3) if i % 2 == 0 else r.randint(4, 6)))\nprint(b)\nfor _ in range(b):\n    k = r.randint(1, 6)\n    print(k, *[r.randint(-20, 20) for _ in range(k)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int b;\n    cin >> b;\n    int **baris = new int *[b];\n    int *panjang = new int[b];\n    for (int i = 0; i < b; i++) {\n        cin >> panjang[i];\n        baris[i] = new int[panjang[i]];\n        for (int j = 0; j < panjang[i]; j++) {\n            cin >> baris[i][j];\n        }\n    }\n    for (int i = b - 1; i >= 0; i--) {\n        int jumlah = 0;\n        for (int j = 0; j < panjang[i]; j++) {\n            cout << baris[i][j] << \" \";\n            jumlah = jumlah + baris[i][j];\n        }\n        cout << \"= \" << jumlah << endl;\n    }\n    for (int i = 0; i < b; i++) {\n        delete[] baris[i];\n    }\n    delete[] baris;\n    delete[] panjang;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "segitiga-pascal-dinamis",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Segitiga Pascal Hemat Memori",
+          "statement": "Segitiga Pascal: baris pertama berisi satu bilangan 1. Setiap baris berikutnya satu bilangan lebih panjang; ujung-ujungnya 1, dan bilangan lainnya adalah jumlah dua bilangan di atasnya (kiri-atas dan tepat di atas).\n\nMatriks n × n akan membuang hampir separuh tempatnya. Buatlah segitiga itu sebagai array pointer yang baris ke-i-nya (dihitung dari 0) dialokasikan **tepat i + 1 bilangan**: `s[i] = new int[i + 1];`. Isi seluruhnya, cetak n baris, lalu hapus semua baris dan array pointernya.\n\nUntuk n = 5 keluarannya:\n\n```\n1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1\n```\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Satu bilangan bulat n.",
+          "output_format": "n baris segitiga Pascal; bilangan dalam satu baris dipisah satu spasi.",
+          "constraints": "1 ≤ n ≤ 25"
+        },
+        "en": {
+          "title": "Pascal's Triangle without Waste",
+          "statement": "Pascal's triangle: the first row holds a single 1. Every next row is one number longer; its ends are 1, and every other number is the sum of the two numbers above it (upper left and straight above).\n\nAn n × n matrix would waste almost half of its room. Build the triangle as an array of pointers whose row i (counting from 0) is allocated with **exactly i + 1 numbers**: `s[i] = new int[i + 1];`. Fill it all, print the n rows, then delete every row and the array of pointers.\n\nFor n = 5 the output is:\n\n```\n1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1\n```\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "One integer n.",
+          "output_format": "The n rows of Pascal's triangle; numbers in a row are separated by single spaces.",
+          "constraints": "1 ≤ n ≤ 25",
+          "machine": true
+        },
+        "ar": {
+          "title": "مثلث باسكال بلا هدر",
+          "statement": "مثلث باسكال: في الصف الأول عدد واحد هو 1. كل صف تالٍ أطول بعدد واحد؛ طرفاه 1، وكل عدد آخر هو مجموع العددين اللذين فوقه (أعلى اليسار وفوقه مباشرة).\n\nمصفوفة n × n تهدر نحو نصف مساحتها. ابنِ المثلث مصفوفةً من المؤشرات يُحجز لصفها رقم i (العدّ من 0) **i + 1 عددًا بالضبط**: `s[i] = new int[i + 1];`. املأه كله، واطبع الصفوف n، ثم احذف كل صف ومصفوفة المؤشرات.\n\nعند n = 5 يكون المخرج:\n\n```\n1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1\n```\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "عدد صحيح واحد n.",
+          "output_format": "صفوف مثلث باسكال n؛ تفصل بين أعداد الصف مسافة واحدة.",
+          "constraints": "1 ≤ n ≤ 25",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nprint({2: 1, 3: 25, 4: 2}.get(i, (r.randint(3, 5) if i % 2 == 0 else r.randint(6, 8)) if i < 2 else r.randint(3, 25)))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int **s = new int *[n];\n    for (int i = 0; i < n; i++) {\n        s[i] = new int[i + 1];\n        s[i][0] = 1;\n        s[i][i] = 1;\n        for (int j = 1; j < i; j++) {\n            s[i][j] = s[i - 1][j - 1] + s[i - 1][j];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j <= i; j++) {\n            if (j > 0) {\n                cout << \" \";\n            }\n            cout << s[i][j];\n        }\n        cout << endl;\n    }\n    for (int i = 0; i < n; i++) {\n        delete[] s[i];\n    }\n    delete[] s;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "sisip-terurut",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Menyisip ke Array Terurut",
+          "statement": "Sebuah array dinamis dijaga agar **selalu terurut naik** dan **selalu pas**: ukurannya tepat sama dengan banyak isinya.\n\nBaca n bilangan satu per satu. Untuk tiap bilangan x: buat array baru yang satu elemen lebih besar; salin elemen-elemen lama yang tidak lebih dari x, taruh x, lalu salin sisanya; hapus array lama; jadikan array baru sebagai array yang dipakai. Setelah **setiap** penyisipan, cetak isi array dalam satu baris.\n\nUntuk masukan `5 2 8 2` keluarannya:\n\n```\n5\n2 5\n2 5 8\n2 2 5 8\n```\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat.",
+          "output_format": "n baris: isi array sesudah tiap penyisipan.",
+          "constraints": "1 ≤ n ≤ 10; tiap bilangan antara −30 dan 30"
+        },
+        "en": {
+          "title": "Inserting into a Sorted Array",
+          "statement": "A dynamic array is kept **always sorted ascending** and **always exact**: its size equals the number of items it holds.\n\nRead n numbers one by one. For each number x: create a new array one element larger; copy the old elements that are not greater than x, put x, then copy the rest; delete the old array; make the new array the one in use. After **every** insertion print the array on one line.\n\nFor the input `5 2 8 2` the output is:\n\n```\n5\n2 5\n2 5 8\n2 2 5 8\n```\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers.",
+          "output_format": "n lines: the array after each insertion.",
+          "constraints": "1 ≤ n ≤ 10; each number is between −30 and 30",
+          "machine": true
+        },
+        "ar": {
+          "title": "الإدراج في مصفوفة مرتبة",
+          "statement": "مصفوفة ديناميكية تبقى **مرتبة تصاعديًّا دائمًا** و**مضبوطة الحجم دائمًا**: حجمها يساوي عدد عناصرها.\n\nاقرأ n عددًا واحدًا بعد آخر. لكل عدد x: أنشئ مصفوفة جديدة أكبر بعنصر واحد؛ انسخ العناصر القديمة التي لا تزيد على x، ثم ضع x، ثم انسخ الباقي؛ احذف المصفوفة القديمة؛ واجعل الجديدة هي المستعملة. بعد **كل** إدراج اطبع المصفوفة في سطر واحد.\n\nللمدخل `5 2 8 2` يكون المخرج:\n\n```\n5\n2 5\n2 5 8\n2 2 5 8\n```\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا.",
+          "output_format": "n سطرًا: المصفوفة بعد كل إدراج.",
+          "constraints": "1 ≤ n ≤ 10؛ كل عدد بين −30 و 30",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {2: 1, 3: 10}.get(i, (r.randint(3, 4) if i % 2 == 0 else r.randint(5, 7)))\na = [r.randint(-30, 30) for _ in range(n)]\nif i == 4:\n    a = sorted(a, reverse=True)\nif i == 5:\n    a = [r.randint(1, 3) for _ in range(n)]\nprint(n)\nprint(*a)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int *a = new int[0];\n    int banyak = 0;\n    for (int t = 0; t < n; t++) {\n        int x;\n        cin >> x;\n        int *baru = new int[banyak + 1];\n        int j = 0;\n        while (j < banyak && a[j] <= x) {\n            baru[j] = a[j];\n            j++;\n        }\n        baru[j] = x;\n        while (j < banyak) {\n            baru[j + 1] = a[j];\n            j++;\n        }\n        delete[] a;\n        a = baru;\n        banyak++;\n        for (int i = 0; i < banyak; i++) {\n            if (i > 0) {\n                cout << \" \";\n            }\n            cout << a[i];\n        }\n        cout << endl;\n    }\n    delete[] a;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "cari-teks",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Mencari Teks di Dalam Teks",
+          "statement": "Tulis sendiri (tanpa `strstr` dan tanpa `string`) fungsi\n\n`const char *cariTeks(const char *teks, const char *pola)`\n\nyang mengembalikan pointer ke tempat `pola` **pertama kali** muncul di dalam `teks`, atau `NULL` bila tidak pernah muncul.\n\nKarena hasilnya pointer ke dalam teks, pencarian bisa **dilanjutkan** dari satu huruf sesudahnya: `cariTeks(hasil + 1, pola)`. Dengan cara itu semua kemunculan bisa dihitung, termasuk yang saling tumpang-tindih.\n\nBaca `teks` dan `pola`. Bila pola tidak muncul, cetak `tidak ada`. Bila muncul, cetak posisi kemunculan pertama (dihitung dari 0) dan banyaknya kemunculan.\n\nContoh: `banana ana` → `1 2` (di posisi 1 dan 3); `banana nab` → `tidak ada`.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu baris: teks dan pola, masing-masing satu kata dari huruf kecil.",
+          "output_format": "`tidak ada`, atau dua bilangan: posisi kemunculan pertama dan banyaknya kemunculan.",
+          "constraints": "Panjang teks 1 sampai 50 huruf; panjang pola 1 sampai 51 huruf."
+        },
+        "en": {
+          "title": "Finding a Text inside a Text",
+          "statement": "Write yourself (without `strstr` and without `string`) the function\n\n`const char *cariTeks(const char *teks, const char *pola)`\n\n(cariTeks = find text; pola = pattern) that returns a pointer to the place where `pola` occurs **for the first time** inside `teks`, or `NULL` when it never occurs.\n\nBecause the result is a pointer into the text, the search can be **continued** one letter further: `cariTeks(hasil + 1, pola)`. That way all occurrences can be counted, overlapping ones included.\n\nRead `teks` and `pola`. If the pattern does not occur, print `tidak ada` (absent). If it does, print the position of the first occurrence (counting from 0) and the number of occurrences.\n\nExamples: `banana ana` → `1 2` (at positions 1 and 3); `banana nab` → `tidak ada`.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One line: the text and the pattern, each a single word of lowercase letters.",
+          "output_format": "`tidak ada`, or two numbers: the position of the first occurrence and the number of occurrences.",
+          "constraints": "The text has 1 to 50 letters; the pattern has 1 to 51 letters.",
+          "machine": true
+        },
+        "ar": {
+          "title": "البحث عن نص داخل نص",
+          "statement": "اكتب بنفسك (دون `strstr` ودون `string`) الدالة\n\n`const char *cariTeks(const char *teks, const char *pola)`\n\n(cariTeks = ابحث عن نص؛ pola = النمط) التي تُرجع مؤشرًا إلى موضع **أول** ظهور للنمط `pola` داخل `teks`، أو `NULL` إن لم يظهر أبدًا.\n\nولأن الناتج مؤشر إلى داخل النص، يمكن **متابعة** البحث من الحرف التالي: `cariTeks(hasil + 1, pola)`. بهذا تُعَدّ كل مرات الظهور حتى المتداخلة منها.\n\nاقرأ `teks` و `pola`. إن لم يظهر النمط فاطبع `tidak ada` (غير موجود). وإن ظهر فاطبع موضع أول ظهور (العدّ من 0) وعدد مرات الظهور.\n\nأمثلة: `banana ana` ← `1 2` (في الموضعين 1 و 3)؛ `banana nab` ← `tidak ada`.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد: النص والنمط، كل منهما كلمة واحدة من حروف صغيرة.",
+          "output_format": "`tidak ada`، أو عددان: موضع أول ظهور وعدد مرات الظهور.",
+          "constraints": "طول النص من 1 إلى 50 حرفًا؛ طول النمط من 1 إلى 51 حرفًا.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nabjad = 'ab' if i % 3 == 0 else 'abc'\nn = (r.randint(4, 8) if i % 2 == 0 else r.randint(9, 14)) if i < 2 else r.randint(1, 50)\nt = ''.join(r.choice(abjad) for _ in range(n))\nm = r.randint(1, 3)\nif i == 2:\n    p = t\nelif i == 3:\n    p = t + 'a'\nelif i == 4:\n    p = 'd'\nelif r.random() < 0.7 and n >= m:\n    s = r.randint(0, n - m)\n    p = t[s:s + m]\nelse:\n    p = ''.join(r.choice(abjad) for _ in range(m + 1))\nprint(t, p)\n",
+      "reference_solution": "#include <iostream>\n#include <cstddef>\nusing namespace std;\n\nconst char *cariTeks(const char *teks, const char *pola) {\n    for (const char *t = teks; *t != '\\0'; t++) {\n        const char *a = t;\n        const char *b = pola;\n        while (*b != '\\0' && *a == *b) {\n            a++;\n            b++;\n        }\n        if (*b == '\\0') {\n            return t;\n        }\n    }\n    return NULL;\n}\n\nint main() {\n    char teks[61];\n    char pola[61];\n    cin >> teks >> pola;\n    const char *hasil = cariTeks(teks, pola);\n    if (hasil == NULL) {\n        cout << \"tidak ada\" << endl;\n    } else {\n        int posisi = hasil - teks;\n        int banyak = 0;\n        while (hasil != NULL) {\n            banyak++;\n            hasil = cariTeks(hasil + 1, pola);\n        }\n        cout << posisi << \" \" << banyak << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "tukar-baris-matriks",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER",
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Menukar Baris Tanpa Menyalin",
+          "statement": "Pada matriks dinamis `int **m`, tiap `m[i]` adalah **pointer ke satu baris**. Untuk menukar dua baris, isinya tidak perlu dipindahkan satu per satu: cukup tukar kedua pointernya, memakai satu variabel `int *` sementara. Berapa pun panjang barisnya, pekerjaannya sama ringannya.\n\nBaca matriks b × k ke dalam matriks dinamis. Lalu baca q perintah tukar; tiap perintah berisi dua nomor baris x dan y (baris pertama bernomor 1; x boleh sama dengan y). Kerjakan semuanya berurutan dengan menukar pointer baris, lalu cetak matriksnya dan hapus semua memorinya.\n\nUntuk matriks\n\n```\n1 2\n3 4\n5 6\n```\n\ndan perintah `1 3` lalu `2 3`, keluarannya:\n\n```\n5 6\n1 2\n3 4\n```\n\n**Kode harus memakai pointer serta `new` dan `delete`**: keluaran yang benar tanpa keduanya hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: b dan k. Lalu b baris berisi k bilangan. Lalu q, dan q baris berisi x dan y.",
+          "output_format": "b baris berisi k bilangan: matriks sesudah semua pertukaran.",
+          "constraints": "1 ≤ b ≤ 6; 1 ≤ k ≤ 5; 1 ≤ q ≤ 6; 1 ≤ x, y ≤ b; tiap bilangan antara 0 dan 99"
+        },
+        "en": {
+          "title": "Swapping Rows without Copying",
+          "statement": "In a dynamic matrix `int **m` every `m[i]` is a **pointer to one row**. To swap two rows their contents need not be moved one by one: just swap the two pointers, using one temporary `int *` variable. However long the rows are, the work stays equally light.\n\nRead a b × k matrix into a dynamic matrix. Then read q swap commands; each holds two row numbers x and y (the first row has number 1; x may equal y). Carry them out in order by swapping row pointers, then print the matrix and delete all its memory.\n\nFor the matrix\n\n```\n1 2\n3 4\n5 6\n```\n\nand the commands `1 3` then `2 3`, the output is:\n\n```\n5 6\n1 2\n3 4\n```\n\n**The code must use pointers as well as `new` and `delete`**: correct output without both gets only half the marks.",
+          "input_format": "First line: b and k. Then b lines of k numbers. Then q, and q lines with x and y.",
+          "output_format": "b lines of k numbers: the matrix after all swaps.",
+          "constraints": "1 ≤ b ≤ 6; 1 ≤ k ≤ 5; 1 ≤ q ≤ 6; 1 ≤ x, y ≤ b; each number is between 0 and 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "تبديل الصفوف دون نسخ",
+          "statement": "في المصفوفة الثنائية الديناميكية `int **m` كل `m[i]` **مؤشر إلى صف واحد**. لتبديل صفين لا حاجة إلى نقل محتواهما عنصرًا عنصرًا: يكفي تبديل المؤشرين باستعمال متغير مؤقت واحد من النوع `int *`. ومهما طال الصف يبقى العمل خفيفًا.\n\nاقرأ مصفوفة b × k في مصفوفة ديناميكية. ثم اقرأ q أمر تبديل؛ في كل أمر رقما صفين x و y (رقم الصف الأول 1؛ ويجوز أن يساوي x العدد y). نفّذها بالترتيب بتبديل مؤشرات الصفوف، ثم اطبع المصفوفة واحذف كل ذاكرتها.\n\nللمصفوفة\n\n```\n1 2\n3 4\n5 6\n```\n\nوالأمرين `1 3` ثم `2 3` يكون المخرج:\n\n```\n5 6\n1 2\n3 4\n```\n\n**يجب أن يستعمل الكود المؤشرات و `new` و `delete`**: المخرج الصحيح بدونها ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: b و k. ثم b سطرًا فيها k عددًا. ثم q، و q سطرًا فيها x و y.",
+          "output_format": "b سطرًا فيها k عددًا: المصفوفة بعد كل التبديلات.",
+          "constraints": "1 ≤ b ≤ 6؛ 1 ≤ k ≤ 5؛ 1 ≤ q ≤ 6؛ 1 ≤ x, y ≤ b؛ كل عدد بين 0 و 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nb = {2: 1, 3: 6}.get(i, (r.randint(2, 3) if i % 2 == 0 else r.randint(4, 5)))\nk = r.randint(1, 5)\nprint(b, k)\nfor _ in range(b):\n    print(*[r.randint(0, 99) for _ in range(k)])\nq = r.randint(1, 6)\nprint(q)\nfor _ in range(q):\n    print(r.randint(1, b), r.randint(1, b))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int b, k, q;\n    cin >> b >> k;\n    int **m = new int *[b];\n    for (int i = 0; i < b; i++) {\n        m[i] = new int[k];\n        for (int j = 0; j < k; j++) {\n            cin >> m[i][j];\n        }\n    }\n    cin >> q;\n    for (int t = 0; t < q; t++) {\n        int x, y;\n        cin >> x >> y;\n        int *sementara = m[x - 1];\n        m[x - 1] = m[y - 1];\n        m[y - 1] = sementara;\n    }\n    for (int i = 0; i < b; i++) {\n        for (int j = 0; j < k; j++) {\n            if (j > 0) {\n                cout << \" \";\n            }\n            cout << m[i][j];\n        }\n        cout << endl;\n    }\n    for (int i = 0; i < b; i++) {\n        delete[] m[i];\n    }\n    delete[] m;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "urut-lewat-pointer",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Mengurutkan Tanpa Memindahkan Data",
+          "statement": "Kadang data tidak boleh dipindah-pindah, tetapi tetap perlu dilihat dalam keadaan terurut. Jalan keluarnya: yang diurutkan adalah **array berisi pointer** ke data itu.\n\nBaca n bilangan ke array `a`. Buat array pointer `int *p[20]` dengan `p[i]` menunjuk ke `a[i]`. Urutkan **pointer-pointernya** dengan bubble sort berdasarkan nilai yang ditunjuk, dari kecil ke besar: dua pointer bertetangga ditukar hanya bila `*p[j] > *p[j + 1]` (jadi nilai yang sama tetap dalam urutan aslinya). Array `a` sendiri tidak diubah.\n\nCetak tiga baris: nilai-nilai `*p[i]`; indeks asal tiap nilai itu di `a`, yaitu `p[i] - a`; dan isi `a` yang tidak berubah.\n\nUntuk `30 10 20 10 40` keluarannya:\n\n```\n10 10 20 30 40\n1 3 2 0 4\n30 10 20 10 40\n```\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat.",
+          "output_format": "Tiga baris: nilai terurut, indeks asalnya (dari 0), dan array semula.",
+          "constraints": "1 ≤ n ≤ 20; tiap bilangan antara 1 dan 50"
+        },
+        "en": {
+          "title": "Sorting without Moving the Data",
+          "statement": "Sometimes data must not be moved around but still has to be seen in sorted order. The way out: what gets sorted is an **array of pointers** to the data.\n\nRead n numbers into an array `a`. Make an array of pointers `int *p[20]` with `p[i]` pointing to `a[i]`. Sort **the pointers** with bubble sort by the values they point to, from small to large: two neighbouring pointers are swapped only when `*p[j] > *p[j + 1]` (so equal values keep their original order). The array `a` itself is not changed.\n\nPrint three lines: the values `*p[i]`; the original index of each of those values in `a`, which is `p[i] - a`; and the unchanged contents of `a`.\n\nFor `30 10 20 10 40` the output is:\n\n```\n10 10 20 30 40\n1 3 2 0 4\n30 10 20 10 40\n```\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers.",
+          "output_format": "Three lines: the sorted values, their original indices (from 0), and the original array.",
+          "constraints": "1 ≤ n ≤ 20; each number is between 1 and 50",
+          "machine": true
+        },
+        "ar": {
+          "title": "الترتيب دون نقل البيانات",
+          "statement": "أحيانًا لا يجوز نقل البيانات من مواضعها، لكن يلزم رؤيتها مرتبة. الحل: ما يُرتَّب هو **مصفوفة مؤشرات** إلى تلك البيانات.\n\nاقرأ n عددًا في المصفوفة `a`. أنشئ مصفوفة مؤشرات `int *p[20]` حيث `p[i]` يشير إلى `a[i]`. رتّب **المؤشرات** بطريقة الفقاعات بحسب القيم المشار إليها من الأصغر إلى الأكبر: لا يُبدَّل مؤشران متجاوران إلا إذا كان `*p[j] > *p[j + 1]` (فتبقى القيم المتساوية بترتيبها الأصلي). المصفوفة `a` نفسها لا تتغير.\n\nاطبع ثلاثة أسطر: القيم `*p[i]`؛ والفهرس الأصلي لكل قيمة في `a` أي `p[i] - a`؛ ومحتوى `a` الذي لم يتغير.\n\nعند `30 10 20 10 40` يكون المخرج:\n\n```\n10 10 20 30 40\n1 3 2 0 4\n30 10 20 10 40\n```\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا.",
+          "output_format": "ثلاثة أسطر: القيم مرتبة، وفهارسها الأصلية (من 0)، والمصفوفة الأصلية.",
+          "constraints": "1 ≤ n ≤ 20؛ كل عدد بين 1 و 50",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {2: 1, 3: 20}.get(i, (r.randint(3, 5) if i % 2 == 0 else r.randint(6, 9)))\na = [r.randint(1, 50) for _ in range(n)]\nif i == 4:\n    a = [r.randint(1, 3) for _ in range(n)]\nif i == 5:\n    a = sorted(a, reverse=True)\nprint(n)\nprint(*a)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a[20];\n    int *p[20];\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n        p[i] = a + i;\n    }\n    for (int putaran = 0; putaran < n - 1; putaran++) {\n        for (int j = 0; j < n - 1 - putaran; j++) {\n            if (*p[j] > *p[j + 1]) {\n                int *sementara = p[j];\n                p[j] = p[j + 1];\n                p[j + 1] = sementara;\n            }\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << *p[i];\n    }\n    cout << endl;\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << p[i] - a;\n    }\n    cout << endl;\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << a[i];\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "tumpukan-dinamis",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Tumpukan yang Membesar Sendiri",
+          "statement": "Tumpukan (*stack*) menyimpan bilangan seperti tumpukan piring: yang terakhir ditaruh adalah yang pertama diambil. Buat tumpukan bilangan bulat yang **mengurus tempatnya sendiri** dengan array dinamis.\n\nPerintahnya:\n\n- `push x` — taruh x di puncak. Tidak mencetak apa-apa, kecuali bila tumpukan harus membesar (lihat di bawah).\n- `pop` — ambil bilangan di puncak dan cetak. Bila tumpukan kosong, cetak `kosong`.\n- `puncak` — cetak bilangan di puncak tanpa mengambilnya. Bila tumpukan kosong, cetak `kosong`.\n\nAturan tempatnya: kapasitas awal 2. Bila ada `push` padahal banyak isi sama dengan kapasitas, buat array baru berkapasitas **dua kali** yang lama, salin isinya, `delete[]` array lama, cetak `kapasitas K` (K kapasitas baru), baru kemudian taruh x. Kapasitas tidak pernah mengecil.\n\nSetelah semua perintah, cetak `sisa N` dengan N banyak bilangan yang masih ada, lalu hapus arraynya.\n\nUntuk masukan\n\n```\n8\npush 5\npush 8\npush 3\npuncak\npop\npop\npop\npop\n```\n\nkeluarannya:\n\n```\nkapasitas 4\n3\n3\n8\n5\nkosong\nsisa 0\n```\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: banyak perintah q. Lalu q baris, masing-masing satu perintah.",
+          "output_format": "Keluaran tiap perintah sesuai aturan di atas, lalu baris `sisa N`.",
+          "constraints": "1 ≤ q ≤ 30; 1 ≤ x ≤ 99"
+        },
+        "en": {
+          "title": "A Stack that Grows by Itself",
+          "statement": "A stack keeps numbers like a pile of plates: the last one put on is the first one taken off. Build a stack of integers that **manages its own storage** with a dynamic array.\n\nThe commands:\n\n- `push x` — put x on top. Prints nothing, unless the stack has to grow (see below).\n- `pop` — take the top number off and print it. If the stack is empty, print `kosong` (empty).\n- `puncak` (top) — print the top number without taking it off. If the stack is empty, print `kosong`.\n\nThe storage rule: the initial capacity is 2. When a `push` arrives while the number of items equals the capacity, create a new array with **twice** the old capacity, copy the items, `delete[]` the old array, print `kapasitas K` (K is the new capacity), and only then put x. The capacity never shrinks.\n\nAfter all commands print `sisa N` (remaining) where N is the number of items still there, then delete the array.\n\nFor the input\n\n```\n8\npush 5\npush 8\npush 3\npuncak\npop\npop\npop\npop\n```\n\nthe output is:\n\n```\nkapasitas 4\n3\n3\n8\n5\nkosong\nsisa 0\n```\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: the number of commands q. Then q lines, one command each.",
+          "output_format": "The output of each command by the rules above, then the line `sisa N`.",
+          "constraints": "1 ≤ q ≤ 30; 1 ≤ x ≤ 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "مكدس يكبر تلقائيًّا",
+          "statement": "المكدس (*stack*) يحفظ الأعداد كرصّة أطباق: آخر ما يوضع أول ما يُؤخذ. ابنِ مكدسًا لأعداد صحيحة **يدير مساحته بنفسه** بمصفوفة ديناميكية.\n\nالأوامر:\n\n- `push x` — ضع x في القمة. لا يطبع شيئًا إلا إذا وجب تكبير المكدس (انظر أدناه).\n- `pop` — خذ العدد الذي في القمة واطبعه. إن كان المكدس فارغًا فاطبع `kosong` (فارغ).\n- `puncak` (القمة) — اطبع العدد الذي في القمة دون أخذه. إن كان المكدس فارغًا فاطبع `kosong`.\n\nقاعدة المساحة: السعة الابتدائية 2. إذا جاء `push` وعدد العناصر يساوي السعة فأنشئ مصفوفة جديدة سعتها **ضعف** القديمة، وانسخ العناصر، ونفّذ `delete[]` للقديمة، واطبع `kapasitas K` (K السعة الجديدة)، وبعد ذلك ضع x. السعة لا تصغر أبدًا.\n\nبعد كل الأوامر اطبع `sisa N` (الباقي) حيث N عدد العناصر الباقية، ثم احذف المصفوفة.\n\nللمدخل\n\n```\n8\npush 5\npush 8\npush 3\npuncak\npop\npop\npop\npop\n```\n\nيكون المخرج:\n\n```\nkapasitas 4\n3\n3\n8\n5\nkosong\nsisa 0\n```\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: عدد الأوامر q. ثم q سطرًا في كل منها أمر واحد.",
+          "output_format": "مخرج كل أمر بحسب القواعد أعلاه، ثم السطر `sisa N`.",
+          "constraints": "1 ≤ q ≤ 30؛ 1 ≤ x ≤ 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nq = (r.randint(6, 8) if i % 2 == 0 else r.randint(9, 11)) if i < 2 else r.randint(5, 30)\nbaris = []\nfor t in range(q):\n    x = r.random()\n    if i == 3 or x < 0.55:\n        baris.append('push %d' % r.randint(1, 99))\n    elif x < 0.85:\n        baris.append('pop')\n    else:\n        baris.append('puncak')\nif i == 2:\n    baris[0] = 'pop'\n    baris[1] = 'puncak'\nprint(q)\nprint('\\n'.join(baris))\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int kapasitas = 2;\n    int banyak = 0;\n    int *t = new int[kapasitas];\n    int q;\n    cin >> q;\n    for (int langkah = 0; langkah < q; langkah++) {\n        string perintah;\n        cin >> perintah;\n        if (perintah == \"push\") {\n            int x;\n            cin >> x;\n            if (banyak == kapasitas) {\n                int *baru = new int[kapasitas * 2];\n                for (int i = 0; i < banyak; i++) {\n                    baru[i] = t[i];\n                }\n                delete[] t;\n                t = baru;\n                kapasitas = kapasitas * 2;\n                cout << \"kapasitas \" << kapasitas << endl;\n            }\n            t[banyak] = x;\n            banyak++;\n        } else if (perintah == \"pop\") {\n            if (banyak == 0) {\n                cout << \"kosong\" << endl;\n            } else {\n                banyak--;\n                cout << t[banyak] << endl;\n            }\n        } else {\n            if (banyak == 0) {\n                cout << \"kosong\" << endl;\n            } else {\n                cout << t[banyak - 1] << endl;\n            }\n        }\n    }\n    cout << \"sisa \" << banyak << endl;\n    delete[] t;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "antrean-dinamis",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Antrean yang Membesar Sendiri",
+          "statement": "Antrean (*queue*) bekerja seperti antrean loket: yang masuk lebih dulu keluar lebih dulu. Buat antrean bilangan bulat di atas array dinamis.\n\nPerintahnya:\n\n- `masuk x` — x bergabung di belakang antrean. Tidak mencetak apa-apa, kecuali bila antrean harus membesar.\n- `keluar` — bilangan terdepan keluar dan dicetak. Bila antrean kosong, cetak `kosong`.\n\nAturan tempatnya: kapasitas awal 2. Antrean disebut penuh bila **banyak bilangan yang sedang mengantre** sama dengan kapasitas; tempat yang ditinggalkan bilangan yang sudah keluar dihitung kosong dan harus bisa dipakai lagi (misalnya dengan indeks yang berputar, `(depan + i) % kapasitas`, atau dengan menggeser isi). Bila ada `masuk` padahal antrean penuh: buat array baru berkapasitas **dua kali** yang lama, salin isi antrean berurutan dari yang terdepan, `delete[]` array lama, cetak `kapasitas K`, baru kemudian masukkan x.\n\nSetelah semua perintah, cetak `sisa:` diikuti bilangan-bilangan yang masih mengantre dari depan ke belakang, atau `sisa: kosong`.\n\nUntuk masukan\n\n```\n8\nmasuk 4\nmasuk 7\nkeluar\nmasuk 1\nmasuk 9\nkeluar\nkeluar\nmasuk 2\n```\n\nkeluarannya:\n\n```\n4\nkapasitas 4\n7\n1\nsisa: 9 2\n```\n\n`masuk 1` tidak memperbesar antrean karena saat itu hanya satu bilangan yang mengantre.\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: banyak perintah q. Lalu q baris, masing-masing satu perintah.",
+          "output_format": "Keluaran tiap perintah sesuai aturan di atas, lalu baris `sisa: …`.",
+          "constraints": "1 ≤ q ≤ 30; 1 ≤ x ≤ 99"
+        },
+        "en": {
+          "title": "A Queue that Grows by Itself",
+          "statement": "A queue works like a line at a counter: who comes in first goes out first. Build a queue of integers on top of a dynamic array.\n\nThe commands:\n\n- `masuk x` (enter) — x joins the back of the queue. Prints nothing, unless the queue has to grow.\n- `keluar` (leave) — the front number leaves and is printed. If the queue is empty, print `kosong` (empty).\n\nThe storage rule: the initial capacity is 2. The queue is full when **the number of items currently waiting** equals the capacity; the places left by numbers that have gone count as free and must be usable again (for example with a wrapping index, `(depan + i) % kapasitas`, or by shifting the contents). When a `masuk` arrives while the queue is full: create a new array with **twice** the old capacity, copy the queue in order starting from the front, `delete[]` the old array, print `kapasitas K`, and only then let x in.\n\nAfter all commands print `sisa:` (remaining) followed by the numbers still waiting from front to back, or `sisa: kosong`.\n\nFor the input\n\n```\n8\nmasuk 4\nmasuk 7\nkeluar\nmasuk 1\nmasuk 9\nkeluar\nkeluar\nmasuk 2\n```\n\nthe output is:\n\n```\n4\nkapasitas 4\n7\n1\nsisa: 9 2\n```\n\n`masuk 1` does not grow the queue because only one number is waiting at that moment.\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: the number of commands q. Then q lines, one command each.",
+          "output_format": "The output of each command by the rules above, then the line `sisa: …`.",
+          "constraints": "1 ≤ q ≤ 30; 1 ≤ x ≤ 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "طابور يكبر تلقائيًّا",
+          "statement": "الطابور (*queue*) يعمل كصفّ أمام شبّاك: من يدخل أولًا يخرج أولًا. ابنِ طابورًا لأعداد صحيحة فوق مصفوفة ديناميكية.\n\nالأوامر:\n\n- `masuk x` (ادخل) — ينضم x إلى آخر الطابور. لا يطبع شيئًا إلا إذا وجب تكبير الطابور.\n- `keluar` (اخرج) — يخرج العدد الذي في المقدمة ويُطبع. إن كان الطابور فارغًا فاطبع `kosong` (فارغ).\n\nقاعدة المساحة: السعة الابتدائية 2. يُعدّ الطابور ممتلئًا إذا كان **عدد العناصر المنتظرة حاليًّا** يساوي السعة؛ والأماكن التي تركتها الأعداد الخارجة تُحسب فارغة ويجب أن يمكن استعمالها من جديد (مثلًا بفهرس دوّار `(depan + i) % kapasitas` أو بإزاحة المحتوى). إذا جاء `masuk` والطابور ممتلئ: أنشئ مصفوفة جديدة سعتها **ضعف** القديمة، وانسخ الطابور بالترتيب بدءًا من المقدمة، ونفّذ `delete[]` للقديمة، واطبع `kapasitas K`، وبعد ذلك أدخل x.\n\nبعد كل الأوامر اطبع `sisa:` (الباقي) تليها الأعداد المنتظرة من المقدمة إلى الآخر، أو `sisa: kosong`.\n\nللمدخل\n\n```\n8\nmasuk 4\nmasuk 7\nkeluar\nmasuk 1\nmasuk 9\nkeluar\nkeluar\nmasuk 2\n```\n\nيكون المخرج:\n\n```\n4\nkapasitas 4\n7\n1\nsisa: 9 2\n```\n\nالأمر `masuk 1` لا يكبّر الطابور لأن عددًا واحدًا فقط كان ينتظر عندئذ.\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: عدد الأوامر q. ثم q سطرًا في كل منها أمر واحد.",
+          "output_format": "مخرج كل أمر بحسب القواعد أعلاه، ثم السطر `sisa: …`.",
+          "constraints": "1 ≤ q ≤ 30؛ 1 ≤ x ≤ 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nq = (r.randint(6, 8) if i % 2 == 0 else r.randint(9, 11)) if i < 2 else r.randint(5, 30)\nbaris = []\nfor t in range(q):\n    if i == 3 or r.random() < 0.6:\n        baris.append('masuk %d' % r.randint(1, 99))\n    else:\n        baris.append('keluar')\nif i == 2:\n    baris[0] = 'keluar'\nif i == 4:\n    baris[-1] = 'keluar'\nprint(q)\nprint('\\n'.join(baris))\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int kapasitas = 2;\n    int banyak = 0;\n    int depan = 0;\n    int *a = new int[kapasitas];\n    int q;\n    cin >> q;\n    for (int langkah = 0; langkah < q; langkah++) {\n        string perintah;\n        cin >> perintah;\n        if (perintah == \"masuk\") {\n            int x;\n            cin >> x;\n            if (banyak == kapasitas) {\n                int *baru = new int[kapasitas * 2];\n                for (int i = 0; i < banyak; i++) {\n                    baru[i] = a[(depan + i) % kapasitas];\n                }\n                delete[] a;\n                a = baru;\n                depan = 0;\n                kapasitas = kapasitas * 2;\n                cout << \"kapasitas \" << kapasitas << endl;\n            }\n            a[(depan + banyak) % kapasitas] = x;\n            banyak++;\n        } else {\n            if (banyak == 0) {\n                cout << \"kosong\" << endl;\n            } else {\n                cout << a[depan] << endl;\n                depan = (depan + 1) % kapasitas;\n                banyak--;\n            }\n        }\n    }\n    cout << \"sisa:\";\n    if (banyak == 0) {\n        cout << \" kosong\";\n    }\n    for (int i = 0; i < banyak; i++) {\n        cout << \" \" << a[(depan + i) % kapasitas];\n    }\n    cout << endl;\n    delete[] a;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "penyangga-teks",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Penyangga Teks",
+          "statement": "Tipe `string` bisa memanjang sendiri. Di soal ini kamu membuat versi kecilnya: sebuah **penyangga teks** berupa array `char` dinamis yang selalu diakhiri `'\\0'`. Teksnya sendiri tidak boleh disimpan di `string`.\n\nPerintahnya:\n\n- `tambah kata` — sambungkan `kata` di ujung teks (tanpa spasi).\n- `hapus k` — buang k huruf terakhir; bila teksnya lebih pendek dari k, teks menjadi kosong. Kapasitas tidak berubah.\n\nAturan tempatnya: kapasitas awal 8 `char`, dan satu tempat selalu dipakai `'\\0'`. Jadi `tambah` muat bila panjang teks + panjang kata + 1 ≤ kapasitas. Bila tidak muat: **gandakan** kapasitas berulang-ulang sampai muat, buat **satu** array baru sebesar kapasitas akhir itu, salin teks lama, `delete[]` array lama, dan cetak `kapasitas K` satu kali (K kapasitas baru). Baru kemudian sambungkan katanya.\n\nSetelah semua perintah, cetak teksnya (atau `(kosong)` bila kosong), lalu `panjang P kapasitas K`.\n\nUntuk masukan\n\n```\n4\ntambah halo\ntambah dunia\nhapus 3\ntambah pemrograman\n```\n\nkeluarannya:\n\n```\nkapasitas 16\nkapasitas 32\nhalodupemrograman\npanjang 17 kapasitas 32\n```\n\nKata yang panjang bisa membuat kapasitas melompat: dari 8 langsung ke 32 bila 16 belum cukup, dan yang dicetak hanya `kapasitas 32`.\n\nTulis sendiri fungsi `panjang` dan `salin` dengan `char *`; jangan memakai `strlen`, `strcpy`, atau `strcat`.\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: banyak perintah q. Lalu q baris, masing-masing satu perintah.",
+          "output_format": "Satu baris `kapasitas K` untuk tiap `tambah` yang memperbesar penyangga, lalu teks akhirnya, lalu `panjang P kapasitas K`.",
+          "constraints": "1 ≤ q ≤ 12; tiap kata terdiri atas 1 sampai 40 huruf kecil; 1 ≤ k ≤ 100"
+        },
+        "en": {
+          "title": "A Text Buffer",
+          "statement": "The type `string` can grow by itself. In this problem you build a small version of it: a **text buffer** that is a dynamic `char` array always ended by `'\\0'`. The text itself may not be kept in a `string`.\n\nThe commands:\n\n- `tambah kata` (append word) — join `kata` to the end of the text (no space).\n- `hapus k` (remove) — drop the last k letters; if the text is shorter than k, it becomes empty. The capacity does not change.\n\nThe storage rule: the initial capacity is 8 `char`s, and one place is always used by `'\\0'`. So a `tambah` fits when text length + word length + 1 ≤ capacity. When it does not fit: **double** the capacity again and again until it fits, create **one** new array of that final capacity, copy the old text, `delete[]` the old array, and print `kapasitas K` once (K is the new capacity). Only then append the word.\n\nAfter all commands print the text (or `(kosong)` when it is empty), then `panjang P kapasitas K` (length P capacity K).\n\nFor the input\n\n```\n4\ntambah halo\ntambah dunia\nhapus 3\ntambah pemrograman\n```\n\nthe output is:\n\n```\nkapasitas 16\nkapasitas 32\nhalodupemrograman\npanjang 17 kapasitas 32\n```\n\nA long word can make the capacity jump: from 8 straight to 32 when 16 is not enough, and only `kapasitas 32` is printed.\n\nWrite the functions `panjang` (length) and `salin` (copy) yourself with `char *`; do not use `strlen`, `strcpy` or `strcat`.\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: the number of commands q. Then q lines, one command each.",
+          "output_format": "One line `kapasitas K` for each `tambah` that enlarges the buffer, then the final text, then `panjang P kapasitas K`.",
+          "constraints": "1 ≤ q ≤ 12; each word has 1 to 40 lowercase letters; 1 ≤ k ≤ 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "مخزن نصي",
+          "statement": "النوع `string` يطول تلقائيًّا. في هذه المسألة تبني نسخة صغيرة منه: **مخزنًا نصيًّا** هو مصفوفة `char` ديناميكية تنتهي دائمًا بـ `'\\0'`. لا يجوز حفظ النص نفسه في `string`.\n\nالأوامر:\n\n- `tambah kata` (أضف كلمة) — صِل `kata` بآخر النص (بلا مسافة).\n- `hapus k` (احذف) — احذف آخر k حرفًا؛ وإن كان النص أقصر من k صار فارغًا. السعة لا تتغير.\n\nقاعدة المساحة: السعة الابتدائية 8 محارف `char`، وموضع واحد يشغله دائمًا `'\\0'`. فالأمر `tambah` يتسع إذا كان طول النص + طول الكلمة + 1 ≤ السعة. وإن لم يتسع: **ضاعف** السعة مرة بعد مرة حتى يتسع، وأنشئ مصفوفة جديدة **واحدة** بتلك السعة النهائية، وانسخ النص القديم، ونفّذ `delete[]` للقديمة، واطبع `kapasitas K` مرة واحدة (K السعة الجديدة). وبعد ذلك صِل الكلمة.\n\nبعد كل الأوامر اطبع النص (أو `(kosong)` إن كان فارغًا) ثم `panjang P kapasitas K` (الطول P والسعة K).\n\nللمدخل\n\n```\n4\ntambah halo\ntambah dunia\nhapus 3\ntambah pemrograman\n```\n\nيكون المخرج:\n\n```\nkapasitas 16\nkapasitas 32\nhalodupemrograman\npanjang 17 kapasitas 32\n```\n\nالكلمة الطويلة قد تجعل السعة تقفز: من 8 إلى 32 مباشرة إذا لم تكفِ 16، ولا يُطبع إلا `kapasitas 32`.\n\nاكتب بنفسك الدالتين `panjang` (الطول) و `salin` (انسخ) باستعمال `char *`؛ لا تستعمل `strlen` ولا `strcpy` ولا `strcat`.\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: عدد الأوامر q. ثم q سطرًا في كل منها أمر واحد.",
+          "output_format": "سطر `kapasitas K` لكل `tambah` يكبّر المخزن، ثم النص النهائي، ثم `panjang P kapasitas K`.",
+          "constraints": "1 ≤ q ≤ 12؛ كل كلمة من 1 إلى 40 حرفًا صغيرًا؛ 1 ≤ k ≤ 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nKATA = ['belajar', 'program', 'kampus', 'buku', 'meja', 'layar', 'kode', 'data', 'angka', 'huruf', 'kelas', 'tugas', 'matematika', 'katak', 'malam', 'pointer', 'memori', 'alamat']\nq = (r.randint(3, 4) if i % 2 == 0 else r.randint(5, 6)) if i < 2 else r.randint(3, 12)\nprint(q)\nfor t in range(q):\n    if t == 0 or r.random() < 0.7:\n        if i < 2:\n            k = r.choice(KATA)\n        elif i == 3 and t == 0:\n            k = ''.join(r.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(40))\n        else:\n            k = ''.join(r.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(r.randint(1, 9)))\n        print('tambah', k)\n    else:\n        print('hapus', 100 if i == 4 and t == q - 1 else r.randint(1, 12))\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint panjang(const char *s) {\n    const char *p = s;\n    while (*p != '\\0') {\n        p++;\n    }\n    return p - s;\n}\n\nvoid salin(char *tujuan, const char *sumber) {\n    while (*sumber != '\\0') {\n        *tujuan = *sumber;\n        tujuan++;\n        sumber++;\n    }\n    *tujuan = '\\0';\n}\n\nint main() {\n    int kapasitas = 8;\n    int isi = 0;\n    char *teks = new char[kapasitas];\n    *teks = '\\0';\n    int q;\n    cin >> q;\n    for (int langkah = 0; langkah < q; langkah++) {\n        string perintah;\n        cin >> perintah;\n        if (perintah == \"tambah\") {\n            char kata[41];\n            cin >> kata;\n            int n = panjang(kata);\n            if (isi + n + 1 > kapasitas) {\n                while (isi + n + 1 > kapasitas) {\n                    kapasitas = kapasitas * 2;\n                }\n                char *baru = new char[kapasitas];\n                salin(baru, teks);\n                delete[] teks;\n                teks = baru;\n                cout << \"kapasitas \" << kapasitas << endl;\n            }\n            salin(teks + isi, kata);\n            isi = isi + n;\n        } else {\n            int k;\n            cin >> k;\n            if (k > isi) {\n                k = isi;\n            }\n            isi = isi - k;\n            *(teks + isi) = '\\0';\n        }\n    }\n    if (isi == 0) {\n        cout << \"(kosong)\" << endl;\n    } else {\n        cout << teks << endl;\n    }\n    cout << \"panjang \" << isi << \" kapasitas \" << kapasitas << endl;\n    delete[] teks;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "gabung-banyak-array",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Menggabung Banyak Array Terurut",
+          "statement": "Ada k daftar bilangan, masing-masing **sudah terurut naik** dan panjangnya boleh berbeda-beda. Gabungkan semuanya menjadi satu daftar terurut, lalu buat juga daftar tanpa bilangan kembar.\n\nTulis fungsi\n\n`int *gabung(const int *a, int n, const int *b, int m)`\n\nyang membuat array dinamis **baru** berukuran n + m berisi gabungan terurut dari dua array terurut, lalu mengembalikan pointernya. Cara menggabung: bandingkan elemen terdepan kedua array yang belum diambil, ambil yang lebih kecil, ulangi; lalu salin sisanya. Array yang dikembalikan menjadi tanggung jawab pemanggil untuk di-`delete[]`.\n\nDi `main`: simpan k daftar itu sebagai array bergerigi (`int **`). Mulai dari hasil kosong, gabungkan daftar satu per satu ke hasil; setiap kali, array hasil yang lama dihapus dan diganti yang baru. Setelah itu buat satu array dinamis lagi, **tepat sebesar banyaknya nilai yang berbeda**, berisi hasil tanpa kembaran.\n\nCetak empat baris: banyak seluruh bilangan; hasil gabungan; banyak nilai yang berbeda; nilai-nilai berbeda itu.\n\nUntuk masukan\n\n```\n3\n3 1 4 9\n2 4 4\n1 -2\n```\n\nkeluarannya:\n\n```\n6\n-2 1 4 4 4 9\n4\n-2 1 4 9\n```\n\nSemua memori yang diminta dengan `new[]` harus dikembalikan.\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: k. Lalu k baris: panjang daftar n, diikuti n bilangan bulat terurut naik.",
+          "output_format": "Empat baris: banyak seluruh bilangan, gabungan terurut, banyak nilai berbeda, nilai-nilai berbeda terurut.",
+          "constraints": "2 ≤ k ≤ 5; 1 ≤ n ≤ 8; tiap bilangan antara −20 dan 30"
+        },
+        "en": {
+          "title": "Merging Many Sorted Arrays",
+          "statement": "There are k lists of numbers, each **already sorted ascending** and possibly of a different length. Merge them all into one sorted list, then also build a list without repeated numbers.\n\nWrite the function\n\n`int *gabung(const int *a, int n, const int *b, int m)`\n\n(gabung = merge) that creates a **new** dynamic array of size n + m holding the sorted merge of two sorted arrays and returns its pointer. How to merge: compare the first not-yet-taken elements of both arrays, take the smaller one, repeat; then copy what is left. The returned array is the caller's responsibility to `delete[]`.\n\nIn `main`: store the k lists as a jagged array (`int **`). Starting from an empty result, merge the lists one by one into the result; each time the old result array is deleted and replaced by the new one. After that create one more dynamic array, **exactly as large as the number of distinct values**, holding the result without repeats.\n\nPrint four lines: the total number of numbers; the merged result; the number of distinct values; those distinct values.\n\nFor the input\n\n```\n3\n3 1 4 9\n2 4 4\n1 -2\n```\n\nthe output is:\n\n```\n6\n-2 1 4 4 4 9\n4\n-2 1 4 9\n```\n\nAll memory requested with `new[]` must be given back.\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: k. Then k lines: the list length n followed by n integers sorted ascending.",
+          "output_format": "Four lines: the total count, the sorted merge, the number of distinct values, the distinct values in order.",
+          "constraints": "2 ≤ k ≤ 5; 1 ≤ n ≤ 8; each number is between −20 and 30",
+          "machine": true
+        },
+        "ar": {
+          "title": "دمج عدة مصفوفات مرتبة",
+          "statement": "توجد k قائمة أعداد، كل منها **مرتبة تصاعديًّا سلفًا** وقد تختلف أطوالها. ادمجها كلها في قائمة مرتبة واحدة، ثم كوّن أيضًا قائمة بلا أعداد مكررة.\n\nاكتب الدالة\n\n`int *gabung(const int *a, int n, const int *b, int m)`\n\n(gabung = ادمج) التي تنشئ مصفوفة ديناميكية **جديدة** حجمها n + m تحوي الدمج المرتب لمصفوفتين مرتبتين وتُرجع مؤشرها. طريقة الدمج: قارن أول عنصرين لم يؤخذا من المصفوفتين، وخذ الأصغر، وكرّر؛ ثم انسخ الباقي. المصفوفة المُرجَعة مسؤولية المستدعي في `delete[]`.\n\nفي `main`: خزّن القوائم k مصفوفةً متعرجة (`int **`). ابدأ بنتيجة فارغة وادمج القوائم واحدة بعد أخرى في النتيجة؛ وفي كل مرة تُحذف مصفوفة النتيجة القديمة وتحل محلها الجديدة. بعد ذلك أنشئ مصفوفة ديناميكية أخرى **بحجم عدد القيم المختلفة تمامًا** تحوي النتيجة بلا تكرار.\n\nاطبع أربعة أسطر: عدد الأعداد كلها؛ نتيجة الدمج؛ عدد القيم المختلفة؛ تلك القيم المختلفة.\n\nللمدخل\n\n```\n3\n3 1 4 9\n2 4 4\n1 -2\n```\n\nيكون المخرج:\n\n```\n6\n-2 1 4 4 4 9\n4\n-2 1 4 9\n```\n\nكل ذاكرة طُلبت بـ `new[]` يجب أن تُعاد.\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: k. ثم k سطرًا: طول القائمة n يليه n عددًا صحيحًا مرتبة تصاعديًّا.",
+          "output_format": "أربعة أسطر: العدد الكلي، الدمج المرتب، عدد القيم المختلفة، القيم المختلفة مرتبة.",
+          "constraints": "2 ≤ k ≤ 5؛ 1 ≤ n ≤ 8؛ كل عدد بين −20 و 30",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nk = (2 + i) if i < 2 else r.randint(2, 5)\nprint(k)\nfor _ in range(k):\n    n = r.randint(1, 4 if i < 2 else 8)\n    a = sorted(r.randint(-20, 30) for _ in range(n))\n    if i == 2:\n        a = [7] * n\n    print(n, *a)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint *gabung(const int *a, int n, const int *b, int m) {\n    int *c = new int[n + m];\n    int i = 0;\n    int j = 0;\n    int k = 0;\n    while (i < n && j < m) {\n        if (a[i] <= b[j]) {\n            c[k] = a[i];\n            i++;\n        } else {\n            c[k] = b[j];\n            j++;\n        }\n        k++;\n    }\n    while (i < n) {\n        c[k] = a[i];\n        i++;\n        k++;\n    }\n    while (j < m) {\n        c[k] = b[j];\n        j++;\n        k++;\n    }\n    return c;\n}\n\nvoid cetak(const int *a, int n) {\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << a[i];\n    }\n    cout << endl;\n}\n\nint main() {\n    int k;\n    cin >> k;\n    int **baris = new int *[k];\n    int *ukuran = new int[k];\n    for (int i = 0; i < k; i++) {\n        cin >> ukuran[i];\n        baris[i] = new int[ukuran[i]];\n        for (int j = 0; j < ukuran[i]; j++) {\n            cin >> baris[i][j];\n        }\n    }\n    int *hasil = new int[0];\n    int total = 0;\n    for (int i = 0; i < k; i++) {\n        int *baru = gabung(hasil, total, baris[i], ukuran[i]);\n        delete[] hasil;\n        hasil = baru;\n        total = total + ukuran[i];\n    }\n    int banyakUnik = 0;\n    for (int i = 0; i < total; i++) {\n        if (i == 0 || hasil[i] != hasil[i - 1]) {\n            banyakUnik++;\n        }\n    }\n    int *unik = new int[banyakUnik];\n    int u = 0;\n    for (int i = 0; i < total; i++) {\n        if (i == 0 || hasil[i] != hasil[i - 1]) {\n            unik[u] = hasil[i];\n            u++;\n        }\n    }\n    cout << total << endl;\n    cetak(hasil, total);\n    cout << banyakUnik << endl;\n    cetak(unik, banyakUnik);\n    for (int i = 0; i < k; i++) {\n        delete[] baris[i];\n    }\n    delete[] baris;\n    delete[] ukuran;\n    delete[] hasil;\n    delete[] unik;\n    return 0;\n}\n"
+    }
+  ]
+}

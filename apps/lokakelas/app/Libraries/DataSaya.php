@@ -15,7 +15,10 @@ use Lokandita\Auth\RosterDb;
  * dibuatnya, berkas yang diunggahnya, dan tindakannya di log audit (waktu dan aksi saja).
  * Tahap K4: kiriman tugasnya sendiri (versi, waktu, teks, tautan, nama dan ukuran berkas), nilai
  * dan umpan baliknya — HANYA yang sudah dirilis untuk kelas tempat nilai itu diberikan — dan
- * perpanjangan yang diterimanya; untuk staf tugas yang dibuatnya.
+ * perpanjangan yang diterimanya; untuk staf tugas yang dibuatnya. Tahap K4b: riwayat keanggotaan
+ * kelompoknya sendiri (set, kelompok, masuk, keluar) — tanpa nama anggota lain.
+ * Tahap K5: pengumuman yang dibukanya (judul dan waktu pertama dibuka), dan untuk staf pengumuman
+ * yang ditulisnya (judul, isi, sasaran, status, waktu).
  * Tidak pernah ada: isi berkas, jejak orang lain, dan `sebelum`/`sesudah` baris audit.
  */
 final class DataSaya
@@ -65,7 +68,7 @@ final class DataSaya
         }
         // Nilai: hanya yang sudah dirilis untuk kelas tempat nilai itu diberikan — syaratnya di kueri.
         $nilai = Ekspor::potong('nilai', $db->query(
-            "SELECT g.judul, g.course_id, n.class_id, n.skor, g.skor_maks, n.umpan_balik, n.dinilai_pada
+            "SELECT g.judul, g.course_id, n.class_id, n.skor, g.skor_maks, n.umpan_balik, n.dinilai_pada, n.disesuaikan, n.alasan_penyesuaian
              FROM nilai n JOIN tugas g ON g.id = n.tugas_id
              JOIN tugas_kelas tk ON tk.tugas_id = n.tugas_id AND tk.class_id = n.class_id AND tk.dirilis_pada IS NOT NULL
              WHERE n.user_id = ? ORDER BY n.dinilai_pada DESC LIMIT {$batas}",
@@ -82,8 +85,29 @@ final class DataSaya
             [$userId],
         )->getResultArray(), $terpotong);
 
-        $matkul = self::nama('roster_courses', 'code', array_merge(array_column($dibuka, 'course_id'), array_column($dibuat, 'course_id'), array_column($berkas, 'course_id'), array_column($kiriman, 'course_id'), array_column($nilai, 'course_id'), array_column($perpanjangan, 'course_id'), array_column($tugasDibuat, 'course_id')));
-        $kelas  = self::nama('roster_classes', 'name', array_merge(array_column($dibuka, 'class_id'), array_column($dibuat, 'class_id'), array_column($berkas, 'class_id'), array_column($kiriman, 'class_id'), array_column($nilai, 'class_id'), array_column($perpanjangan, 'class_id'), array_column($tugasDibuat, 'class_id')));
+        $dibaca = Ekspor::potong('pengumuman_dibaca', $db->query(
+            "SELECT n.judul, n.course_id, b.class_id, b.dibaca_pada
+             FROM pengumuman_baca b JOIN pengumuman n ON n.id = b.pengumuman_id
+             WHERE b.user_id = ? ORDER BY b.dibaca_pada DESC LIMIT {$batas}",
+            [$userId],
+        )->getResultArray(), $terpotong);
+        $ditulis = Ekspor::potong('pengumuman_dibuat', $db->query(
+            "SELECT n.judul, n.isi, n.course_id, n.class_id, p.nomor AS pertemuan_nomor, n.status, n.dibuat_pada, n.terbit_pada
+             FROM pengumuman n LEFT JOIN pertemuan p ON p.id = n.pertemuan_id
+             WHERE n.dibuat_oleh = ? ORDER BY n.id DESC LIMIT {$batas}",
+            [$userId],
+        )->getResultArray(), $terpotong);
+
+        // Keanggotaan kelompoknya sendiri (K4b), sebagai riwayat. Tidak memuat nama anggota lain.
+        $kelompok = Ekspor::potong('kelompok', $db->query(
+            "SELECT s.nama AS set_nama, k.nama, s.course_id, s.class_id, a.masuk_pada, a.keluar_pada
+             FROM anggota_kelompok a JOIN kelompok k ON k.id = a.kelompok_id JOIN set_kelompok s ON s.id = a.set_id
+             WHERE a.user_id = ? ORDER BY a.id DESC LIMIT {$batas}",
+            [$userId],
+        )->getResultArray(), $terpotong);
+
+        $matkul = self::nama('roster_courses', 'code', array_merge(array_column($kelompok, 'course_id'), array_column($dibuka, 'course_id'), array_column($dibuat, 'course_id'), array_column($berkas, 'course_id'), array_column($kiriman, 'course_id'), array_column($nilai, 'course_id'), array_column($perpanjangan, 'course_id'), array_column($tugasDibuat, 'course_id'), array_column($dibaca, 'course_id'), array_column($ditulis, 'course_id')));
+        $kelas  = self::nama('roster_classes', 'name', array_merge(array_column($kelompok, 'class_id'), array_column($dibuka, 'class_id'), array_column($dibuat, 'class_id'), array_column($berkas, 'class_id'), array_column($kiriman, 'class_id'), array_column($nilai, 'class_id'), array_column($perpanjangan, 'class_id'), array_column($tugasDibuat, 'class_id'), array_column($dibaca, 'class_id'), array_column($ditulis, 'class_id')));
         $mk     = static fn (array $b): ?string => $matkul[(int) $b['course_id']] ?? null;
         $kl     = static fn (array $b): ?string => $b['class_id'] === null ? null : ($kelas[(int) $b['class_id']] ?? null);
 
@@ -107,6 +131,7 @@ final class DataSaya
             'nilai' => array_map(static fn (array $b): array => [
                 'tugas' => $b['judul'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'skor' => (float) $b['skor'], 'skor_maks' => (int) $b['skor_maks'],
                 'umpan_balik' => $b['umpan_balik'], 'dinilai' => Ekspor::waktu($b['dinilai_pada']),
+                'disesuaikan' => (int) $b['disesuaikan'] === 1, 'alasan_penyesuaian' => $b['alasan_penyesuaian'],
             ], $nilai),
             'perpanjangan' => array_map(static fn (array $b): array => [
                 'tugas' => $b['judul'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'tenggat' => Ekspor::waktu($b['tenggat']), 'alasan' => $b['alasan'], 'diberikan' => Ekspor::waktu($b['dibuat_pada']),
@@ -114,6 +139,19 @@ final class DataSaya
             'tugas_dibuat' => array_map(static fn (array $b): array => [
                 'judul' => $b['judul'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'status' => $b['status'], 'dibuat' => Ekspor::waktu($b['dibuat_pada']),
             ], $tugasDibuat),
+            'kelompok' => array_map(static fn (array $b): array => [
+                'set' => $b['set_nama'], 'kelompok' => $b['nama'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b),
+                'masuk' => Ekspor::waktu($b['masuk_pada']), 'keluar' => $b['keluar_pada'] === null ? null : Ekspor::waktu($b['keluar_pada']),
+            ], $kelompok),
+            'pengumuman_dibaca' => array_map(static fn (array $b): array => [
+                'judul' => $b['judul'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'dibaca' => Ekspor::waktu($b['dibaca_pada']),
+            ], $dibaca),
+            'pengumuman_dibuat' => array_map(static fn (array $b): array => [
+                'judul' => $b['judul'], 'isi' => $b['isi'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b),
+                'sasaran' => Pengumuman::sasaran($b['class_id'] === null ? null : (int) $b['class_id'], $b['pertemuan_nomor'] === null ? null : (int) $b['pertemuan_nomor']),
+                'pertemuan' => $b['pertemuan_nomor'] === null ? null : (int) $b['pertemuan_nomor'],
+                'status' => $b['status'], 'dibuat' => Ekspor::waktu($b['dibuat_pada']), 'terbit' => $b['terbit_pada'] === null ? null : Ekspor::waktu($b['terbit_pada']),
+            ], $ditulis),
             'tindakan' => array_map(static fn (array $b): array => ['waktu' => Ekspor::waktu($b['dibuat_pada']), 'aksi' => $b['aksi']], $tindakan),
         ], $terpotong];
     }

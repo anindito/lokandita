@@ -4,6 +4,8 @@
  */
 use App\Libraries\Tugas;
 ?>
+<dt class="redup"><?= lang('Kelas.tugas.mode') ?></dt>
+<dd data-mode="<?= esc($g['mode'], 'attr') ?>"><?= lang('Kelas.tugas.modeNama.' . $g['mode']) ?></dd>
 <dt class="redup"><?= lang('Kelas.tugas.bentuk') ?></dt>
 <dd data-bentuk><?= lang('Kelas.tugas.bentukNama.' . $g['bentuk']) ?></dd>
 <?php if ($g['bentuk'] !== 'TEKS'): ?>

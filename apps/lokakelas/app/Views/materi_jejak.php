@@ -8,7 +8,7 @@
 $belum = array_values(array_filter($mahasiswa, static fn (string $id): bool => ! isset($dibuka[$id])));
 $sudah = array_values(array_filter($mahasiswa, static fn (string $id): bool => isset($dibuka[$id])));
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="<?= $ctx['dasar'] ?>/materi/<?= (int) $m['id'] ?>"><span class="panah-balik" aria-hidden="true"></span> <?= lang('Kelas.materi.kembaliMateri') ?></a></p>
 <h1><?= lang('Kelas.materi.jejak.judul') ?></h1>
 <div class="kartu">

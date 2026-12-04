@@ -6,7 +6,7 @@
  * Variabel: $tahun, $matkul, $disiapkan (id mata kuliah => true), $kelas, $pengajar, $orang.
  */
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <h1><?= lang('Lokandita.halo', [esc($akses->identitas()->nama)]) ?></h1>
 
 <?php if ($tahun === null): ?>

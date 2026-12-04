@@ -17,7 +17,7 @@ $alamat = $ctx['dasar'] . '/tugas/' . (int) $g['id'];
 $ini    = $alamat . '/mahasiswa/' . $siapa['id'];
 $o      = $orang[$siapa['id']] ?? null;
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="<?= $alamat ?>#kiriman"><span class="panah-balik" aria-hidden="true"></span> <?= lang('Kelas.tugas.kembaliTugas') ?></a></p>
 <h1><?= esc($o['nama'] ?? lang('Kelas.akunHilang')) ?></h1>
 <div class="kartu">

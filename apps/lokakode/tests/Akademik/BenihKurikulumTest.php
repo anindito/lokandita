@@ -101,7 +101,7 @@ final class BenihKurikulumTest extends KodeCase
         $mati = array_column($this->db->query('
             SELECT CONCAT(c.code, " ", m.number) AS k FROM meetings m JOIN courses c ON c.id = m.course_id
             WHERE m.enabled = 0 ORDER BY c.code, m.number')->fetch_all(MYSQLI_ASSOC), 'k');
-        $this->assertSame(['DDP101 8', 'DDP101 15', 'DDP101 16', 'PBO301 8', 'PBO301 15', 'PBO301 16',
+        $this->assertSame(['DDP101 8', 'DDP101 16', 'PBO301 8', 'PBO301 16',
             'TS-PY 6', 'TS-PY 7', 'TS-PY 9', 'TS-PY 10', 'TS-PY 11', 'TS-PY 12', 'TS-PY 13', 'TS-PY 14', 'TS-PY 15', 'TS-PY 16'], $mati);
         $this->assertSame(0, $this->hitung('SELECT COUNT(*) FROM meetings WHERE published_at IS NOT NULL'));
 
@@ -146,7 +146,7 @@ final class BenihKurikulumTest extends KodeCase
         $p1  = $this->pertemuan($ddp, 1, 'cpp', ['IO_DASAR', 'VARIABEL_TIPE', 'ARITMETIKA'], 'IO_DASAR, VARIABEL_TIPE, ARITMETIKA');
         $p4  = $this->pertemuan($ddp, 4, 'cpp', ['PERCABANGAN', 'STRING'], 'Struktur Kontrol — Percabangan');
         $p9  = $this->pertemuan($ddp, 9, 'cpp', [], 'Array 1D');
-        $p15 = $this->pertemuan($ddp, 15, 'c', [], 'C++ di Platform Lain, Tools');
+        $p16 = $this->pertemuan($ddp, 16, 'c', [], 'Ujian Akhir Semester');
         $lama = $this->kelas($ddp, $d['tahun'], '7A-uji');
         $this->soalBaris($p1, 'sudah-ada');
 
@@ -168,9 +168,9 @@ final class BenihKurikulumTest extends KodeCase
         $this->assertSame(['ARRAY_1D'], $this->konsepPertemuan()['DDP101 9']);
 
         // Bahasa dan sakelar latihan yang berbeda dilaporkan dan dibiarkan.
-        $this->assertStringContainsString('BEDA   DDP101 pertemuan 15: bahasanya c, benih cpp; tidak diubah', $keluar);
-        $this->assertStringContainsString('BEDA   DDP101 pertemuan 15: dipakai untuk latihan, benih mematikannya; tidak diubah', $keluar);
-        $this->assertSame(['language' => 'c', 'enabled' => '1'], $this->row("SELECT language, enabled FROM meetings WHERE id = {$p15}"));
+        $this->assertStringContainsString('BEDA   DDP101 pertemuan 16: bahasanya c, benih cpp; tidak diubah', $keluar);
+        $this->assertStringContainsString('BEDA   DDP101 pertemuan 16: dipakai untuk latihan, benih mematikannya; tidak diubah', $keluar);
+        $this->assertSame(['language' => 'c', 'enabled' => '1'], $this->row("SELECT language, enabled FROM meetings WHERE id = {$p16}"));
 
         // Kelas lama tetap satu-satunya; mata kuliah lain tidak dibuat; tidak ada pertemuan ganda.
         $this->assertSame(1, $this->hitung("SELECT COUNT(*) FROM classes WHERE course_id = {$ddp}"));

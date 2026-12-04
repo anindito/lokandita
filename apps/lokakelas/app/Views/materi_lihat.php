@@ -16,7 +16,7 @@ $terjadwal = $m['status'] === 'TERBIT' && (int) $m['terjadwal'] === 1;
 $tombol    = static fn (string $tindakan, string $kelas = 'tombol-sekunder'): string => '<form method="post" action="' . $alamat . '/status" class="inline">' . csrf_field()
     . '<input type="hidden" name="tindakan" value="' . $tindakan . '"><button type="submit" class="tombol ' . $kelas . '" data-tindakan="' . $tindakan . '">' . lang('Kelas.materi.tindakan.' . $tindakan) . '</button></form>';
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="<?= $ctx['dasar'] ?>"><span class="panah-balik" aria-hidden="true"></span> <?= lang($ctx['kelas'] === null ? 'Kelas.kelas.kembali' : 'Kelas.materi.kembaliKelas') ?></a></p>
 <h1><span dir="auto"><?= esc($m['judul']) ?></span> <?= view('_materi_status', ['m' => $m]) ?></h1>
 

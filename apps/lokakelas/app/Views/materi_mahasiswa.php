@@ -7,7 +7,7 @@
  */
 $alamat = $ctx['dasar'] . '/materi/' . (int) $m['id'];
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="<?= $ctx['dasar'] ?>"><span class="panah-balik" aria-hidden="true"></span> <?= lang('Kelas.materi.kembaliKelas') ?></a></p>
 <h1 dir="auto"><?= esc($m['judul']) ?></h1>
 <p class="redup"><?= $m['pertemuan_nomor'] === null ? lang('Kelas.materi.umum') : lang('Kelas.pertemuan.ke', [(int) $m['pertemuan_nomor']]) ?></p>

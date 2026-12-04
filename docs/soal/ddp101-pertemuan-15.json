@@ -1,0 +1,1205 @@
+{
+  "course": "DDP101",
+  "meeting": 15,
+  "language": "cpp",
+  "problems": [
+    {
+      "slug": "terkecil-dan-posisinya",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Terkecil dan Posisinya",
+          "statement": "*Ulangan dari pertemuan 9 — Array Satu Dimensi.*\n\nBaca n bilangan ke dalam array. Cetak bilangan **terkecil** dan **posisinya**. Posisi dihitung dari 1: bilangan pertama ada di posisi 1.\n\nKalau bilangan terkecil muncul lebih dari sekali, cetak posisi kemunculannya yang pertama.\n\nCara yang biasa dipakai: simpan *indeks* elemen terkecil yang sudah ditemukan, bukan nilainya.\n\nUntuk masukan `5` lalu `8 3 6 3 9`, keluarannya `3 2`.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat.",
+          "output_format": "Satu baris: bilangan terkecil, lalu posisinya.",
+          "constraints": "1 ≤ n ≤ 100; tiap bilangan antara 0 dan 50."
+        },
+        "en": {
+          "title": "Smallest and Its Position",
+          "statement": "*Review of meeting 9 — One-Dimensional Arrays.*\n\nRead n numbers into an array. Print the **smallest** number and its **position**. Positions are counted from 1: the first number is at position 1.\n\nIf the smallest number occurs more than once, print the position of its first occurrence.\n\nThe usual way: keep the *index* of the smallest element found so far, not its value.\n\nFor the input `5` then `8 3 6 3 9`, the output is `3 2`.",
+          "input_format": "First line: n. Second line: n integers.",
+          "output_format": "One line: the smallest number, then its position.",
+          "constraints": "1 ≤ n ≤ 100; every number is between 0 and 50.",
+          "machine": true
+        },
+        "ar": {
+          "title": "الأصغر وموضعه",
+          "statement": "*مراجعة للقاء 9 — المصفوفات أحادية البعد.*\n\nاقرأ n عددًا في مصفوفة. اطبع **أصغر** عدد و**موضعه**. تُعدّ المواضع من 1: العدد الأول في الموضع 1.\n\nإذا تكرر أصغر عدد أكثر من مرة فاطبع موضع ظهوره الأول.\n\nالطريقة المعتادة: احفظ *فهرس* أصغر عنصر وجدته حتى الآن لا قيمته.\n\nللمدخل `5` ثم `8 3 6 3 9` يكون المخرج `3 2`.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا.",
+          "output_format": "سطر واحد: أصغر عدد ثم موضعه.",
+          "constraints": "1 ≤ n ≤ 100؛ كل عدد بين 0 و 50.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {0: r.randint(4, 5), 1: r.randint(6, 8), 2: 1, 3: 100}.get(i, r.randint(1, 100))\na = [r.randint(1, 50) for _ in range(n)]\nif i == 4:\n    a = [a[0]] * n\nif i == 5:\n    a[-1] = 0\nprint(n)\nprint(*a)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    int a[100];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    int posisi = 0;\n    for (int i = 1; i < n; i++) {\n        if (a[i] < a[posisi]) {\n            posisi = i;\n        }\n    }\n    cout << a[posisi] << \" \" << posisi + 1 << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "hitung-kemunculan",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Hitung Kemunculan",
+          "statement": "*Ulangan dari pertemuan 9 — Array Satu Dimensi.*\n\nBaca n bilangan ke dalam array, lalu baca satu bilangan x. Berapa kali x muncul di dalam array?\n\nPerhatikan bahwa x baru diketahui **setelah** semua bilangan dibaca. Karena itulah bilangan-bilangan itu harus disimpan dulu.\n\nUntuk masukan `6`, `4 7 4 1 4 7`, lalu `4`, keluarannya `3`.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat. Baris ketiga: x.",
+          "output_format": "Satu bilangan bulat: banyak kemunculan x.",
+          "constraints": "1 ≤ n ≤ 100; tiap bilangan dan x antara 1 dan 20."
+        },
+        "en": {
+          "title": "Count Occurrences",
+          "statement": "*Review of meeting 9 — One-Dimensional Arrays.*\n\nRead n numbers into an array, then read one number x. How many times does x occur in the array?\n\nNotice that x is known only **after** all the numbers have been read. That is why the numbers have to be stored first.\n\nFor the input `6`, `4 7 4 1 4 7`, then `4`, the output is `3`.",
+          "input_format": "First line: n. Second line: n integers. Third line: x.",
+          "output_format": "One integer: how many times x occurs.",
+          "constraints": "1 ≤ n ≤ 100; every number and x are between 1 and 20.",
+          "machine": true
+        },
+        "ar": {
+          "title": "عدّ مرات الظهور",
+          "statement": "*مراجعة للقاء 9 — المصفوفات أحادية البعد.*\n\nاقرأ n عددًا في مصفوفة ثم اقرأ عددًا واحدًا x. كم مرة يظهر x في المصفوفة؟\n\nلاحظ أن x لا يُعرف إلا **بعد** قراءة كل الأعداد، ولهذا يجب تخزين الأعداد أولًا.\n\nللمدخل `6` ثم `4 7 4 1 4 7` ثم `4` يكون المخرج `3`.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا. السطر الثالث: x.",
+          "output_format": "عدد صحيح واحد: عدد مرات ظهور x.",
+          "constraints": "1 ≤ n ≤ 100؛ كل عدد وكذلك x بين 1 و 20.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {0: r.randint(4, 5), 1: r.randint(6, 8), 2: 1, 3: 100}.get(i, r.randint(1, 100))\na = [r.randint(1, 10) for _ in range(n)]\nx = r.choice(a) if i % 3 != 2 else r.randint(1, 10)\nif i == 4:\n    x = 11\nif i == 5:\n    a = [x] * n\nprint(n)\nprint(*a)\nprint(x)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    int a[100];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    int x;\n    cin >> x;\n    int banyak = 0;\n    for (int i = 0; i < n; i++) {\n        if (a[i] == x) {\n            banyak++;\n        }\n    }\n    cout << banyak << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "jumlah-tiap-baris",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Jumlah Tiap Baris",
+          "statement": "*Ulangan dari pertemuan 10 — Array Multidimensi.*\n\nBaca sebuah matriks n × m, lalu cetak jumlah elemen **tiap baris**, satu jumlah per baris keluaran, mulai dari baris paling atas.\n\nContoh masukan:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nKeluarannya:\n\n```\n6\n15\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "n baris: jumlah baris ke-1, ke-2, …, ke-n.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara −100 dan 100"
+        },
+        "en": {
+          "title": "Sum of Each Row",
+          "statement": "*Review of meeting 10 — Multidimensional Arrays.*\n\nRead an n × m matrix, then print the sum of the elements of **each row**, one sum per output line, starting with the top row.\n\nExample input:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nIts output:\n\n```\n6\n15\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "n lines: the sum of row 1, row 2, …, row n.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "مجموع كل صف",
+          "statement": "*مراجعة للقاء 10 — المصفوفات متعددة الأبعاد.*\n\nاقرأ مصفوفة n × m ثم اطبع مجموع عناصر **كل صف**، كل مجموع في سطر، بدءًا من الصف الأعلى.\n\nمثال على المدخل:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nمخرجه:\n\n```\n6\n15\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "n سطرًا: مجموع الصف 1 ثم 2 … ثم n.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, -100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        int jumlah = 0;\n        for (int j = 0; j < m; j++) {\n            jumlah += a[i][j];\n        }\n        cout << jumlah << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "diagonal-utama",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Diagonal Utama",
+          "statement": "*Ulangan dari pertemuan 10 — Array Multidimensi.*\n\nPada matriks persegi (banyak baris = banyak kolom), **diagonal utama** adalah elemen-elemen dari sudut kiri atas ke sudut kanan bawah: `a[0][0]`, `a[1][1]`, `a[2][2]`, … — elemen yang nomor baris dan nomor kolomnya sama.\n\nBaca matriks n × n dan cetak elemen diagonal utamanya dalam satu baris, dari kiri atas, dipisah satu spasi.\n\nContoh masukan:\n\n```\n3\n1 2 3\n4 5 6\n7 8 9\n```\n\nKeluarannya:\n\n```\n1 5 9\n```",
+          "input_format": "Baris pertama: n. Lalu n baris, masing-masing berisi n bilangan bulat.",
+          "output_format": "Satu baris: n bilangan dipisah satu spasi.",
+          "constraints": "1 ≤ n ≤ 10; tiap elemen antara −100 dan 100"
+        },
+        "en": {
+          "title": "Main Diagonal",
+          "statement": "*Review of meeting 10 — Multidimensional Arrays.*\n\nIn a square matrix (as many rows as columns) the **main diagonal** is the elements from the top-left corner to the bottom-right corner: `a[0][0]`, `a[1][1]`, `a[2][2]`, … — the elements whose row number equals their column number.\n\nRead an n × n matrix and print the elements of its main diagonal on one line, from the top left, separated by single spaces.\n\nExample input:\n\n```\n3\n1 2 3\n4 5 6\n7 8 9\n```\n\nIts output:\n\n```\n1 5 9\n```",
+          "input_format": "First line: n. Then n lines, each with n integers.",
+          "output_format": "One line: n numbers separated by single spaces.",
+          "constraints": "1 ≤ n ≤ 10; each element is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "القطر الرئيسي",
+          "statement": "*مراجعة للقاء 10 — المصفوفات متعددة الأبعاد.*\n\nفي المصفوفة المربعة (عدد الصفوف = عدد الأعمدة) **القطر الرئيسي** هو العناصر من الزاوية العليا اليسرى إلى الزاوية السفلى اليمنى: `a[0][0]`، `a[1][1]`، `a[2][2]`، … أي العناصر التي يتساوى رقم صفها ورقم عمودها.\n\nاقرأ مصفوفة n × n واطبع عناصر قطرها الرئيسي في سطر واحد، بدءًا من أعلى اليسار، تفصل بينها مسافة واحدة.\n\nمثال على المدخل:\n\n```\n3\n1 2 3\n4 5 6\n7 8 9\n```\n\nمخرجه:\n\n```\n1 5 9\n```",
+          "input_format": "السطر الأول: n. ثم n سطرًا في كل منها n عددًا صحيحًا.",
+          "output_format": "سطر واحد: n عددًا تفصل بينها مسافة واحدة.",
+          "constraints": "1 ≤ n ≤ 10؛ كل عنصر بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n = 3 + i\nelif i == 2:\n    n = 1\nelif i == 3:\n    n = 10\nelse:\n    n = r.randint(1, 10)\nprint(n)\ncetak(mat(n, n, -100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    int a[10][10];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            cin >> a[i][j];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << a[i][i];\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "ubah-lewat-pointer",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Mengubah lewat Pointer",
+          "statement": "*Ulangan dari pertemuan 11 — Pointer dan Memori Dinamis.*\n\nPointer adalah variabel yang menyimpan **alamat** variabel lain. `int *p = &a;` membuat `p` menunjuk ke `a`, dan `*p` berarti \"variabel yang ditunjuk `p`\", yaitu `a` itu sendiri.\n\nBaca a dan k. Buat pointer `p` yang menunjuk ke `a`. Lalu, **hanya lewat `*p`** (tanpa menulis `a`), tambahkan k ke a dan kalikan hasilnya dengan 2. Terakhir cetak `a`.\n\nUntuk `5 3` keluarannya 16.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu baris berisi a dan k.",
+          "output_format": "Satu bilangan bulat: nilai a sesudah diubah.",
+          "constraints": "−100 ≤ a ≤ 100; 1 ≤ k ≤ 50"
+        },
+        "en": {
+          "title": "Changing through a Pointer",
+          "statement": "*Review of meeting 11 — Pointers and Dynamic Memory.*\n\nA pointer is a variable that stores the **address** of another variable. `int *p = &a;` makes `p` point to `a`, and `*p` means \"the variable `p` points to\", which is `a` itself.\n\nRead a and k. Make a pointer `p` that points to `a`. Then, **only through `*p`** (without writing `a`), add k to a and multiply the result by 2. Finally print `a`.\n\nFor `5 3` the output is 16.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One line with a and k.",
+          "output_format": "One integer: the value of a after the changes.",
+          "constraints": "−100 ≤ a ≤ 100; 1 ≤ k ≤ 50",
+          "machine": true
+        },
+        "ar": {
+          "title": "التغيير عبر مؤشر",
+          "statement": "*مراجعة للقاء 11 — المؤشرات والذاكرة الديناميكية.*\n\nالمؤشر متغير يخزّن **عنوان** متغير آخر. التعليمة `int *p = &a;` تجعل `p` يشير إلى `a`، و `*p` تعني «المتغير الذي يشير إليه `p`» أي `a` نفسه.\n\nاقرأ a و k. أنشئ مؤشرًا `p` يشير إلى `a`. ثم، **عبر `*p` فقط** (دون كتابة `a`)، أضف k إلى a واضرب الناتج في 2. وأخيرًا اطبع `a`.\n\nعند `5 3` يكون المخرج 16.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد فيه a و k.",
+          "output_format": "عدد صحيح واحد: قيمة a بعد التغيير.",
+          "constraints": "−100 ≤ a ≤ 100؛ 1 ≤ k ≤ 50",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nprint(r.randint(-100, 100), r.randint(1, 50))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, k;\n    cin >> a >> k;\n    int *p = &a;\n    *p = *p + k;\n    *p = *p * 2;\n    cout << a << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "data-mahasiswa",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "STRUCT"
+      ],
+      "translations": {
+        "id": {
+          "title": "Data Mahasiswa",
+          "statement": "*Ulangan dari pertemuan 12 — Struct, Union, Typedef.*\n\nAnggota sebuah struct boleh berbeda-beda tipenya. Buat struct `Mahasiswa` dengan tiga anggota: `nama` (string, satu kata), `umur` (int) dan `nilai` (int).\n\nBaca data satu mahasiswa ke dalam satu variabel `Mahasiswa`, lalu cetak empat baris: `Nama: …`, `Umur: …`, `Nilai: …`, dan `Status: lulus` bila nilainya 60 atau lebih, `Status: mengulang` bila kurang.\n\nUntuk masukan\n\n```\nBudi 19 85\n```\n\nkeluarannya:\n\n```\nNama: Budi\nUmur: 19\nNilai: 85\nStatus: lulus\n```\n\n**Kode harus memakai `struct`**: keluaran yang benar tanpa struct hanya mendapat setengah nilai.",
+          "input_format": "Satu baris: nama, umur, nilai.",
+          "output_format": "Empat baris seperti contoh.",
+          "constraints": "Nama satu kata; 17 ≤ umur ≤ 25; 0 ≤ nilai ≤ 100"
+        },
+        "en": {
+          "title": "Student Record",
+          "statement": "*Review of meeting 12 — Struct, Union, Typedef.*\n\nThe members of a struct may have different types. Create a struct `Mahasiswa` (student) with three members: `nama` (name: a string, one word), `umur` (age: int) and `nilai` (mark: int).\n\nRead the data of one student into one `Mahasiswa` variable, then print four lines: `Nama: …`, `Umur: …`, `Nilai: …`, and `Status: lulus` (passed) when the mark is 60 or more, `Status: mengulang` (repeat) when it is less.\n\nFor the input\n\n```\nBudi 19 85\n```\n\nthe output is:\n\n```\nNama: Budi\nUmur: 19\nNilai: 85\nStatus: lulus\n```\n\n**The code must use a `struct`**: correct output without a struct gets only half the marks.",
+          "input_format": "One line: name, age, mark.",
+          "output_format": "Four lines as in the example.",
+          "constraints": "The name is one word; 17 ≤ age ≤ 25; 0 ≤ mark ≤ 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "بيانات طالب",
+          "statement": "*مراجعة للقاء 12 — struct و union و typedef.*\n\nيجوز أن تختلف أنواع أعضاء البنية. أنشئ البنية `Mahasiswa` (طالب) بثلاثة أعضاء: `nama` (الاسم: نص من كلمة واحدة)، و `umur` (العمر: int)، و `nilai` (الدرجة: int).\n\nاقرأ بيانات طالب واحد في متغير واحد من النوع `Mahasiswa` ثم اطبع أربعة أسطر: `Nama: …` و `Umur: …` و `Nilai: …` ثم `Status: lulus` (ناجح) إذا كانت الدرجة 60 أو أكثر، و `Status: mengulang` (يعيد) إذا كانت أقل.\n\nللمدخل\n\n```\nBudi 19 85\n```\n\nيكون المخرج:\n\n```\nNama: Budi\nUmur: 19\nNilai: 85\nStatus: lulus\n```\n\n**يجب أن يستعمل الكود `struct`**: المخرج الصحيح بلا struct ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد: الاسم ثم العمر ثم الدرجة.",
+          "output_format": "أربعة أسطر كما في المثال.",
+          "constraints": "الاسم كلمة واحدة؛ 17 ≤ العمر ≤ 25؛ 0 ≤ الدرجة ≤ 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nNAMA = ['Andi', 'Budi', 'Citra', 'Dewi', 'Eka', 'Fajar', 'Gita', 'Hadi', 'Indah', 'Joko', 'Kiki', 'Lina', 'Made', 'Nanda', 'Okta', 'Putri', 'Rudi', 'Sari', 'Tono', 'Umar', 'Vina', 'Wati', 'Yoga', 'Zahra']\nnilai = r.randint(0, 100)\nif i == 2:\n    nilai = 60\nif i == 3:\n    nilai = 59\nprint(NAMA[r.randrange(12) * 2 + i % 2], r.randint(17, 25), nilai)\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Mahasiswa {\n    string nama;\n    int umur;\n    int nilai;\n};\n\nint main() {\n    Mahasiswa m;\n    cin >> m.nama >> m.umur >> m.nilai;\n    cout << \"Nama: \" << m.nama << endl;\n    cout << \"Umur: \" << m.umur << endl;\n    cout << \"Nilai: \" << m.nilai << endl;\n    if (m.nilai >= 60) {\n        cout << \"Status: lulus\" << endl;\n    } else {\n        cout << \"Status: mengulang\" << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "luas-persegi-panjang",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "CLASS_OBJECT"
+      ],
+      "translations": {
+        "id": {
+          "title": "Kelas Persegi Panjang",
+          "statement": "*Ulangan dari pertemuan 13 — Pengenalan OOP.*\n\nSebuah **kelas** (*class*) adalah cetakan: ia menyebut data apa yang dimiliki sebuah benda (**atribut**) dan apa yang bisa dilakukannya (**metode**). Benda yang dibuat dari cetakan itu disebut **objek**.\n\nTulis kelas `PersegiPanjang` dengan dua atribut `public` bertipe `int`, yaitu `panjang` dan `lebar`, serta dua metode:\n\n- `int luas()` — panjang × lebar;\n- `int keliling()` — 2 × (panjang + lebar).\n\nDi `main`, buat satu objek dengan `PersegiPanjang p;`, isi `p.panjang` dan `p.lebar` dari masukan, lalu cetak hasil `p.luas()` dan `p.keliling()`.\n\nUntuk masukan `4 3` keluarannya:\n\n```\nLuas: 12\nKeliling: 14\n```\n\n**Kode harus memakai class** (kelas dengan atribut dan metode, lalu objeknya): keluaran yang benar tanpa class hanya mendapat setengah nilai.",
+          "input_format": "Satu baris: panjang dan lebar.",
+          "output_format": "Dua baris: `Luas: ` diikuti luasnya, lalu `Keliling: ` diikuti kelilingnya.",
+          "constraints": "1 ≤ panjang, lebar ≤ 1000"
+        },
+        "en": {
+          "title": "A Rectangle Class",
+          "statement": "*Review of meeting 13 — Introduction to OOP.*\n\nA **class** is a mould: it says what data a thing has (its **attributes**) and what it can do (its **methods**). A thing made from the mould is an **object**.\n\nWrite a class `PersegiPanjang` (rectangle) with two `public` attributes of type `int`, `panjang` (length) and `lebar` (width), and two methods:\n\n- `int luas()` — the area, panjang × lebar;\n- `int keliling()` — the perimeter, 2 × (panjang + lebar).\n\nIn `main`, create one object with `PersegiPanjang p;`, fill `p.panjang` and `p.lebar` from the input, then print the results of `p.luas()` and `p.keliling()`.\n\nFor the input `4 3` the output is:\n\n```\nLuas: 12\nKeliling: 14\n```\n\n**The code must use a class** (a class with attributes and methods, and objects of it): correct output without a class gets only half the marks.",
+          "input_format": "One line: the length and the width.",
+          "output_format": "Two lines: `Luas: ` followed by the area, then `Keliling: ` followed by the perimeter.",
+          "constraints": "1 ≤ panjang, lebar ≤ 1000",
+          "machine": true
+        },
+        "ar": {
+          "title": "صنف المستطيل",
+          "statement": "*مراجعة للقاء 13 — مقدمة في البرمجة الكائنية.*\n\n**الصنف** (*class*) قالب: يذكر ما يملكه الشيء من بيانات (**الخصائص**) وما يستطيع فعله (**التوابع**). والشيء المصنوع من القالب يسمى **كائنًا**.\n\nاكتب الصنف `PersegiPanjang` (مستطيل) وله خاصيتان عامتان `public` من النوع `int` هما `panjang` (الطول) و `lebar` (العرض)، وتابعان:\n\n- `int luas()` — المساحة: panjang × lebar؛\n- `int keliling()` — المحيط: 2 × (panjang + lebar).\n\nفي `main` أنشئ كائنًا واحدًا بالتعليمة `PersegiPanjang p;` واملأ `p.panjang` و `p.lebar` من المدخل، ثم اطبع ناتج `p.luas()` و `p.keliling()`.\n\nللمدخل `4 3` يكون المخرج:\n\n```\nLuas: 12\nKeliling: 14\n```\n\n**يجب أن يستعمل الكود صنفًا (class)** (صنف له خصائص وتوابع ثم كائنات منه): المخرج الصحيح بلا صنف ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد: الطول والعرض.",
+          "output_format": "سطران: `Luas: ` تليها المساحة، ثم `Keliling: ` يليها المحيط.",
+          "constraints": "1 ≤ panjang, lebar ≤ 1000",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nb = 20 if i < 2 else 1000\nprint(r.randint(1, b), r.randint(1, b))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nclass PersegiPanjang {\npublic:\n    int panjang;\n    int lebar;\n\n    int luas() {\n        return panjang * lebar;\n    }\n\n    int keliling() {\n        return 2 * (panjang + lebar);\n    }\n};\n\nint main() {\n    PersegiPanjang p;\n    cin >> p.panjang >> p.lebar;\n    cout << \"Luas: \" << p.luas() << endl;\n    cout << \"Keliling: \" << p.keliling() << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "jumlah-dari-berkas",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "FILE_IO"
+      ],
+      "translations": {
+        "id": {
+          "title": "Jumlah dari Berkas",
+          "statement": "*Ulangan dari pertemuan 14 — File Handling dan Exception.*\n\nBaca n bilangan bulat dan tulis ke berkas `data.txt`, satu bilangan per baris. Tutup berkasnya.\n\nBuka lagi `data.txt` untuk dibaca, lalu jumlahkan **semua bilangan di dalamnya** tanpa memakai n: perulangan `while (baca >> x)` berjalan selama masih ada bilangan yang berhasil dibaca dan berhenti sendiri di akhir berkas.\n\nCetak `Jumlah: ` diikuti hasilnya. Untuk bilangan `4 -1 7` keluarannya `Jumlah: 10`.\n\n**Soal ini mensyaratkan berkas** (`ofstream`, `ifstream` atau `fstream`): keluaran yang benar tanpa menulis dan membaca berkas hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama n. Baris kedua n bilangan bulat.",
+          "output_format": "Satu baris: `Jumlah: ` diikuti jumlah semua bilangan di berkas.",
+          "constraints": "1 ≤ n ≤ 20; tiap bilangan antara −100 dan 100."
+        },
+        "en": {
+          "title": "Sum from a File",
+          "statement": "*Review of meeting 14 — File Handling and Exceptions.*\n\nRead n integers and write them to the file `data.txt`, one number per line. Close the file.\n\nOpen `data.txt` again for reading and add up **all the numbers in it** without using n: the loop `while (baca >> x)` runs as long as a number was read successfully and stops by itself at the end of the file.\n\nPrint `Jumlah: ` (\"sum\") followed by the result. For the numbers `4 -1 7` the output is `Jumlah: 10`.\n\n**This problem requires files** (`ofstream`, `ifstream` or `fstream`): correct output without writing and reading a file gets only half the marks.",
+          "input_format": "The first line holds n. The second line holds n integers.",
+          "output_format": "One line: `Jumlah: ` followed by the sum of all numbers in the file.",
+          "constraints": "1 ≤ n ≤ 20; every number is between −100 and 100.",
+          "machine": true
+        },
+        "ar": {
+          "title": "المجموع من الملف",
+          "statement": "*مراجعة للقاء 14 — التعامل مع الملفات والاستثناءات.*\n\nاقرأ n عددًا صحيحًا واكتبها في الملف `data.txt`، عددًا في كل سطر. أغلق الملف.\n\nافتح `data.txt` من جديد للقراءة واجمع **كل الأعداد التي فيه** دون استعمال n: الحلقة `while (baca >> x)` تستمر ما دامت قراءة عدد تنجح وتتوقف من تلقاء نفسها عند نهاية الملف.\n\nاطبع `Jumlah: ` (أي «المجموع») يليه الناتج. للأعداد `4 -1 7` يكون المخرج `Jumlah: 10`.\n\n**هذه المسألة تشترط الملفات** (`ofstream` أو `ifstream` أو `fstream`): المخرج الصحيح بلا كتابة ملف وقراءته ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول n. السطر الثاني n عددًا صحيحًا.",
+          "output_format": "سطر واحد: `Jumlah: ` يليه مجموع كل أعداد الملف.",
+          "constraints": "1 ≤ n ≤ 20؛ كل عدد بين −100 و 100.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = 3 if i == 0 else 5 if i == 1 else 1 if i == 2 else r.randint(2, 20)\nprint(n)\nprint(\" \".join(str(r.randint(-100, 100)) for _ in range(n)))\n",
+      "reference_solution": "#include <iostream>\n#include <fstream>\nusing namespace std;\n\n\n\nint main() {\n    int n;\n    cin >> n;\n    ofstream tulis(\"data.txt\");\n    for (int k = 0; k < n; k++) {\n        int x;\n        cin >> x;\n        tulis << x << endl;\n    }\n    tulis.close();\n    ifstream baca(\"data.txt\");\n    int x;\n    int jumlah = 0;\n    while (baca >> x) {\n        jumlah = jumlah + x;\n    }\n    baca.close();\n    cout << \"Jumlah: \" << jumlah << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "terbesar-kedua",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Terbesar Kedua",
+          "statement": "*Ulangan dari pertemuan 9 — Array Satu Dimensi.*\n\nBaca n bilangan ke dalam array. Cetak bilangan **terbesar kedua**, yaitu bilangan terbesar di antara yang lebih kecil daripada bilangan terbesar.\n\nBilangan yang sama dihitung satu: pada `9 5 9 7`, yang terbesar adalah 9 dan terbesar kedua adalah 7. Kalau semua bilangan sama, cetak `Tidak ada`.\n\nContoh: `4` lalu `9 5 9 7` → `7`; `3` lalu `4 4 4` → `Tidak ada`.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat.",
+          "output_format": "Bilangan terbesar kedua, atau `Tidak ada`.",
+          "constraints": "2 ≤ n ≤ 100; tiap bilangan antara 1 dan 100."
+        },
+        "en": {
+          "title": "Second Largest",
+          "statement": "*Review of meeting 9 — One-Dimensional Arrays.*\n\nRead n numbers into an array. Print the **second largest** number, that is, the largest among those smaller than the largest number.\n\nEqual numbers count once: in `9 5 9 7` the largest is 9 and the second largest is 7. If all numbers are equal, print `Tidak ada` (\"there is none\").\n\nExamples: `4` then `9 5 9 7` → `7`; `3` then `4 4 4` → `Tidak ada`.",
+          "input_format": "First line: n. Second line: n integers.",
+          "output_format": "The second largest number, or `Tidak ada`.",
+          "constraints": "2 ≤ n ≤ 100; every number is between 1 and 100.",
+          "machine": true
+        },
+        "ar": {
+          "title": "ثاني أكبر عدد",
+          "statement": "*مراجعة للقاء 9 — المصفوفات أحادية البعد.*\n\nاقرأ n عددًا في مصفوفة. اطبع **ثاني أكبر** عدد، أي أكبر الأعداد التي هي أصغر من العدد الأكبر.\n\nالأعداد المتساوية تُحسب مرة واحدة: في `9 5 9 7` الأكبر 9 وثاني أكبر عدد 7. إذا تساوت كل الأعداد فاطبع `Tidak ada` (أي «لا يوجد»).\n\nأمثلة: `4` ثم `9 5 9 7` ← `7`؛ `3` ثم `4 4 4` ← `Tidak ada`.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا.",
+          "output_format": "ثاني أكبر عدد، أو `Tidak ada`.",
+          "constraints": "2 ≤ n ≤ 100؛ كل عدد بين 1 و 100.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {0: r.randint(4, 5), 1: r.randint(6, 8), 2: 2, 3: 100}.get(i, r.randint(2, 100))\na = [r.randint(1, 100) for _ in range(n)]\nif i == 4:\n    a = [a[0]] * n\nif i == 5:\n    a[0] = 100\n    a[-1] = 100\nprint(n)\nprint(*a)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    int a[100];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    int terbesar = a[0];\n    for (int i = 1; i < n; i++) {\n        if (a[i] > terbesar) {\n            terbesar = a[i];\n        }\n    }\n    int kedua = 0;\n    for (int i = 0; i < n; i++) {\n        if (a[i] < terbesar && a[i] > kedua) {\n            kedua = a[i];\n        }\n    }\n    if (kedua == 0) {\n        cout << \"Tidak ada\" << endl;\n    } else {\n        cout << kedua << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "transpose",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Transpose",
+          "statement": "*Ulangan dari pertemuan 10 — Array Multidimensi.*\n\n**Transpose** sebuah matriks diperoleh dengan menukar baris dan kolomnya: baris pertama menjadi kolom pertama, baris kedua menjadi kolom kedua, dan seterusnya. Elemen `a[i][j]` pindah ke `t[j][i]`. Transpose matriks n × m berukuran m × n.\n\nBaca matriks n × m, simpan transposenya di array kedua, lalu cetak transpose itu.\n\nContoh masukan:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nKeluarannya:\n\n```\n1 4\n2 5\n3 6\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "m baris, masing-masing n bilangan dipisah satu spasi.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara −100 dan 100"
+        },
+        "en": {
+          "title": "Transpose",
+          "statement": "*Review of meeting 10 — Multidimensional Arrays.*\n\nThe **transpose** of a matrix is obtained by swapping its rows and columns: the first row becomes the first column, the second row the second column, and so on. Element `a[i][j]` moves to `t[j][i]`. The transpose of an n × m matrix is m × n.\n\nRead an n × m matrix, store its transpose in a second array, then print the transpose.\n\nExample input:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nIts output:\n\n```\n1 4\n2 5\n3 6\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "m lines, each with n numbers separated by single spaces.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "المنقول",
+          "statement": "*مراجعة للقاء 10 — المصفوفات متعددة الأبعاد.*\n\n**منقول** المصفوفة ينتج من تبديل صفوفها بأعمدتها: يصير الصف الأول عمودًا أول، والصف الثاني عمودًا ثانيًا، وهكذا. العنصر `a[i][j]` ينتقل إلى `t[j][i]`. منقول مصفوفة n × m حجمه m × n.\n\nاقرأ مصفوفة n × m وخزّن منقولها في مصفوفة ثانية ثم اطبع المنقول.\n\nمثال على المدخل:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nمخرجه:\n\n```\n1 4\n2 5\n3 6\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "m سطرًا في كل منها n عددًا تفصل بينها مسافة واحدة.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, -100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int t[10][10];\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            t[j][i] = a[i][j];\n        }\n    }\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++) {\n            if (j > 0) {\n                cout << \" \";\n            }\n            cout << t[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "saring-genap",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Menyaring Bilangan Genap",
+          "statement": "*Ulangan dari pertemuan 11 — Pointer dan Memori Dinamis.*\n\nBaca n bilangan ke array dinamis. Hitung dulu berapa yang genap, lalu buat array dinamis **baru yang ukurannya tepat sebanyak itu** dan salin bilangan-bilangan genap ke sana dengan urutan yang sama. Hapus array yang lama.\n\nCetak banyaknya bilangan genap, lalu di baris berikutnya isi array baru. Bila tidak ada bilangan genap, baris kedua berisi kata `kosong`.\n\nUntuk `3 8 -2 7 10` keluarannya:\n\n```\n3\n8 -2 10\n```\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat.",
+          "output_format": "Baris pertama: banyaknya bilangan genap. Baris kedua: bilangan-bilangan genap itu, atau `kosong`.",
+          "constraints": "1 ≤ n ≤ 12; tiap bilangan antara −101 dan 101"
+        },
+        "en": {
+          "title": "Filtering the Even Numbers",
+          "statement": "*Review of meeting 11 — Pointers and Dynamic Memory.*\n\nRead n numbers into a dynamic array. First count how many are even, then create a **new dynamic array of exactly that size** and copy the even numbers into it in the same order. Delete the old array.\n\nPrint the number of even numbers, then on the next line the contents of the new array. If there is no even number, the second line holds the word `kosong` (empty).\n\nFor `3 8 -2 7 10` the output is:\n\n```\n3\n8 -2 10\n```\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: n. Second line: n integers.",
+          "output_format": "First line: the number of even numbers. Second line: those even numbers, or `kosong`.",
+          "constraints": "1 ≤ n ≤ 12; each number is between −101 and 101",
+          "machine": true
+        },
+        "ar": {
+          "title": "ترشيح الأعداد الزوجية",
+          "statement": "*مراجعة للقاء 11 — المؤشرات والذاكرة الديناميكية.*\n\nاقرأ n عددًا في مصفوفة ديناميكية. عُدَّ أولًا كم عددًا زوجيًّا فيها، ثم أنشئ **مصفوفة ديناميكية جديدة بهذا الحجم تمامًا** وانسخ إليها الأعداد الزوجية بالترتيب نفسه. احذف المصفوفة القديمة.\n\nاطبع عدد الأعداد الزوجية، ثم في السطر التالي محتوى المصفوفة الجديدة. إن لم يوجد عدد زوجي ففي السطر الثاني الكلمة `kosong` (فارغ).\n\nعند `3 8 -2 7 10` يكون المخرج:\n\n```\n3\n8 -2 10\n```\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا.",
+          "output_format": "السطر الأول: عدد الأعداد الزوجية. السطر الثاني: تلك الأعداد، أو `kosong`.",
+          "constraints": "1 ≤ n ≤ 12؛ كل عدد بين −101 و 101",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {4: 1}.get(i, (r.randint(3, 6) if i % 2 == 0 else r.randint(7, 12)))\na = [r.randint(-50, 50) for _ in range(n)]\nif i == 2:\n    a = [x * 2 + 1 for x in a]\nif i == 3:\n    a = [x * 2 for x in a]\nprint(n)\nprint(*a)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int *a = new int[n];\n    int banyak = 0;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n        if (a[i] % 2 == 0) {\n            banyak++;\n        }\n    }\n    int *genap = new int[banyak];\n    int j = 0;\n    for (int i = 0; i < n; i++) {\n        if (a[i] % 2 == 0) {\n            genap[j] = a[i];\n            j++;\n        }\n    }\n    delete[] a;\n    cout << banyak << endl;\n    if (banyak == 0) {\n        cout << \"kosong\" << endl;\n    } else {\n        for (int i = 0; i < banyak; i++) {\n            if (i > 0) {\n                cout << \" \";\n            }\n            cout << genap[i];\n        }\n        cout << endl;\n    }\n    delete[] genap;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "panjang-teks",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "POINTER"
+      ],
+      "translations": {
+        "id": {
+          "title": "Panjang Teks",
+          "statement": "*Ulangan dari pertemuan 11 — Pointer dan Memori Dinamis.*\n\nTeks gaya C disimpan dalam array `char` dan diakhiri karakter khusus `'\\0'`. Itulah cara sebuah fungsi tahu di mana teks berakhir, padahal yang diterimanya hanya pointer ke huruf pertama.\n\nTulis sendiri fungsi `int panjang(const char *s)` yang mengembalikan banyak huruf sebelum `'\\0'`: geser sebuah pointer dari `s` sampai bertemu `'\\0'`, lalu kurangkan kedua pointer. Jangan memakai `strlen`. Kata `const` berarti fungsi ini berjanji tidak mengubah teksnya.\n\nBaca satu kata ke `char kata[51]` dan cetak panjangnya.\n\nUntuk `kampus` keluarannya 6.\n\n**Kode harus memakai pointer** (variabel pointer seperti `int *p`): keluaran yang benar tanpa pointer hanya mendapat setengah nilai.",
+          "input_format": "Satu kata dari huruf kecil.",
+          "output_format": "Satu bilangan bulat: panjang kata itu.",
+          "constraints": "Panjang kata 1 sampai 50 huruf."
+        },
+        "en": {
+          "title": "Length of a Text",
+          "statement": "*Review of meeting 11 — Pointers and Dynamic Memory.*\n\nA C-style text is stored in a `char` array and ends with the special character `'\\0'`. That is how a function knows where the text ends although all it receives is a pointer to the first letter.\n\nWrite your own function `int panjang(const char *s)` (panjang = length) that returns the number of letters before `'\\0'`: move a pointer from `s` until it meets `'\\0'`, then subtract the two pointers. Do not use `strlen`. The word `const` means the function promises not to change the text.\n\nRead one word into `char kata[51]` and print its length.\n\nFor `kampus` the output is 6.\n\n**The code must use pointers** (a pointer variable such as `int *p`): correct output without pointers gets only half the marks.",
+          "input_format": "One word of lowercase letters.",
+          "output_format": "One integer: the length of the word.",
+          "constraints": "The word has 1 to 50 letters.",
+          "machine": true
+        },
+        "ar": {
+          "title": "طول النص",
+          "statement": "*مراجعة للقاء 11 — المؤشرات والذاكرة الديناميكية.*\n\nيُخزَّن النص على طريقة C في مصفوفة `char` وينتهي بالمحرف الخاص `'\\0'`. بهذا تعرف الدالة أين ينتهي النص مع أنها لا تستقبل إلا مؤشرًا إلى الحرف الأول.\n\nاكتب بنفسك الدالة `int panjang(const char *s)` (panjang = الطول) التي تُرجع عدد الحروف قبل `'\\0'`: حرّك مؤشرًا من `s` حتى يبلغ `'\\0'` ثم اطرح المؤشرين. لا تستعمل `strlen`. الكلمة `const` تعني أن الدالة تتعهد بألّا تغيّر النص.\n\nاقرأ كلمة واحدة في `char kata[51]` واطبع طولها.\n\nللكلمة `kampus` يكون المخرج 6.\n\n**يجب أن يستعمل الكود المؤشرات** (متغير مؤشر مثل `int *p`): المخرج الصحيح بلا مؤشرات ينال نصف الدرجة فقط.",
+          "input_format": "كلمة واحدة من حروف صغيرة.",
+          "output_format": "عدد صحيح واحد: طول الكلمة.",
+          "constraints": "طول الكلمة من 1 إلى 50 حرفًا.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nKATA = ['belajar', 'program', 'kampus', 'buku', 'meja', 'layar', 'kode', 'data', 'angka', 'huruf', 'kelas', 'tugas', 'matematika', 'katak', 'malam', 'pointer', 'memori', 'alamat']\nprint(KATA[r.randrange(len(KATA) // 2) * 2 + i % 2] if i < 2 else ''.join(r.choice('abcdefghijklmnopqrstuvwxyz') for _ in range({2: 1, 3: 50}.get(i, r.randint(1, 50)))))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint panjang(const char *s) {\n    const char *p = s;\n    while (*p != '\\0') {\n        p++;\n    }\n    return p - s;\n}\n\nint main() {\n    char kata[51];\n    cin >> kata;\n    cout << panjang(kata) << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "nilai-tertinggi-kelas",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "STRUCT"
+      ],
+      "translations": {
+        "id": {
+          "title": "Nilai Tertinggi di Kelas",
+          "statement": "*Ulangan dari pertemuan 12 — Struct, Union, Typedef.*\n\nStruct boleh dijadikan array: `Mahasiswa m[20];` adalah 20 mahasiswa, dan `m[i].nilai` adalah nilai mahasiswa ke-i.\n\nBuat struct `Mahasiswa` dengan anggota `nama` (string, satu kata) dan `nilai` (int). Baca n mahasiswa ke dalam array of struct, lalu cetak nama dan nilai mahasiswa yang nilainya tertinggi. Bila ada beberapa, cetak yang **paling dulu** muncul di masukan.\n\nUntuk masukan\n\n```\n4\nAndi 70\nBudi 92\nCitra 85\nDewi 92\n```\n\nkeluarannya:\n\n```\nBudi 92\n```\n\n**Kode harus memakai `struct`**: keluaran yang benar tanpa struct hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Lalu n baris berisi nama dan nilai.",
+          "output_format": "Satu baris: nama dan nilai tertinggi.",
+          "constraints": "1 ≤ n ≤ 20; 0 ≤ nilai ≤ 100; nama satu kata"
+        },
+        "en": {
+          "title": "Highest Mark in the Class",
+          "statement": "*Review of meeting 12 — Struct, Union, Typedef.*\n\nStructs can be put in an array: `Mahasiswa m[20];` is 20 students, and `m[i].nilai` is the mark of student i.\n\nCreate a struct `Mahasiswa` (student) with the members `nama` (name: a string, one word) and `nilai` (mark: int). Read n students into an array of structs, then print the name and the mark of the student with the highest mark. If there are several, print the one that appears **first** in the input.\n\nFor the input\n\n```\n4\nAndi 70\nBudi 92\nCitra 85\nDewi 92\n```\n\nthe output is:\n\n```\nBudi 92\n```\n\n**The code must use a `struct`**: correct output without a struct gets only half the marks.",
+          "input_format": "First line: n. Then n lines with a name and a mark.",
+          "output_format": "One line: the name and the highest mark.",
+          "constraints": "1 ≤ n ≤ 20; 0 ≤ mark ≤ 100; names are one word",
+          "machine": true
+        },
+        "ar": {
+          "title": "أعلى درجة في الصف",
+          "statement": "*مراجعة للقاء 12 — struct و union و typedef.*\n\nيمكن جعل البنى مصفوفة: `Mahasiswa m[20];` هي 20 طالبًا، و `m[i].nilai` درجة الطالب رقم i.\n\nأنشئ البنية `Mahasiswa` (طالب) بالعضوين `nama` (الاسم: نص من كلمة واحدة) و `nilai` (الدرجة: int). اقرأ n طالبًا في مصفوفة من البنى ثم اطبع اسم ودرجة صاحب أعلى درجة. إن تعددوا فاطبع من يظهر **أولًا** في المدخل.\n\nللمدخل\n\n```\n4\nAndi 70\nBudi 92\nCitra 85\nDewi 92\n```\n\nيكون المخرج:\n\n```\nBudi 92\n```\n\n**يجب أن يستعمل الكود `struct`**: المخرج الصحيح بلا struct ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. ثم n سطرًا فيها اسم ودرجة.",
+          "output_format": "سطر واحد: الاسم وأعلى درجة.",
+          "constraints": "1 ≤ n ≤ 20؛ 0 ≤ الدرجة ≤ 100؛ الاسم كلمة واحدة",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nNAMA = ['Andi', 'Budi', 'Citra', 'Dewi', 'Eka', 'Fajar', 'Gita', 'Hadi', 'Indah', 'Joko', 'Kiki', 'Lina', 'Made', 'Nanda', 'Okta', 'Putri', 'Rudi', 'Sari', 'Tono', 'Umar', 'Vina', 'Wati', 'Yoga', 'Zahra']\nn = {2: 1, 3: 20}.get(i, (r.randint(3, 4) if i % 2 == 0 else r.randint(5, 7)))\nnama = r.sample(NAMA, n)\nnilai = [r.randint(0, 100) for _ in range(n)]\nif i in (4, 5, 6) and n >= 3:\n    nilai[n - 1] = max(nilai)\n    nilai[1] = max(nilai)\nprint(n)\nfor a, b in zip(nama, nilai):\n    print(a, b)\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Mahasiswa {\n    string nama;\n    int nilai;\n};\n\nint main() {\n    Mahasiswa m[20];\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> m[i].nama >> m[i].nilai;\n    }\n    int terbaik = 0;\n    for (int i = 1; i < n; i++) {\n        if (m[i].nilai > m[terbaik].nilai) {\n            terbaik = i;\n        }\n    }\n    cout << m[terbaik].nama << \" \" << m[terbaik].nilai << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "status-pesanan",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "STRUCT"
+      ],
+      "translations": {
+        "id": {
+          "title": "Status Pesanan",
+          "statement": "*Ulangan dari pertemuan 12 — Struct, Union, Typedef.*\n\nSebuah toko daring mencatat status tiap pesanan dengan kode: 0 = diproses, 1 = dikirim, 2 = selesai, 3 = batal. Di dalam program, kode seperti itu lebih jelas bila ditulis sebagai `enum`:\n\n```\nenum Status { DIPROSES, DIKIRIM, SELESAI, BATAL };\n```\n\nBuat enum itu, struct `Pesanan` dengan anggota `nomor` (int) dan `status` (bertipe `Status`), dan fungsi `string namaStatus(Status s)` yang mengembalikan `diproses`, `dikirim`, `selesai` atau `batal`. Kode yang dibaca diubah dengan `(Status) kode`.\n\nBaca n pesanan ke dalam array of struct. Cetak tiap pesanan dalam bentuk `Pesanan <nomor>: <status>`, lalu `Selesai: K` dengan K banyak pesanan yang berstatus selesai.\n\nUntuk masukan\n\n```\n3\n101 1\n102 2\n103 2\n```\n\nkeluarannya:\n\n```\nPesanan 101: dikirim\nPesanan 102: selesai\nPesanan 103: selesai\nSelesai: 2\n```\n\n**Kode harus memakai `struct`**: keluaran yang benar tanpa struct hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Lalu n baris berisi nomor pesanan dan kode status.",
+          "output_format": "n baris `Pesanan <nomor>: <status>`, lalu `Selesai: K`.",
+          "constraints": "1 ≤ n ≤ 15; 100 ≤ nomor ≤ 999; kode 0 sampai 3"
+        },
+        "en": {
+          "title": "Order Status",
+          "statement": "*Review of meeting 12 — Struct, Union, Typedef.*\n\nAn online shop records the status of every order with a code: 0 = diproses (being processed), 1 = dikirim (shipped), 2 = selesai (completed), 3 = batal (cancelled). Inside a program such codes are clearer when written as an `enum`:\n\n```\nenum Status { DIPROSES, DIKIRIM, SELESAI, BATAL };\n```\n\nCreate that enum, a struct `Pesanan` (order) with the members `nomor` (number: int) and `status` (of type `Status`), and a function `string namaStatus(Status s)` that returns `diproses`, `dikirim`, `selesai` or `batal`. A code that was read is converted with `(Status) kode`.\n\nRead n orders into an array of structs. Print every order in the form `Pesanan <nomor>: <status>`, then `Selesai: K` where K is the number of completed orders.\n\nFor the input\n\n```\n3\n101 1\n102 2\n103 2\n```\n\nthe output is:\n\n```\nPesanan 101: dikirim\nPesanan 102: selesai\nPesanan 103: selesai\nSelesai: 2\n```\n\n**The code must use a `struct`**: correct output without a struct gets only half the marks.",
+          "input_format": "First line: n. Then n lines with an order number and a status code.",
+          "output_format": "n lines `Pesanan <number>: <status>`, then `Selesai: K`.",
+          "constraints": "1 ≤ n ≤ 15; 100 ≤ number ≤ 999; codes 0 to 3",
+          "machine": true
+        },
+        "ar": {
+          "title": "حالة الطلب",
+          "statement": "*مراجعة للقاء 12 — struct و union و typedef.*\n\nمتجر إلكتروني يسجّل حالة كل طلب برمز: 0 = diproses (قيد المعالجة)، 1 = dikirim (أُرسل)، 2 = selesai (اكتمل)، 3 = batal (أُلغي). داخل البرنامج تكون هذه الرموز أوضح إذا كُتبت `enum`:\n\n```\nenum Status { DIPROSES, DIKIRIM, SELESAI, BATAL };\n```\n\nأنشئ هذا التعداد، والبنية `Pesanan` (طلب) بالعضوين `nomor` (الرقم: int) و `status` (من النوع `Status`)، ودالة `string namaStatus(Status s)` تُرجع `diproses` أو `dikirim` أو `selesai` أو `batal`. يُحوَّل الرمز المقروء بكتابة `(Status) kode`.\n\nاقرأ n طلبًا في مصفوفة من البنى. اطبع كل طلب بالشكل `Pesanan <nomor>: <status>` ثم `Selesai: K` حيث K عدد الطلبات المكتملة.\n\nللمدخل\n\n```\n3\n101 1\n102 2\n103 2\n```\n\nيكون المخرج:\n\n```\nPesanan 101: dikirim\nPesanan 102: selesai\nPesanan 103: selesai\nSelesai: 2\n```\n\n**يجب أن يستعمل الكود `struct`**: المخرج الصحيح بلا struct ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. ثم n سطرًا فيها رقم الطلب ورمز الحالة.",
+          "output_format": "n سطرًا `Pesanan <الرقم>: <الحالة>` ثم `Selesai: K`.",
+          "constraints": "1 ≤ n ≤ 15؛ 100 ≤ الرقم ≤ 999؛ الرموز من 0 إلى 3",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {2: 1, 3: 15}.get(i, (r.randint(2, 4) if i % 2 == 0 else r.randint(5, 7)))\nnomor = sorted(r.sample(range(100, 1000), n))\nprint(n)\nfor a in nomor:\n    print(a, 3 if i == 4 else r.randrange(4))\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nenum Status { DIPROSES, DIKIRIM, SELESAI, BATAL };\n\nstruct Pesanan {\n    int nomor;\n    Status status;\n};\n\nstring namaStatus(Status s) {\n    switch (s) {\n        case DIPROSES: return \"diproses\";\n        case DIKIRIM: return \"dikirim\";\n        case SELESAI: return \"selesai\";\n        default: return \"batal\";\n    }\n}\n\nint main() {\n    Pesanan p[15];\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int kode;\n        cin >> p[i].nomor >> kode;\n        p[i].status = (Status) kode;\n    }\n    int selesai = 0;\n    for (int i = 0; i < n; i++) {\n        cout << \"Pesanan \" << p[i].nomor << \": \" << namaStatus(p[i].status) << endl;\n        if (p[i].status == SELESAI) {\n            selesai++;\n        }\n    }\n    cout << \"Selesai: \" << selesai << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "rekening-sederhana",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "CLASS_OBJECT"
+      ],
+      "translations": {
+        "id": {
+          "title": "Rekening Sederhana",
+          "statement": "*Ulangan dari pertemuan 13 — Pengenalan OOP.*\n\nSaldo sebuah rekening tidak boleh diubah sembarangan. Karena itu saldo dibuat `private` dan hanya berubah lewat metode.\n\nTulis kelas `Rekening` dengan atribut `private` `int saldo` dan metode `public`:\n\n- `void atur(int s)` — mengisi saldo awal;\n- `void setor(int x)` — menambah saldo;\n- `bool tarik(int x)` — mengurangi saldo dan mengembalikan `true`; bila x lebih besar daripada saldo, saldo **tidak berubah** dan metode mengembalikan `false`;\n- `int getSaldo() const`.\n\nJalankan n perintah `setor x` atau `tarik x`. Untuk setiap penarikan yang gagal cetak `Gagal`. Di akhir cetak saldonya.\n\nContoh masukan:\n\n```\n1000\n3\nsetor 500\ntarik 2000\ntarik 700\n```\n\nKeluarannya:\n\n```\nGagal\nSaldo: 800\n```\n\n**Kode harus memakai class** (kelas dengan atribut dan metode, lalu objeknya): keluaran yang benar tanpa class hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: saldo awal. Baris kedua: n. Lalu n baris berisi `setor x` atau `tarik x`.",
+          "output_format": "Satu baris `Gagal` untuk tiap penarikan yang gagal, lalu baris terakhir `Saldo: ` diikuti saldo akhir.",
+          "constraints": "0 ≤ saldo awal ≤ 100000; 1 ≤ n ≤ 10; 1 ≤ x ≤ 100000"
+        },
+        "en": {
+          "title": "A Simple Bank Account",
+          "statement": "*Review of meeting 13 — Introduction to OOP.*\n\nThe balance of an account must not be changed carelessly. So the balance is made `private` and changes only through methods.\n\nWrite a class `Rekening` (account) with the `private` attribute `int saldo` (balance) and the `public` methods:\n\n- `void atur(int s)` — sets the starting balance;\n- `void setor(int x)` — deposits x;\n- `bool tarik(int x)` — withdraws x and returns `true`; when x is larger than the balance, the balance **does not change** and the method returns `false`;\n- `int getSaldo() const`.\n\nCarry out n commands `setor x` or `tarik x`. For every failed withdrawal print `Gagal` (failed). At the end print the balance.\n\nSample input:\n\n```\n1000\n3\nsetor 500\ntarik 2000\ntarik 700\n```\n\nIts output:\n\n```\nGagal\nSaldo: 800\n```\n\n**The code must use a class** (a class with attributes and methods, and objects of it): correct output without a class gets only half the marks.",
+          "input_format": "First line: the starting balance. Second line: n. Then n lines holding `setor x` or `tarik x`.",
+          "output_format": "One line `Gagal` for every failed withdrawal, then a last line `Saldo: ` followed by the final balance.",
+          "constraints": "0 ≤ starting balance ≤ 100000; 1 ≤ n ≤ 10; 1 ≤ x ≤ 100000",
+          "machine": true
+        },
+        "ar": {
+          "title": "حساب مصرفي بسيط",
+          "statement": "*مراجعة للقاء 13 — مقدمة في البرمجة الكائنية.*\n\nرصيد الحساب لا يجوز تغييره كيفما اتفق. لذلك يُجعل الرصيد `private` ولا يتغير إلا عبر التوابع.\n\nاكتب الصنف `Rekening` (حساب) وله الخاصية الخاصة `int saldo` (الرصيد) والتوابع العامة:\n\n- `void atur(int s)` — يضع الرصيد الابتدائي؛\n- `void setor(int x)` — يودع x؛\n- `bool tarik(int x)` — يسحب x ويُرجع `true`؛ وإذا كان x أكبر من الرصيد **لا يتغير** الرصيد ويُرجع التابع `false`؛\n- `int getSaldo() const`.\n\nنفّذ n أمرًا من `setor x` أو `tarik x`. اطبع `Gagal` (فشل) لكل سحب فاشل. وفي النهاية اطبع الرصيد.\n\nمثال للمدخل:\n\n```\n1000\n3\nsetor 500\ntarik 2000\ntarik 700\n```\n\nومخرجه:\n\n```\nGagal\nSaldo: 800\n```\n\n**يجب أن يستعمل الكود صنفًا (class)** (صنف له خصائص وتوابع ثم كائنات منه): المخرج الصحيح بلا صنف ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: الرصيد الابتدائي. السطر الثاني: n. ثم n سطرًا فيها `setor x` أو `tarik x`.",
+          "output_format": "سطر `Gagal` لكل سحب فاشل، ثم سطر أخير `Saldo: ` يليه الرصيد النهائي.",
+          "constraints": "0 ≤ الرصيد الابتدائي ≤ 100000؛ 1 ≤ n ≤ 10؛ 1 ≤ x ≤ 100000",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\ns = r.randint(1, 20) * 100\nn = 3 if i < 2 else r.randint(2, 10)\nperintah = [(r.choice(['setor', 'tarik', 'tarik']), r.randint(1, 30) * 100) for _ in range(n)]\nif i == 2:\n    perintah = [('tarik', s), ('tarik', 100), ('setor', 500), ('tarik', 500)]\nif i == 3:\n    perintah = [('setor', r.randint(1, 9) * 100) for _ in range(3)]\nprint(s)\nprint(len(perintah))\nfor p in perintah:\n    print(p[0], p[1])\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nclass Rekening {\nprivate:\n    int saldo;\n\npublic:\n    void atur(int s) {\n        saldo = s;\n    }\n\n    void setor(int x) {\n        saldo += x;\n    }\n\n    bool tarik(int x) {\n        if (x > saldo) {\n            return false;\n        }\n        saldo -= x;\n        return true;\n    }\n\n    int getSaldo() const {\n        return saldo;\n    }\n};\n\nint main() {\n    Rekening rek;\n    int awal, n;\n    cin >> awal >> n;\n    rek.atur(awal);\n    for (int i = 0; i < n; i++) {\n        string perintah;\n        int x;\n        cin >> perintah >> x;\n        if (perintah == \"setor\") {\n            rek.setor(x);\n        } else if (!rek.tarik(x)) {\n            cout << \"Gagal\" << endl;\n        }\n    }\n    cout << \"Saldo: \" << rek.getSaldo() << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "indeks-aman",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "EXCEPTION"
+      ],
+      "translations": {
+        "id": {
+          "title": "Indeks yang Aman",
+          "statement": "*Ulangan dari pertemuan 14 — File Handling dan Exception.*\n\nC++ tidak memeriksa indeks array: `a[k]` dengan k di luar batas diam-diam membaca memori lain. Pemeriksaannya harus ditulis sendiri.\n\nTulis fungsi `int ambil(int a[], int n, int k)` yang mengembalikan `a[k]` kalau 0 ≤ k < n, dan selain itu melempar `out_of_range(\"Indeks di luar batas\")` (dari `<stdexcept>`).\n\nBaca sebuah array berisi n bilangan, lalu q indeks. Untuk tiap indeks k, panggil `ambil` di dalam `try`:\n\n- berhasil → cetak `a[k] = nilai`, misalnya `a[2] = 15`;\n- gagal → cetak `Galat: ` diikuti `e.what()`.\n\n`try` dan `catch` ada **di dalam perulangan**, jadi sesudah sebuah galat program terus mengerjakan indeks berikutnya. Di akhir, cetak `Gagal: ` diikuti banyak indeks yang gagal.\n\nContoh: array `10 20 15`, indeks `2 3 0` →\n\n```\na[2] = 15\nGalat: Indeks di luar batas\na[0] = 10\nGagal: 1\n```\n\n**Soal ini mensyaratkan exception** (`try`, `throw`, `catch`): keluaran yang benar tanpa exception hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama n, baris kedua n bilangan. Baris ketiga q, baris keempat q indeks.",
+          "output_format": "Satu baris untuk tiap indeks, lalu `Gagal: <banyak galat>`.",
+          "constraints": "1 ≤ n ≤ 10; 1 ≤ q ≤ 8; isi array antara −99 dan 99; tiap indeks antara −3 dan n + 2."
+        },
+        "en": {
+          "title": "A Safe Index",
+          "statement": "*Review of meeting 14 — File Handling and Exceptions.*\n\nC++ does not check array indices: `a[k]` with k out of bounds silently reads some other memory. The check has to be written by hand.\n\nWrite a function `int ambil(int a[], int n, int k)` (\"fetch\") that returns `a[k]` when 0 ≤ k < n, and otherwise throws `out_of_range(\"Indeks di luar batas\")` (\"index out of bounds\"; from `<stdexcept>`).\n\nRead an array of n numbers, then q indices. For every index k, call `ambil` inside a `try`:\n\n- success → print `a[k] = value`, for example `a[2] = 15`;\n- failure → print `Galat: ` followed by `e.what()`.\n\nThe `try` and `catch` are **inside the loop**, so after an error the program goes on with the next index. At the end print `Gagal: ` (\"failed\") followed by the number of indices that failed.\n\nExample: the array `10 20 15`, the indices `2 3 0` →\n\n```\na[2] = 15\nGalat: Indeks di luar batas\na[0] = 10\nGagal: 1\n```\n\n**This problem requires exceptions** (`try`, `throw`, `catch`): correct output without exceptions gets only half the marks.",
+          "input_format": "Line one holds n, line two the n numbers. Line three holds q, line four the q indices.",
+          "output_format": "One line per index, then `Gagal: <number of errors>`.",
+          "constraints": "1 ≤ n ≤ 10; 1 ≤ q ≤ 8; array values between −99 and 99; every index between −3 and n + 2.",
+          "machine": true
+        },
+        "ar": {
+          "title": "فهرس آمن",
+          "statement": "*مراجعة للقاء 14 — التعامل مع الملفات والاستثناءات.*\n\nلا تتحقق ++C من فهارس المصفوفات: `a[k]` مع k خارج الحدود تقرأ بصمت ذاكرة أخرى. يجب كتابة التحقق يدويًّا.\n\nاكتب الدالة `int ambil(int a[], int n, int k)` (أي «خذ») التي تُرجع `a[k]` إذا كان 0 ≤ k < n، وإلا ترمي `out_of_range(\"Indeks di luar batas\")` (أي «الفهرس خارج الحدود»؛ من `<stdexcept>`).\n\nاقرأ مصفوفة من n عددًا ثم q فهرسًا. لكل فهرس k استدعِ `ambil` داخل `try`:\n\n- عند النجاح ← اطبع `a[k] = القيمة`، مثل `a[2] = 15`؛\n- عند الفشل ← اطبع `Galat: ` يليها `e.what()`.\n\n`try` و `catch` **داخل الحلقة**، فبعد الخطأ يواصل البرنامج مع الفهرس التالي. في النهاية اطبع `Gagal: ` (أي «فشل») يليه عدد الفهارس التي فشلت.\n\nمثال: المصفوفة `10 20 15` والفهارس `2 3 0` ←\n\n```\na[2] = 15\nGalat: Indeks di luar batas\na[0] = 10\nGagal: 1\n```\n\n**هذه المسألة تشترط الاستثناءات** (`try` و `throw` و `catch`): المخرج الصحيح بلا استثناءات ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول n والسطر الثاني n عددًا. السطر الثالث q والسطر الرابع q فهرسًا.",
+          "output_format": "سطر لكل فهرس ثم `Gagal: <عدد الأخطاء>`.",
+          "constraints": "1 ≤ n ≤ 10؛ 1 ≤ q ≤ 8؛ قيم المصفوفة بين −99 و 99؛ كل فهرس بين −3 و n + 2.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = 4 if i == 0 else 3 if i == 1 else r.randint(1, 10)\nq = 3 if i < 2 else r.randint(1, 8)\nprint(n)\nprint(\" \".join(str(r.randint(-99, 99)) for _ in range(n)))\nprint(q)\nt = [r.randint(-3, n + 2) for _ in range(q)]\nif i == 0:\n    t = [r.randint(0, n - 1), n, r.randint(0, n - 1)]\nif i == 1:\n    t = [-1, r.randint(0, n - 1), n + 1]\nif i == 2:\n    t = [r.randint(0, n - 1) for _ in range(q)]\nprint(\" \".join(map(str, t)))\n",
+      "reference_solution": "#include <iostream>\n#include <stdexcept>\nusing namespace std;\n\nint ambil(int a[], int n, int k) {\n    if (k < 0 || k >= n) {\n        throw out_of_range(\"Indeks di luar batas\");\n    }\n    return a[k];\n}\n\nint main() {\n    int a[10];\n    int n, q;\n    cin >> n;\n    for (int k = 0; k < n; k++) {\n        cin >> a[k];\n    }\n    cin >> q;\n    int gagal = 0;\n    for (int t = 0; t < q; t++) {\n        int k;\n        cin >> k;\n        try {\n            int nilai = ambil(a, n, k);\n            cout << \"a[\" << k << \"] = \" << nilai << endl;\n        } catch (const exception &e) {\n            cout << \"Galat: \" << e.what() << endl;\n            gagal++;\n        }\n    }\n    cout << \"Gagal: \" << gagal << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "sisip-elemen",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Sisipkan Elemen",
+          "statement": "*Ulangan dari pertemuan 9 — Array Satu Dimensi.*\n\nMenyisipkan sebuah bilangan ke tengah array berarti **menggeser** semua elemen sesudahnya satu tempat ke kanan lebih dulu, mulai dari elemen paling belakang, supaya tidak ada yang tertimpa.\n\nBaca array berisi n bilangan, lalu p dan x. Sisipkan x sehingga ia menjadi bilangan ke-p (posisi dihitung dari 1); bilangan yang tadinya di posisi p dan sesudahnya bergeser ke kanan. p = n + 1 berarti x ditaruh di paling belakang. Cetak n + 1 bilangan hasilnya.\n\nKerjakan penyisipan itu di dalam array yang sama.\n\nUntuk masukan `4`, `10 20 30 40`, `2 500`, keluarannya `10 500 20 30 40`.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan bulat. Baris ketiga: p dan x.",
+          "output_format": "Satu baris: n + 1 bilangan setelah penyisipan.",
+          "constraints": "1 ≤ n ≤ 99; 1 ≤ p ≤ n + 1; tiap bilangan antara 1 dan 999."
+        },
+        "en": {
+          "title": "Insert an Element",
+          "statement": "*Review of meeting 9 — One-Dimensional Arrays.*\n\nInserting a number into the middle of an array means first **shifting** all the elements after it one place to the right, starting from the last element, so that nothing is overwritten.\n\nRead an array of n numbers, then p and x. Insert x so that it becomes the p-th number (positions are counted from 1); the numbers that were at position p and after it move to the right. p = n + 1 means x goes to the very end. Print the resulting n + 1 numbers.\n\nDo the insertion inside the same array.\n\nFor the input `4`, `10 20 30 40`, `2 500`, the output is `10 500 20 30 40`.",
+          "input_format": "First line: n. Second line: n integers. Third line: p and x.",
+          "output_format": "One line: the n + 1 numbers after the insertion.",
+          "constraints": "1 ≤ n ≤ 99; 1 ≤ p ≤ n + 1; every number is between 1 and 999.",
+          "machine": true
+        },
+        "ar": {
+          "title": "إدراج عنصر",
+          "statement": "*مراجعة للقاء 9 — المصفوفات أحادية البعد.*\n\nإدراج عدد في وسط مصفوفة يعني **إزاحة** كل العناصر التي بعده خانة واحدة إلى اليمين أولًا، بدءًا من العنصر الأخير، حتى لا يُكتب شيء فوق شيء.\n\nاقرأ مصفوفة من n عددًا ثم p و x. أدرج x ليصير العدد رقم p (تُعدّ المواضع من 1)؛ والأعداد التي كانت في الموضع p وما بعده تنزاح إلى اليمين. p = n + 1 تعني أن x يوضع في آخر المصفوفة. اطبع الأعداد الناتجة وعددها n + 1.\n\nنفّذ الإدراج داخل المصفوفة نفسها.\n\nللمدخل `4` ثم `10 20 30 40` ثم `2 500` يكون المخرج `10 500 20 30 40`.",
+          "input_format": "السطر الأول: n. السطر الثاني: n عددًا صحيحًا. السطر الثالث: p و x.",
+          "output_format": "سطر واحد: الأعداد بعد الإدراج وعددها n + 1.",
+          "constraints": "1 ≤ n ≤ 99؛ 1 ≤ p ≤ n + 1؛ كل عدد بين 1 و 999.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {0: r.randint(4, 5), 1: r.randint(6, 8), 2: 1, 3: 99}.get(i, r.randint(1, 99))\na = [r.randint(1, 99) for _ in range(n)]\np = {4: 1, 5: n + 1}.get(i, r.randint(1, n + 1))\nprint(n)\nprint(*a)\nprint(p, r.randint(100, 999))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    int a[100];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    int p, x;\n    cin >> p >> x;\n    for (int i = n; i >= p; i--) {\n        a[i] = a[i - 1];\n    }\n    a[p - 1] = x;\n    n++;\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << a[i];\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "kali-dua-matriks",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Kali Dua Matriks",
+          "statement": "*Ulangan dari pertemuan 10 — Array Multidimensi.*\n\nMatriks A berukuran n × m dapat dikalikan dengan matriks B berukuran m × p. Hasilnya matriks C berukuran n × p: elemen `c[i][j]` adalah jumlah hasil kali elemen **baris i dari A** dengan elemen **kolom j dari B**:\n\nc[i][j] = a[i][0] × b[0][j] + a[i][1] × b[1][j] + … + a[i][m−1] × b[m−1][j]\n\nTulis fungsi `void kali(int a[][10], int b[][10], int c[][10], int n, int m, int p)` yang mengisi C. Pada parameter array dua dimensi, ukuran kolom (`[10]`) wajib ditulis; ukuran baris boleh dikosongkan.\n\nBaca n, m, p, matriks A, lalu matriks B, dan cetak C.\n\nContoh masukan:\n\n```\n2 3 2\n1 2 3\n4 5 6\n1 0\n0 1\n1 1\n```\n\nKeluarannya:\n\n```\n4 5\n10 11\n```\n\nMisalnya c[0][0] = 1 × 1 + 2 × 0 + 3 × 1 = 4.",
+          "input_format": "Baris pertama: n, m, p. Lalu n baris berisi m bilangan (matriks A), disusul m baris berisi p bilangan (matriks B).",
+          "output_format": "n baris, masing-masing p bilangan dipisah satu spasi: matriks A × B.",
+          "constraints": "1 ≤ n, m, p ≤ 10; tiap elemen antara −9 dan 9"
+        },
+        "en": {
+          "title": "Product of Two Matrices",
+          "statement": "*Review of meeting 10 — Multidimensional Arrays.*\n\nA matrix A of size n × m can be multiplied by a matrix B of size m × p. The result is a matrix C of size n × p: element `c[i][j]` is the sum of the products of the elements of **row i of A** with the elements of **column j of B**:\n\nc[i][j] = a[i][0] × b[0][j] + a[i][1] × b[1][j] + … + a[i][m−1] × b[m−1][j]\n\nWrite a function `void kali(int a[][10], int b[][10], int c[][10], int n, int m, int p)` that fills C. In a two-dimensional array parameter the column size (`[10]`) must be written; the row size may be left empty.\n\nRead n, m, p, matrix A, then matrix B, and print C.\n\nExample input:\n\n```\n2 3 2\n1 2 3\n4 5 6\n1 0\n0 1\n1 1\n```\n\nIts output:\n\n```\n4 5\n10 11\n```\n\nFor instance c[0][0] = 1 × 1 + 2 × 0 + 3 × 1 = 4.",
+          "input_format": "First line: n, m, p. Then n lines of m numbers (matrix A), followed by m lines of p numbers (matrix B).",
+          "output_format": "n lines, each with p numbers separated by single spaces: the matrix A × B.",
+          "constraints": "1 ≤ n, m, p ≤ 10; each element is between −9 and 9",
+          "machine": true
+        },
+        "ar": {
+          "title": "ضرب مصفوفتين",
+          "statement": "*مراجعة للقاء 10 — المصفوفات متعددة الأبعاد.*\n\nيمكن ضرب مصفوفة A حجمها n × m في مصفوفة B حجمها m × p. الناتج مصفوفة C حجمها n × p: العنصر `c[i][j]` هو مجموع حواصل ضرب عناصر **الصف i من A** في عناصر **العمود j من B**:\n\nc[i][j] = a[i][0] × b[0][j] + a[i][1] × b[1][j] + … + a[i][m−1] × b[m−1][j]\n\nاكتب دالة `void kali(int a[][10], int b[][10], int c[][10], int n, int m, int p)` تملأ C. في وسيط المصفوفة ثنائية الأبعاد يجب كتابة حجم الأعمدة (`[10]`)، ويجوز ترك حجم الصفوف فارغًا.\n\nاقرأ n و m و p ثم المصفوفة A ثم المصفوفة B واطبع C.\n\nمثال على المدخل:\n\n```\n2 3 2\n1 2 3\n4 5 6\n1 0\n0 1\n1 1\n```\n\nمخرجه:\n\n```\n4 5\n10 11\n```\n\nمثلًا c[0][0] = 1 × 1 + 2 × 0 + 3 × 1 = 4.",
+          "input_format": "السطر الأول: n و m و p. ثم n سطرًا في كل منها m عددًا (المصفوفة A)، تليها m سطرًا في كل منها p عددًا (المصفوفة B).",
+          "output_format": "n سطرًا في كل منها p عددًا تفصل بينها مسافة واحدة: المصفوفة A × B.",
+          "constraints": "1 ≤ n, m, p ≤ 10؛ كل عنصر بين −9 و 9",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m, p = 2 + i, r.randint(2, 3), r.randint(2, 3)\nelif i == 2:\n    n, m, p = 1, 1, 1\nelif i == 3:\n    n, m, p = 10, 10, 10\nelse:\n    n, m, p = r.randint(1, 10), r.randint(1, 10), r.randint(1, 10)\nprint(n, m, p)\ncetak(mat(n, m, -9, 9))\ncetak(mat(m, p, -9, 9))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nvoid kali(int a[][10], int b[][10], int c[][10], int n, int m, int p) {\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < p; j++) {\n            c[i][j] = 0;\n            for (int k = 0; k < m; k++) {\n                c[i][j] += a[i][k] * b[k][j];\n            }\n        }\n    }\n}\n\nint main() {\n    int n, m, p;\n    int a[10][10], b[10][10], c[10][10];\n    cin >> n >> m >> p;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < p; j++) {\n            cin >> b[i][j];\n        }\n    }\n    kali(a, b, c, n, m, p);\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < p; j++) {\n            if (j > 0) {\n                cout << \" \";\n            }\n            cout << c[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "array-tumbuh",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Array yang Tumbuh",
+          "statement": "*Ulangan dari pertemuan 11 — Pointer dan Memori Dinamis.*\n\nBanyaknya data kali ini **tidak diketahui di awal**: bilangan dibaca terus sampai muncul 0 (angka 0 itu sendiri bukan data). Array dinamis tidak bisa diperbesar, tetapi bisa **diganti** dengan yang lebih besar.\n\nAturannya tepat begini:\n\n- mula-mula buat array dinamis berkapasitas 2;\n- setiap kali sebuah bilangan akan disimpan padahal array sudah penuh (banyak isi = kapasitas): buat array baru berkapasitas **dua kali** yang lama, salin semua isi, `delete[]` array lama, lalu cetak `kapasitas K` dengan K kapasitas yang baru;\n- baru kemudian simpan bilangan itu.\n\nSetelah 0 terbaca, cetak `banyak N`, lalu semua bilangan dalam satu baris sesuai urutan masuknya.\n\nUntuk masukan `5 3 8 1 9 0` keluarannya:\n\n```\nkapasitas 4\nkapasitas 8\nbanyak 5\n5 3 8 1 9\n```\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Satu baris: bilangan-bilangan bukan nol, diakhiri 0.",
+          "output_format": "Satu baris `kapasitas K` untuk tiap pembesaran, lalu `banyak N`, lalu N bilangan itu.",
+          "constraints": "Ada 1 sampai 40 bilangan sebelum 0; tiap bilangan antara −99 dan 99"
+        },
+        "en": {
+          "title": "A Growing Array",
+          "statement": "*Review of meeting 11 — Pointers and Dynamic Memory.*\n\nThis time the amount of data is **not known in advance**: numbers are read until a 0 appears (the 0 itself is not data). A dynamic array cannot be enlarged, but it can be **replaced** by a bigger one.\n\nThe rule is exactly this:\n\n- start with a dynamic array of capacity 2;\n- whenever a number is about to be stored while the array is full (number of items = capacity): create a new array with **twice** the old capacity, copy all items, `delete[]` the old array, then print `kapasitas K` (capacity) where K is the new capacity;\n- only then store the number.\n\nAfter the 0 has been read, print `banyak N` (count), then all numbers on one line in the order they came in.\n\nFor the input `5 3 8 1 9 0` the output is:\n\n```\nkapasitas 4\nkapasitas 8\nbanyak 5\n5 3 8 1 9\n```\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "One line: non-zero numbers, ended by 0.",
+          "output_format": "One line `kapasitas K` for each growth, then `banyak N`, then the N numbers.",
+          "constraints": "There are 1 to 40 numbers before the 0; each number is between −99 and 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "مصفوفة تكبر",
+          "statement": "*مراجعة للقاء 11 — المؤشرات والذاكرة الديناميكية.*\n\nعدد البيانات هذه المرة **غير معروف مسبقًا**: تُقرأ الأعداد حتى يظهر 0 (والصفر نفسه ليس من البيانات). المصفوفة الديناميكية لا يمكن تكبيرها، لكن يمكن **استبدالها** بأكبر منها.\n\nالقاعدة بالضبط:\n\n- ابدأ بمصفوفة ديناميكية سعتها 2؛\n- كلما أُريد تخزين عدد والمصفوفة ممتلئة (عدد العناصر = السعة): أنشئ مصفوفة جديدة سعتها **ضعف** القديمة، وانسخ كل العناصر، ونفّذ `delete[]` للقديمة، ثم اطبع `kapasitas K` (السعة) حيث K السعة الجديدة؛\n- وبعد ذلك فقط خزّن العدد.\n\nبعد قراءة 0 اطبع `banyak N` (العدد) ثم كل الأعداد في سطر واحد بترتيب دخولها.\n\nللمدخل `5 3 8 1 9 0` يكون المخرج:\n\n```\nkapasitas 4\nkapasitas 8\nbanyak 5\n5 3 8 1 9\n```\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "سطر واحد: أعداد غير صفرية تنتهي بـ 0.",
+          "output_format": "سطر `kapasitas K` لكل تكبير، ثم `banyak N`، ثم الأعداد N.",
+          "constraints": "يوجد من 1 إلى 40 عددًا قبل 0؛ كل عدد بين −99 و 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {2: 1, 3: 2, 4: 3, 5: 40, 6: 16, 7: 17}.get(i, (r.randint(4, 7) if i % 2 == 0 else r.randint(8, 12)))\nprint(*[r.choice([-1, 1]) * r.randint(1, 99) for _ in range(n)], 0)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int kapasitas = 2;\n    int banyak = 0;\n    int *a = new int[kapasitas];\n    int x;\n    cin >> x;\n    while (x != 0) {\n        if (banyak == kapasitas) {\n            int *baru = new int[kapasitas * 2];\n            for (int i = 0; i < banyak; i++) {\n                baru[i] = a[i];\n            }\n            delete[] a;\n            a = baru;\n            kapasitas = kapasitas * 2;\n            cout << \"kapasitas \" << kapasitas << endl;\n        }\n        a[banyak] = x;\n        banyak++;\n        cin >> x;\n    }\n    cout << \"banyak \" << banyak << endl;\n    for (int i = 0; i < banyak; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << a[i];\n    }\n    cout << endl;\n    delete[] a;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "urut-harga",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "STRUCT"
+      ],
+      "translations": {
+        "id": {
+          "title": "Urut Harga",
+          "statement": "*Ulangan dari pertemuan 12 — Struct, Union, Typedef.*\n\nBuat struct `Barang` dengan anggota `nama` (string, satu kata) dan `harga` (int). Baca n barang ke dalam array of struct, urutkan dari yang **termurah** sampai yang termahal, lalu cetak.\n\nTulis pengurutannya sendiri (misalnya *selection sort* atau *bubble sort*). Yang dibandingkan hanya `harga`, tetapi yang ditukar adalah **struct-nya utuh**, supaya nama tetap ikut harganya: `Barang sementara = b[i]; b[i] = b[j]; b[j] = sementara;`. Semua harga berbeda.\n\nUntuk masukan\n\n```\n4\ntas 85000\npensil 2500\nbuku 12000\nlem 7000\n```\n\nkeluarannya:\n\n```\npensil 2500\nlem 7000\nbuku 12000\ntas 85000\n```\n\n**Kode harus memakai `struct`**: keluaran yang benar tanpa struct hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Lalu n baris berisi nama dan harga.",
+          "output_format": "n baris: nama dan harga, dari yang termurah.",
+          "constraints": "1 ≤ n ≤ 16; 500 ≤ harga ≤ 100000; semua harga berbeda"
+        },
+        "en": {
+          "title": "Sort by Price",
+          "statement": "*Review of meeting 12 — Struct, Union, Typedef.*\n\nCreate a struct `Barang` (item) with the members `nama` (name: a string, one word) and `harga` (price: int). Read n items into an array of structs, sort them from the **cheapest** to the most expensive, then print them.\n\nWrite the sorting yourself (for example selection sort or bubble sort). Only `harga` is compared, but what is swapped is the **whole struct**, so that a name stays with its price: `Barang sementara = b[i]; b[i] = b[j]; b[j] = sementara;`. All prices are different.\n\nFor the input\n\n```\n4\ntas 85000\npensil 2500\nbuku 12000\nlem 7000\n```\n\nthe output is:\n\n```\npensil 2500\nlem 7000\nbuku 12000\ntas 85000\n```\n\n**The code must use a `struct`**: correct output without a struct gets only half the marks.",
+          "input_format": "First line: n. Then n lines with a name and a price.",
+          "output_format": "n lines: name and price, cheapest first.",
+          "constraints": "1 ≤ n ≤ 16; 500 ≤ price ≤ 100000; all prices are different",
+          "machine": true
+        },
+        "ar": {
+          "title": "الترتيب بحسب السعر",
+          "statement": "*مراجعة للقاء 12 — struct و union و typedef.*\n\nأنشئ البنية `Barang` (سلعة) بالعضوين `nama` (الاسم: نص من كلمة واحدة) و `harga` (السعر: int). اقرأ n سلعة في مصفوفة من البنى، ورتّبها من **الأرخص** إلى الأغلى، ثم اطبعها.\n\nاكتب الترتيب بنفسك (مثلًا الترتيب بالاختيار أو الترتيب الفقاعي). تُقارَن `harga` فقط، لكن الذي يُبدَّل هو **البنية كاملة** ليبقى الاسم مع سعره: `Barang sementara = b[i]; b[i] = b[j]; b[j] = sementara;`. كل الأسعار مختلفة.\n\nللمدخل\n\n```\n4\ntas 85000\npensil 2500\nbuku 12000\nlem 7000\n```\n\nيكون المخرج:\n\n```\npensil 2500\nlem 7000\nbuku 12000\ntas 85000\n```\n\n**يجب أن يستعمل الكود `struct`**: المخرج الصحيح بلا struct ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. ثم n سطرًا فيها اسم وسعر.",
+          "output_format": "n سطرًا: الاسم والسعر، من الأرخص.",
+          "constraints": "1 ≤ n ≤ 16؛ 500 ≤ السعر ≤ 100000؛ كل الأسعار مختلفة",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nBARANG = ['pensil', 'buku', 'penggaris', 'tas', 'spidol', 'kertas', 'map', 'lem', 'gunting', 'stapler', 'kalkulator', 'tinta', 'amplop', 'penghapus', 'jangka', 'busur']\nn = {2: 1, 3: 16}.get(i, (r.randint(3, 4) if i % 2 == 0 else r.randint(5, 7)))\nnama = r.sample(BARANG, n)\nharga = [h * 500 for h in r.sample(range(1, 201), n)]\nif i == 4:\n    harga.sort()\nif i == 5:\n    harga.sort(reverse=True)\nprint(n)\nfor a, h in zip(nama, harga):\n    print(a, h)\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Barang {\n    string nama;\n    int harga;\n};\n\nint main() {\n    Barang b[16];\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> b[i].nama >> b[i].harga;\n    }\n    for (int i = 0; i < n - 1; i++) {\n        int kecil = i;\n        for (int j = i + 1; j < n; j++) {\n            if (b[j].harga < b[kecil].harga) {\n                kecil = j;\n            }\n        }\n        Barang sementara = b[i];\n        b[i] = b[kecil];\n        b[kecil] = sementara;\n    }\n    for (int i = 0; i < n; i++) {\n        cout << b[i].nama << \" \" << b[i].harga << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "tangki-bensin",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "CLASS_OBJECT"
+      ],
+      "translations": {
+        "id": {
+          "title": "Tangki Bensin",
+          "statement": "*Ulangan dari pertemuan 13 — Pengenalan OOP.*\n\nSebuah mobil menghabiskan **1 liter bensin tiap 10 km**. Tangkinya punya kapasitas tertentu.\n\nTulis kelas `Mobil` dengan atribut `private` `kapasitas` dan `bensin` (keduanya dalam liter), serta metode `public`:\n\n- `void atur(int k, int b)` — mengisi kapasitas dan bensin awal;\n- `int isiBensin(int liter)` — mengisi tangki, tetapi tidak melebihi kapasitas; mengembalikan banyak liter yang **benar-benar masuk**;\n- `bool jalan(int km)` — bila bensin cukup untuk jarak itu, bensin berkurang dan metode mengembalikan `true`; bila tidak cukup, mobil tidak berangkat sama sekali, bensin tidak berubah, dan metode mengembalikan `false`;\n- `int getBensin() const`.\n\nJalankan n perintah. Untuk `isi x` cetak `Masuk <y> liter` (y = yang benar-benar masuk). Untuk `jalan k` cetak `Jalan <k> km` atau `Bensin kurang`. Di akhir cetak sisa bensin dan total jarak yang ditempuh; total jarak dihitung oleh program di `main`.\n\nContoh masukan:\n\n```\n40 10\n4\njalan 150\nisi 50\njalan 150\njalan 300\n```\n\nKeluarannya:\n\n```\nBensin kurang\nMasuk 30 liter\nJalan 150 km\nBensin kurang\nSisa: 25 liter\nJarak: 150 km\n```\n\n**Kode harus memakai class** (kelas dengan atribut dan metode, lalu objeknya): keluaran yang benar tanpa class hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: kapasitas tangki dan bensin awal. Baris kedua: n. Lalu n baris berisi `isi x` (x liter) atau `jalan k` (k km).",
+          "output_format": "Satu baris untuk tiap perintah, lalu `Sisa: <bensin> liter` dan `Jarak: <total> km`.",
+          "constraints": "10 ≤ kapasitas ≤ 100; 0 ≤ bensin awal ≤ kapasitas; 1 ≤ n ≤ 12; 1 ≤ x ≤ 100; k kelipatan 10, 10 ≤ k ≤ 1000."
+        },
+        "en": {
+          "title": "Fuel Tank",
+          "statement": "*Review of meeting 13 — Introduction to OOP.*\n\nA car uses **1 litre of fuel per 10 km**. Its tank has a certain capacity.\n\nWrite a class `Mobil` (car) with the `private` attributes `kapasitas` (capacity) and `bensin` (fuel), both in litres, and the `public` methods:\n\n- `void atur(int k, int b)` — sets the capacity and the starting fuel;\n- `int isiBensin(int liter)` — fills the tank, but never beyond its capacity; returns how many litres **actually went in**;\n- `bool jalan(int km)` — when there is enough fuel for that distance, the fuel decreases and the method returns `true`; when there is not, the car does not leave at all, the fuel is unchanged, and the method returns `false`;\n- `int getBensin() const`.\n\nCarry out n commands. For `isi x` (fill) print `Masuk <y> liter` (y = what actually went in). For `jalan k` (drive) print `Jalan <k> km` or `Bensin kurang` (not enough fuel). At the end print the remaining fuel (`Sisa`) and the total distance driven (`Jarak`); the total distance is counted by the program in `main`.\n\nSample input:\n\n```\n40 10\n4\njalan 150\nisi 50\njalan 150\njalan 300\n```\n\nIts output:\n\n```\nBensin kurang\nMasuk 30 liter\nJalan 150 km\nBensin kurang\nSisa: 25 liter\nJarak: 150 km\n```\n\n**The code must use a class** (a class with attributes and methods, and objects of it): correct output without a class gets only half the marks.",
+          "input_format": "First line: the tank capacity and the starting fuel. Second line: n. Then n lines holding `isi x` (x litres) or `jalan k` (k km).",
+          "output_format": "One line per command, then `Sisa: <fuel> liter` and `Jarak: <total> km`.",
+          "constraints": "10 ≤ capacity ≤ 100; 0 ≤ starting fuel ≤ capacity; 1 ≤ n ≤ 12; 1 ≤ x ≤ 100; k is a multiple of 10, 10 ≤ k ≤ 1000.",
+          "machine": true
+        },
+        "ar": {
+          "title": "خزان الوقود",
+          "statement": "*مراجعة للقاء 13 — مقدمة في البرمجة الكائنية.*\n\nتستهلك سيارة **لترًا واحدًا من الوقود لكل 10 كم**. ولخزانها سعة محددة.\n\nاكتب الصنف `Mobil` (سيارة) وله الخاصيتان الخاصتان `kapasitas` (السعة) و `bensin` (الوقود) باللتر، والتوابع العامة:\n\n- `void atur(int k, int b)` — يضع السعة والوقود الابتدائي؛\n- `int isiBensin(int liter)` — يملأ الخزان دون تجاوز سعته؛ ويُرجع عدد اللترات التي **دخلت فعلًا**؛\n- `bool jalan(int km)` — إذا كفى الوقود لتلك المسافة نقص الوقود وأرجع التابع `true`؛ وإن لم يكفِ لم تتحرك السيارة إطلاقًا وبقي الوقود كما هو وأرجع التابع `false`؛\n- `int getBensin() const`.\n\nنفّذ n أمرًا. للأمر `isi x` (تعبئة) اطبع `Masuk <y> liter` (y = ما دخل فعلًا). وللأمر `jalan k` (سير) اطبع `Jalan <k> km` أو `Bensin kurang` (الوقود لا يكفي). وفي النهاية اطبع الوقود المتبقي (`Sisa`) ومجموع المسافة المقطوعة (`Jarak`)؛ ومجموع المسافة يحسبه البرنامج في `main`.\n\nمثال للمدخل:\n\n```\n40 10\n4\njalan 150\nisi 50\njalan 150\njalan 300\n```\n\nومخرجه:\n\n```\nBensin kurang\nMasuk 30 liter\nJalan 150 km\nBensin kurang\nSisa: 25 liter\nJarak: 150 km\n```\n\n**يجب أن يستعمل الكود صنفًا (class)** (صنف له خصائص وتوابع ثم كائنات منه): المخرج الصحيح بلا صنف ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: سعة الخزان والوقود الابتدائي. السطر الثاني: n. ثم n سطرًا فيها `isi x` (x لترًا) أو `jalan k` (k كم).",
+          "output_format": "سطر لكل أمر، ثم `Sisa: <الوقود> liter` و `Jarak: <المجموع> km`.",
+          "constraints": "10 ≤ السعة ≤ 100؛ 0 ≤ الوقود الابتدائي ≤ السعة؛ 1 ≤ n ≤ 12؛ 1 ≤ x ≤ 100؛ k من مضاعفات 10، 10 ≤ k ≤ 1000.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nkap = r.randint(3, 8) * 10\nn = 4 if i < 2 else r.randint(3, 12)\nperintah = [('isi', r.randint(1, 40)) if r.randint(0, 2) == 0 else ('jalan', r.randint(1, 30) * 10) for _ in range(n)]\nif i == 2:\n    perintah = [('isi', 100), ('isi', 5), ('jalan', kap * 10), ('jalan', 10)]\nprint(kap, r.randint(0, kap))\nprint(len(perintah))\nfor p in perintah:\n    print(p[0], p[1])\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nclass Mobil {\nprivate:\n    int kapasitas;\n    int bensin;\n\npublic:\n    void atur(int k, int b) {\n        kapasitas = k;\n        bensin = b;\n    }\n\n    int isiBensin(int liter) {\n        int masuk = liter;\n        if (bensin + masuk > kapasitas) {\n            masuk = kapasitas - bensin;\n        }\n        bensin += masuk;\n        return masuk;\n    }\n\n    bool jalan(int km) {\n        int perlu = km / 10;\n        if (perlu > bensin) {\n            return false;\n        }\n        bensin -= perlu;\n        return true;\n    }\n\n    int getBensin() const {\n        return bensin;\n    }\n};\n\nint main() {\n    Mobil mobil;\n    int k, b, n;\n    cin >> k >> b >> n;\n    mobil.atur(k, b);\n    int jarak = 0;\n    for (int i = 0; i < n; i++) {\n        string perintah;\n        int x;\n        cin >> perintah >> x;\n        if (perintah == \"isi\") {\n            cout << \"Masuk \" << mobil.isiBensin(x) << \" liter\" << endl;\n        } else if (mobil.jalan(x)) {\n            jarak += x;\n            cout << \"Jalan \" << x << \" km\" << endl;\n        } else {\n            cout << \"Bensin kurang\" << endl;\n        }\n    }\n    cout << \"Sisa: \" << mobil.getBensin() << \" liter\" << endl;\n    cout << \"Jarak: \" << jarak << \" km\" << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "lulus-dan-gagal",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "FILE_IO"
+      ],
+      "translations": {
+        "id": {
+          "title": "Lulus dan Tidak Lulus",
+          "statement": "*Ulangan dari pertemuan 14 — File Handling dan Exception.*\n\nBaca n catatan `nama nilai` dan tulis ke `semua.txt`.\n\nLalu baca `semua.txt` dan **pisahkan** isinya ke dua berkas: catatan dengan nilai 60 atau lebih disalin ke `lulus.txt`, sisanya ke `gagal.txt`. Urutan catatan tidak berubah. Kedua berkas itu dibuka dengan mode biasa, jadi isi lamanya (kalau ada) terhapus — juga kalau tidak ada catatan yang masuk ke sana.\n\nTerakhir, cetak `Lulus: ` diikuti banyak catatan di `lulus.txt`, lalu isi `lulus.txt`; kemudian `Tidak lulus: ` diikuti banyak catatan di `gagal.txt`, lalu isi `gagal.txt`. Isi berkas dicetak dengan membacanya kembali; fungsi seperti `void cetakBerkas(string namaBerkas)` bisa dipakai untuk keduanya (`ifstream baca(namaBerkas.c_str());`).\n\nContoh: catatan `ani 80`, `budi 45`, `citra 60` →\n\n```\nLulus: 2\nani 80\ncitra 60\nTidak lulus: 1\nbudi 45\n```\n\n**Soal ini mensyaratkan berkas** (`ofstream`, `ifstream` atau `fstream`): keluaran yang benar tanpa menulis dan membaca berkas hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama n. Lalu n baris `nama nilai`.",
+          "output_format": "`Lulus: <banyak>`, isi `lulus.txt`, `Tidak lulus: <banyak>`, isi `gagal.txt`.",
+          "constraints": "1 ≤ n ≤ 12; 0 ≤ nilai ≤ 100; nama satu kata."
+        },
+        "en": {
+          "title": "Passed and Failed",
+          "statement": "*Review of meeting 14 — File Handling and Exceptions.*\n\nRead n records `nama nilai` (name, mark) and write them to `semua.txt` (\"all\").\n\nThen read `semua.txt` and **split** its contents into two files: records with a mark of 60 or more are copied to `lulus.txt` (\"passed\"), the rest to `gagal.txt` (\"failed\"). The order of the records does not change. Both files are opened in the ordinary mode, so their old contents (if any) are erased — also when no record goes there.\n\nFinally print `Lulus: ` followed by the number of records in `lulus.txt`, then the contents of `lulus.txt`; then `Tidak lulus: ` (\"not passed\") followed by the number of records in `gagal.txt`, then the contents of `gagal.txt`. The contents are printed by reading the files back; a function such as `void cetakBerkas(string namaBerkas)` (\"print file\") can serve both (`ifstream baca(namaBerkas.c_str());`).\n\nExample: the records `ani 80`, `budi 45`, `citra 60` →\n\n```\nLulus: 2\nani 80\ncitra 60\nTidak lulus: 1\nbudi 45\n```\n\n**This problem requires files** (`ofstream`, `ifstream` or `fstream`): correct output without writing and reading a file gets only half the marks.",
+          "input_format": "The first line holds n. Then n lines `nama nilai`.",
+          "output_format": "`Lulus: <count>`, the contents of `lulus.txt`, `Tidak lulus: <count>`, the contents of `gagal.txt`.",
+          "constraints": "1 ≤ n ≤ 12; 0 ≤ mark ≤ 100; a name is one word.",
+          "machine": true
+        },
+        "ar": {
+          "title": "ناجحون وراسبون",
+          "statement": "*مراجعة للقاء 14 — التعامل مع الملفات والاستثناءات.*\n\nاقرأ n سجلًّا `nama nilai` (الاسم، الدرجة) واكتبها في `semua.txt` (أي «الكل»).\n\nثم اقرأ `semua.txt` و**وزّع** محتواه على ملفين: السجلات التي درجتها 60 أو أكثر تُنسخ إلى `lulus.txt` (أي «ناجح») والباقي إلى `gagal.txt` (أي «راسب»). ترتيب السجلات لا يتغير. يُفتح الملفان بالوضع العادي فيُمحى محتواهما القديم (إن وُجد) — حتى إن لم يدخل إليهما أي سجل.\n\nأخيرًا اطبع `Lulus: ` يليه عدد سجلات `lulus.txt` ثم محتوى `lulus.txt`؛ ثم `Tidak lulus: ` (أي «لم ينجح») يليه عدد سجلات `gagal.txt` ثم محتوى `gagal.txt`. يُطبع المحتوى بقراءة الملفين من جديد؛ ودالة مثل `void cetakBerkas(string namaBerkas)` (أي «اطبع الملف») تصلح لكليهما (`ifstream baca(namaBerkas.c_str());`).\n\nمثال: السجلات `ani 80` و `budi 45` و `citra 60` ←\n\n```\nLulus: 2\nani 80\ncitra 60\nTidak lulus: 1\nbudi 45\n```\n\n**هذه المسألة تشترط الملفات** (`ofstream` أو `ifstream` أو `fstream`): المخرج الصحيح بلا كتابة ملف وقراءته ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول n. ثم n سطرًا `nama nilai`.",
+          "output_format": "`Lulus: <العدد>` ثم محتوى `lulus.txt` ثم `Tidak lulus: <العدد>` ثم محتوى `gagal.txt`.",
+          "constraints": "1 ≤ n ≤ 12؛ 0 ≤ الدرجة ≤ 100؛ الاسم كلمة واحدة.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nnama = [\"ani\", \"budi\", \"citra\", \"dedi\", \"eka\", \"fajar\", \"gita\", \"hadi\", \"indah\", \"joko\", \"kiki\", \"lina\", \"made\", \"nanda\", \"oki\", \"putri\"]\nn = 3 if i == 0 else 4 if i == 1 else r.randint(1, 12)\norang = r.sample(nama, n)\nnilai = [r.randint(20, 100) for _ in range(n)]\nif i == 2:\n    nilai = [r.randint(60, 100) for _ in range(n)]\nif i == 3:\n    nilai = [r.randint(0, 59) for _ in range(n)]\nif i == 4:\n    nilai[0] = 60\n    nilai[-1] = 59\nprint(n)\nfor a, b in zip(orang, nilai):\n    print(a, b)\n",
+      "reference_solution": "#include <iostream>\n#include <fstream>\n#include <string>\nusing namespace std;\n\nvoid cetakBerkas(string namaBerkas) {\n    ifstream baca(namaBerkas.c_str());\n    string nama;\n    int nilai;\n    while (baca >> nama >> nilai) {\n        cout << nama << \" \" << nilai << endl;\n    }\n    baca.close();\n}\n\nint main() {\n    int n;\n    cin >> n;\n    ofstream tulis(\"semua.txt\");\n    for (int k = 0; k < n; k++) {\n        string nama;\n        int nilai;\n        cin >> nama >> nilai;\n        tulis << nama << \" \" << nilai << endl;\n    }\n    tulis.close();\n\n    ifstream semua(\"semua.txt\");\n    ofstream lulus(\"lulus.txt\");\n    ofstream gagal(\"gagal.txt\");\n    string nama;\n    int nilai;\n    int banyakLulus = 0;\n    int banyakGagal = 0;\n    while (semua >> nama >> nilai) {\n        if (nilai >= 60) {\n            lulus << nama << \" \" << nilai << endl;\n            banyakLulus++;\n        } else {\n            gagal << nama << \" \" << nilai << endl;\n            banyakGagal++;\n        }\n    }\n    semua.close();\n    lulus.close();\n    gagal.close();\n\n    cout << \"Lulus: \" << banyakLulus << endl;\n    cetakBerkas(\"lulus.txt\");\n    cout << \"Tidak lulus: \" << banyakGagal << endl;\n    cetakBerkas(\"gagal.txt\");\n    return 0;\n}\n"
+    },
+    {
+      "slug": "gabung-terurut",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Gabung Dua Array Terurut",
+          "statement": "*Ulangan dari pertemuan 9 — Array Satu Dimensi.*\n\nDua array, a dan b, masing-masing **sudah terurut** dari kecil ke besar. Gabungkan keduanya menjadi satu array c yang juga terurut, lalu cetak c.\n\nTidak perlu mengurutkan lagi. Pegang satu penunjuk di depan a dan satu di depan b. Bandingkan dua elemen yang ditunjuk, salin yang lebih kecil ke c, dan majukan penunjuknya. Kalau salah satu array sudah habis, salin sisa array yang lain.\n\nUntuk masukan `3`, `1 4 9`, `4`, `2 3 9 10`, keluarannya `1 2 3 4 9 9 10`.",
+          "input_format": "Baris pertama: n. Baris kedua: n bilangan isi a, terurut naik. Baris ketiga: m. Baris keempat: m bilangan isi b, terurut naik.",
+          "output_format": "Satu baris: n + m bilangan, terurut naik.",
+          "constraints": "1 ≤ n, m ≤ 100; tiap bilangan antara 1 dan 99; bilangan yang sama boleh muncul berulang."
+        },
+        "en": {
+          "title": "Merge Two Sorted Arrays",
+          "statement": "*Review of meeting 9 — One-Dimensional Arrays.*\n\nTwo arrays, a and b, are each **already sorted** in increasing order. Merge them into one array c that is sorted too, then print c.\n\nThere is no need to sort again. Keep one marker at the front of a and one at the front of b. Compare the two elements they point at, copy the smaller one into c, and advance its marker. When one array is used up, copy the rest of the other.\n\nFor the input `3`, `1 4 9`, `4`, `2 3 9 10`, the output is `1 2 3 4 9 9 10`.",
+          "input_format": "First line: n. Second line: the n numbers of a, in increasing order. Third line: m. Fourth line: the m numbers of b, in increasing order.",
+          "output_format": "One line: n + m numbers in increasing order.",
+          "constraints": "1 ≤ n, m ≤ 100; every number is between 1 and 99; equal numbers may occur repeatedly.",
+          "machine": true
+        },
+        "ar": {
+          "title": "دمج مصفوفتين مرتبتين",
+          "statement": "*مراجعة للقاء 9 — المصفوفات أحادية البعد.*\n\nمصفوفتان a و b، كل منهما **مرتبة أصلًا** تصاعديًا. ادمجهما في مصفوفة واحدة c مرتبة أيضًا ثم اطبع c.\n\nلا حاجة إلى ترتيب جديد. ضع مؤشرًا عند بداية a ومؤشرًا عند بداية b. قارن العنصرين المشار إليهما وانسخ الأصغر إلى c وقدّم مؤشره. إذا انتهت إحدى المصفوفتين فانسخ ما بقي من الأخرى.\n\nللمدخل `3` ثم `1 4 9` ثم `4` ثم `2 3 9 10` يكون المخرج `1 2 3 4 9 9 10`.",
+          "input_format": "السطر الأول: n. السطر الثاني: أعداد a وعددها n مرتبة تصاعديًا. السطر الثالث: m. السطر الرابع: أعداد b وعددها m مرتبة تصاعديًا.",
+          "output_format": "سطر واحد: n + m عددًا مرتبة تصاعديًا.",
+          "constraints": "1 ≤ n, m ≤ 100؛ كل عدد بين 1 و 99؛ وقد يتكرر العدد نفسه.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = {0: r.randint(4, 5), 1: r.randint(6, 8), 2: 1, 3: 100}.get(i, r.randint(1, 100))\na = [r.randint(1, 99) for _ in range(n)]\nm = r.randint(3, 5) if i < 2 else r.randint(1, 100)\nb = [r.randint(1, 99) for _ in range(m)]\nif i == 4:\n    a = [r.randint(1, 40) for _ in range(n)]\n    b = [r.randint(50, 99) for _ in range(m)]\nif i == 5:\n    b = [r.randint(1, 20) for _ in range(m)]\n    a = [r.randint(30, 99) for _ in range(n)]\nif i == 6:\n    a = [7] * n\n    b = [7] * m\na.sort()\nb.sort()\nprint(n)\nprint(*a)\nprint(m)\nprint(*b)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[100], b[100], c[200];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    cin >> m;\n    for (int i = 0; i < m; i++) {\n        cin >> b[i];\n    }\n    int i = 0, j = 0, k = 0;\n    while (i < n && j < m) {\n        if (a[i] <= b[j]) {\n            c[k] = a[i];\n            i++;\n        } else {\n            c[k] = b[j];\n            j++;\n        }\n        k++;\n    }\n    while (i < n) {\n        c[k] = a[i];\n        i++;\n        k++;\n    }\n    while (j < m) {\n        c[k] = b[j];\n        j++;\n        k++;\n    }\n    for (int p = 0; p < k; p++) {\n        if (p > 0) {\n            cout << \" \";\n        }\n        cout << c[p];\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "urutan-spiral",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Urutan Spiral",
+          "statement": "*Ulangan dari pertemuan 10 — Array Multidimensi.*\n\nCetak semua elemen matriks n × m dalam **urutan spiral searah jarum jam**: mulai dari sudut kiri atas ke kanan sepanjang baris teratas, turun sepanjang kolom paling kanan, ke kiri sepanjang baris terbawah, naik sepanjang kolom paling kiri, lalu masuk ke lapisan berikutnya, sampai semua elemen tercetak tepat satu kali.\n\nPetunjuk: simpan empat batas (atas, bawah, kiri, kanan) dan geser satu batas ke dalam setiap kali satu sisi selesai dicetak. Periksa matriks yang hanya punya satu baris atau satu kolom.\n\nContoh masukan:\n\n```\n3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n```\n\nKeluarannya:\n\n```\n1 2 3 4 8 12 11 10 9 5 6 7\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "Satu baris: n × m bilangan dipisah satu spasi.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara 0 dan 99"
+        },
+        "en": {
+          "title": "Spiral Order",
+          "statement": "*Review of meeting 10 — Multidimensional Arrays.*\n\nPrint all elements of an n × m matrix in **clockwise spiral order**: start at the top-left corner and go right along the top row, down the rightmost column, left along the bottom row, up the leftmost column, then into the next layer, until every element has been printed exactly once.\n\nHint: keep four bounds (top, bottom, left, right) and move one bound inwards each time a side has been printed. Check matrices with only one row or one column.\n\nExample input:\n\n```\n3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n```\n\nIts output:\n\n```\n1 2 3 4 8 12 11 10 9 5 6 7\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "One line: n × m numbers separated by single spaces.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between 0 and 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "الترتيب الحلزوني",
+          "statement": "*مراجعة للقاء 10 — المصفوفات متعددة الأبعاد.*\n\nاطبع كل عناصر مصفوفة n × m **بترتيب حلزوني في اتجاه عقارب الساعة**: ابدأ من الزاوية العليا اليسرى يمينًا على طول الصف الأعلى، ثم نزولًا على طول العمود الأيمن، ثم يسارًا على طول الصف الأسفل، ثم صعودًا على طول العمود الأيسر، ثم ادخل إلى الطبقة التالية، حتى يُطبع كل عنصر مرة واحدة بالضبط.\n\nتلميح: احفظ أربعة حدود (أعلى، أسفل، يسار، يمين) وحرّك حدًّا واحدًا إلى الداخل كلما طُبع ضلع. اختبر المصفوفات ذات الصف الواحد أو العمود الواحد.\n\nمثال على المدخل:\n\n```\n3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n```\n\nمخرجه:\n\n```\n1 2 3 4 8 12 11 10 9 5 6 7\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "سطر واحد: n × m عددًا تفصل بينها مسافة واحدة.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين 0 و 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, 0, 99))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int urut[100];\n    int banyak = 0;\n    int atas = 0, bawah = n - 1, kiri = 0, kanan = m - 1;\n    while (atas <= bawah && kiri <= kanan) {\n        for (int j = kiri; j <= kanan; j++) {\n            urut[banyak] = a[atas][j];\n            banyak++;\n        }\n        atas++;\n        for (int i = atas; i <= bawah; i++) {\n            urut[banyak] = a[i][kanan];\n            banyak++;\n        }\n        kanan--;\n        if (atas <= bawah) {\n            for (int j = kanan; j >= kiri; j--) {\n                urut[banyak] = a[bawah][j];\n                banyak++;\n            }\n            bawah--;\n        }\n        if (kiri <= kanan) {\n            for (int i = bawah; i >= atas; i--) {\n                urut[banyak] = a[i][kiri];\n                banyak++;\n            }\n            kiri++;\n        }\n    }\n    for (int i = 0; i < banyak; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << urut[i];\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "baris-bergerigi",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Baris Bergerigi",
+          "statement": "*Ulangan dari pertemuan 11 — Pointer dan Memori Dinamis.*\n\nPada matriks yang dibuat sebagai array pointer, tiap baris dialokasikan sendiri-sendiri, jadi **panjang tiap baris boleh berbeda**. Susunan seperti ini disebut array bergerigi. Panjang tiap baris perlu dicatat di array dinamis lain.\n\nBaca banyak baris b. Tiap baris masukan berisi panjang baris itu, k, diikuti k bilangan. Simpan semuanya, masing-masing baris dalam array dinamis yang panjangnya pas.\n\nLalu cetak baris-baris itu **dari yang terakhir ke yang pertama**. Tiap baris keluaran berisi bilangan-bilangannya, lalu `=`, lalu jumlahnya, semua dipisah satu spasi.\n\nUntuk masukan\n\n```\n3\n2 5 1\n4 2 2 2 2\n1 -7\n```\n\nkeluarannya:\n\n```\n-7 = -7\n2 2 2 2 = 8\n5 1 = 6\n```\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: b. Lalu b baris: k diikuti k bilangan bulat.",
+          "output_format": "b baris: isi tiap baris masukan mulai dari yang terakhir, diikuti `=` dan jumlahnya.",
+          "constraints": "1 ≤ b ≤ 8; 1 ≤ k ≤ 6; tiap bilangan antara −20 dan 20"
+        },
+        "en": {
+          "title": "Jagged Rows",
+          "statement": "*Review of meeting 11 — Pointers and Dynamic Memory.*\n\nIn a matrix built as an array of pointers every row is allocated separately, so **each row may have a different length**. Such a structure is called a jagged array. The length of each row has to be kept in another dynamic array.\n\nRead the number of rows b. Each input row holds the length of that row, k, followed by k numbers. Store everything, each row in a dynamic array of exactly its length.\n\nThen print the rows **from the last to the first**. Each output line holds the numbers of the row, then `=`, then their sum, all separated by single spaces.\n\nFor the input\n\n```\n3\n2 5 1\n4 2 2 2 2\n1 -7\n```\n\nthe output is:\n\n```\n-7 = -7\n2 2 2 2 = 8\n5 1 = 6\n```\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: b. Then b lines: k followed by k integers.",
+          "output_format": "b lines: the contents of each input row starting from the last, followed by `=` and the sum.",
+          "constraints": "1 ≤ b ≤ 8; 1 ≤ k ≤ 6; each number is between −20 and 20",
+          "machine": true
+        },
+        "ar": {
+          "title": "صفوف متفاوتة الطول",
+          "statement": "*مراجعة للقاء 11 — المؤشرات والذاكرة الديناميكية.*\n\nفي المصفوفة الثنائية المبنية مصفوفةً من المؤشرات يُحجز كل صف على حدة، ولذلك **يجوز أن يختلف طول كل صف**. تسمى هذه البنية مصفوفة متعرجة. ويجب حفظ طول كل صف في مصفوفة ديناميكية أخرى.\n\nاقرأ عدد الصفوف b. في كل سطر من المدخل طول ذلك الصف k ثم k عددًا. خزّن الكل، كل صف في مصفوفة ديناميكية بطوله تمامًا.\n\nثم اطبع الصفوف **من الأخير إلى الأول**. في كل سطر من المخرج أعداد الصف ثم `=` ثم مجموعها، تفصل بينها مسافة واحدة.\n\nللمدخل\n\n```\n3\n2 5 1\n4 2 2 2 2\n1 -7\n```\n\nيكون المخرج:\n\n```\n-7 = -7\n2 2 2 2 = 8\n5 1 = 6\n```\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: b. ثم b سطرًا: k يليه k عددًا صحيحًا.",
+          "output_format": "b سطرًا: محتوى كل صف من المدخل بدءًا من الأخير، يليه `=` والمجموع.",
+          "constraints": "1 ≤ b ≤ 8؛ 1 ≤ k ≤ 6؛ كل عدد بين −20 و 20",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nb = {2: 1, 3: 8}.get(i, (r.randint(2, 3) if i % 2 == 0 else r.randint(4, 6)))\nprint(b)\nfor _ in range(b):\n    k = r.randint(1, 6)\n    print(k, *[r.randint(-20, 20) for _ in range(k)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int b;\n    cin >> b;\n    int **baris = new int *[b];\n    int *panjang = new int[b];\n    for (int i = 0; i < b; i++) {\n        cin >> panjang[i];\n        baris[i] = new int[panjang[i]];\n        for (int j = 0; j < panjang[i]; j++) {\n            cin >> baris[i][j];\n        }\n    }\n    for (int i = b - 1; i >= 0; i--) {\n        int jumlah = 0;\n        for (int j = 0; j < panjang[i]; j++) {\n            cout << baris[i][j] << \" \";\n            jumlah = jumlah + baris[i][j];\n        }\n        cout << \"= \" << jumlah << endl;\n    }\n    for (int i = 0; i < b; i++) {\n        delete[] baris[i];\n    }\n    delete[] baris;\n    delete[] panjang;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "peringkat-kelas",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "STRUCT"
+      ],
+      "translations": {
+        "id": {
+          "title": "Peringkat Kelas",
+          "statement": "*Ulangan dari pertemuan 12 — Struct, Union, Typedef.*\n\nSusun peringkat kelas: nilai **tertinggi** di atas. Mahasiswa yang nilainya sama diurutkan menurut **nama, sesuai abjad** (dua `string` bisa dibandingkan dengan `<`).\n\nBuat struct `Mahasiswa` (anggota `nama` dan `nilai`) dan fungsi `bool lebihDulu(Mahasiswa a, Mahasiswa b)` yang benar bila a harus berada di atas b. Baca n mahasiswa, urutkan array of struct itu dengan pengurutan tulisan sendiri yang memakai fungsi tersebut, lalu cetak tiap mahasiswa dalam bentuk `<urutan>. <nama> <nilai>`. Semua nama berbeda dan diawali huruf besar.\n\nUntuk masukan\n\n```\n4\nDewi 80\nAndi 90\nCitra 80\nBudi 70\n```\n\nkeluarannya:\n\n```\n1. Andi 90\n2. Citra 80\n3. Dewi 80\n4. Budi 70\n```\n\n**Kode harus memakai `struct`**: keluaran yang benar tanpa struct hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Lalu n baris berisi nama dan nilai.",
+          "output_format": "n baris: `<urutan>. <nama> <nilai>`, urutan mulai dari 1.",
+          "constraints": "1 ≤ n ≤ 20; 50 ≤ nilai ≤ 100; nama satu kata, semuanya berbeda"
+        },
+        "en": {
+          "title": "Class Ranking",
+          "statement": "*Review of meeting 12 — Struct, Union, Typedef.*\n\nBuild the class ranking: the **highest** mark on top. Students with the same mark are ordered by **name, alphabetically** (two `string`s can be compared with `<`).\n\nCreate a struct `Mahasiswa` (student; members `nama` = name and `nilai` = mark) and a function `bool lebihDulu(Mahasiswa a, Mahasiswa b)` that is true when a must come above b. Read n students, sort the array of structs with a sort you write yourself that uses this function, then print every student in the form `<position>. <nama> <nilai>`. All names are different and start with a capital letter.\n\nFor the input\n\n```\n4\nDewi 80\nAndi 90\nCitra 80\nBudi 70\n```\n\nthe output is:\n\n```\n1. Andi 90\n2. Citra 80\n3. Dewi 80\n4. Budi 70\n```\n\n**The code must use a `struct`**: correct output without a struct gets only half the marks.",
+          "input_format": "First line: n. Then n lines with a name and a mark.",
+          "output_format": "n lines: `<position>. <name> <mark>`, positions start at 1.",
+          "constraints": "1 ≤ n ≤ 20; 50 ≤ mark ≤ 100; names are one word, all different",
+          "machine": true
+        },
+        "ar": {
+          "title": "ترتيب الصف",
+          "statement": "*مراجعة للقاء 12 — struct و union و typedef.*\n\nرتّب الصف: **الأعلى** درجةً في الأعلى. الطلاب المتساوون في الدرجة يُرتَّبون بحسب **الاسم أبجديًّا** (يمكن مقارنة نصّين `string` بـ `<`).\n\nأنشئ البنية `Mahasiswa` (طالب؛ العضوان `nama` = الاسم و `nilai` = الدرجة) ودالة `bool lebihDulu(Mahasiswa a, Mahasiswa b)` تكون صحيحة إذا وجب أن يكون a فوق b. اقرأ n طالبًا، ورتّب مصفوفة البنى بترتيب تكتبه بنفسك يستعمل هذه الدالة، ثم اطبع كل طالب بالشكل `<الترتيب>. <nama> <nilai>`. كل الأسماء مختلفة وتبدأ بحرف كبير.\n\nللمدخل\n\n```\n4\nDewi 80\nAndi 90\nCitra 80\nBudi 70\n```\n\nيكون المخرج:\n\n```\n1. Andi 90\n2. Citra 80\n3. Dewi 80\n4. Budi 70\n```\n\n**يجب أن يستعمل الكود `struct`**: المخرج الصحيح بلا struct ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. ثم n سطرًا فيها اسم ودرجة.",
+          "output_format": "n سطرًا: `<الترتيب>. <الاسم> <الدرجة>`، والترتيب يبدأ من 1.",
+          "constraints": "1 ≤ n ≤ 20؛ 50 ≤ الدرجة ≤ 100؛ الاسم كلمة واحدة وكل الأسماء مختلفة",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nNAMA = ['Andi', 'Budi', 'Citra', 'Dewi', 'Eka', 'Fajar', 'Gita', 'Hadi', 'Indah', 'Joko', 'Kiki', 'Lina', 'Made', 'Nanda', 'Okta', 'Putri', 'Rudi', 'Sari', 'Tono', 'Umar', 'Vina', 'Wati', 'Yoga', 'Zahra']\nn = {2: 1, 3: 20}.get(i, (r.randint(3, 4) if i % 2 == 0 else r.randint(5, 7)))\nnama = r.sample(NAMA, n)\nnilai = [r.randint(50, 100) if i < 2 else r.choice([60, 70, 80, 90]) for _ in range(n)]\nif i == 4:\n    nilai = [75] * n\nprint(n)\nfor a, b in zip(nama, nilai):\n    print(a, b)\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Mahasiswa {\n    string nama;\n    int nilai;\n};\n\nbool lebihDulu(Mahasiswa a, Mahasiswa b) {\n    if (a.nilai != b.nilai) {\n        return a.nilai > b.nilai;\n    }\n    return a.nama < b.nama;\n}\n\nint main() {\n    Mahasiswa m[20];\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> m[i].nama >> m[i].nilai;\n    }\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = 0; j < n - 1 - i; j++) {\n            if (lebihDulu(m[j + 1], m[j])) {\n                Mahasiswa sementara = m[j];\n                m[j] = m[j + 1];\n                m[j + 1] = sementara;\n            }\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        cout << i + 1 << \". \" << m[i].nama << \" \" << m[i].nilai << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "tumpukan",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "CLASS_OBJECT"
+      ],
+      "translations": {
+        "id": {
+          "title": "Kelas Tumpukan",
+          "statement": "*Ulangan dari pertemuan 13 — Pengenalan OOP.*\n\n**Tumpukan** (*stack*) bekerja seperti tumpukan piring: yang terakhir ditaruh adalah yang pertama diambil.\n\nTulis kelas `Tumpukan` yang menyimpan isinya di atribut `private` `int data[100]` dan `int banyak`, dengan metode `public`:\n\n- `void mulai()` — menjadikan tumpukan kosong;\n- `void push(int x)` — menaruh x di puncak;\n- `int pop()` — mengambil bilangan di puncak dan mengembalikannya;\n- `int puncak() const` — mengembalikan bilangan di puncak tanpa mengambilnya;\n- `bool kosong() const` dan `int ukuran() const`.\n\nProgram di `main` tidak pernah menyentuh array itu; ia hanya memanggil metode. Sebelum memanggil `pop` atau `puncak`, periksa dulu dengan `kosong()`.\n\nJalankan n perintah:\n\n- `push x` — tidak mencetak apa-apa;\n- `pop` — cetak bilangan yang diambil, atau `Kosong`;\n- `puncak` — cetak bilangan di puncak, atau `Kosong`;\n- `ukuran` — cetak banyak isi tumpukan.\n\nDi akhir cetak `Sisa: ` diikuti banyak isi tumpukan.\n\nContoh masukan:\n\n```\n7\npush 5\npush 8\npuncak\npop\npop\npop\nukuran\n```\n\nKeluarannya:\n\n```\n8\n8\n5\nKosong\n0\nSisa: 0\n```\n\n**Kode harus memakai class** (kelas dengan atribut dan metode, lalu objeknya): keluaran yang benar tanpa class hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: n. Lalu n baris, masing-masing satu perintah.",
+          "output_format": "Satu baris untuk tiap perintah selain `push`, lalu `Sisa: <banyak>`.",
+          "constraints": "1 ≤ n ≤ 100; −99 ≤ x ≤ 99"
+        },
+        "en": {
+          "title": "A Stack Class",
+          "statement": "*Review of meeting 13 — Introduction to OOP.*\n\nA **stack** (`Tumpukan`) works like a pile of plates: the last one put on is the first one taken off.\n\nWrite a class `Tumpukan` that keeps its contents in the `private` attributes `int data[100]` and `int banyak` (how many), with the `public` methods:\n\n- `void mulai()` — makes the stack empty;\n- `void push(int x)` — puts x on top;\n- `int pop()` — takes the number on top and returns it;\n- `int puncak() const` — returns the number on top without taking it;\n- `bool kosong() const` (is it empty?) and `int ukuran() const` (its size).\n\nThe program in `main` never touches the array; it only calls methods. Before calling `pop` or `puncak`, check with `kosong()` first.\n\nCarry out n commands:\n\n- `push x` — prints nothing;\n- `pop` — print the number taken, or `Kosong` (empty);\n- `puncak` — print the number on top, or `Kosong`;\n- `ukuran` — print how many numbers the stack holds.\n\nAt the end print `Sisa: ` (remaining) followed by the size of the stack.\n\nSample input:\n\n```\n7\npush 5\npush 8\npuncak\npop\npop\npop\nukuran\n```\n\nIts output:\n\n```\n8\n8\n5\nKosong\n0\nSisa: 0\n```\n\n**The code must use a class** (a class with attributes and methods, and objects of it): correct output without a class gets only half the marks.",
+          "input_format": "First line: n. Then n lines, one command each.",
+          "output_format": "One line for every command other than `push`, then `Sisa: <size>`.",
+          "constraints": "1 ≤ n ≤ 100; −99 ≤ x ≤ 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "صنف المكدّس",
+          "statement": "*مراجعة للقاء 13 — مقدمة في البرمجة الكائنية.*\n\n**المكدّس** (`Tumpukan`) يعمل مثل كومة أطباق: آخر ما وُضع هو أول ما يُؤخذ.\n\nاكتب الصنف `Tumpukan` الذي يحفظ محتواه في الخاصيتين الخاصتين `int data[100]` و `int banyak` (العدد)، وله التوابع العامة:\n\n- `void mulai()` — يجعل المكدّس فارغًا؛\n- `void push(int x)` — يضع x في القمة؛\n- `int pop()` — يأخذ العدد الذي في القمة ويُرجعه؛\n- `int puncak() const` — يُرجع العدد الذي في القمة دون أخذه؛\n- `bool kosong() const` (هل هو فارغ؟) و `int ukuran() const` (حجمه).\n\nالبرنامج في `main` لا يمسّ المصفوفة أبدًا؛ إنما يستدعي التوابع فقط. قبل استدعاء `pop` أو `puncak` تحقق أولًا بالتابع `kosong()`.\n\nنفّذ n أمرًا:\n\n- `push x` — لا يطبع شيئًا؛\n- `pop` — اطبع العدد المأخوذ، أو `Kosong` (فارغ)؛\n- `puncak` — اطبع العدد الذي في القمة، أو `Kosong`؛\n- `ukuran` — اطبع عدد ما في المكدّس.\n\nوفي النهاية اطبع `Sisa: ` (المتبقي) يليها حجم المكدّس.\n\nمثال للمدخل:\n\n```\n7\npush 5\npush 8\npuncak\npop\npop\npop\nukuran\n```\n\nومخرجه:\n\n```\n8\n8\n5\nKosong\n0\nSisa: 0\n```\n\n**يجب أن يستعمل الكود صنفًا (class)** (صنف له خصائص وتوابع ثم كائنات منه): المخرج الصحيح بلا صنف ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: n. ثم n سطرًا في كل منها أمر واحد.",
+          "output_format": "سطر لكل أمر غير `push`، ثم `Sisa: <الحجم>`.",
+          "constraints": "1 ≤ n ≤ 100؛ −99 ≤ x ≤ 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = 7 if i < 2 else r.randint(5, 100)\nperintah = [r.choice(['push', 'push', 'pop', 'puncak', 'ukuran']) for _ in range(n)]\nif i == 2:\n    perintah = ['pop', 'puncak', 'ukuran', 'push', 'pop', 'pop']\nif i == 3:\n    perintah = ['push'] * 100\nprint(len(perintah))\nfor p in perintah:\n    print(p, r.randint(-99, 99)) if p == 'push' else print(p)\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nclass Tumpukan {\nprivate:\n    int data[100];\n    int banyak;\n\npublic:\n    void mulai() {\n        banyak = 0;\n    }\n\n    void push(int x) {\n        data[banyak] = x;\n        banyak++;\n    }\n\n    int pop() {\n        banyak--;\n        return data[banyak];\n    }\n\n    int puncak() const {\n        return data[banyak - 1];\n    }\n\n    bool kosong() const {\n        return banyak == 0;\n    }\n\n    int ukuran() const {\n        return banyak;\n    }\n};\n\nint main() {\n    Tumpukan t;\n    t.mulai();\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        string perintah;\n        cin >> perintah;\n        if (perintah == \"push\") {\n            int x;\n            cin >> x;\n            t.push(x);\n        } else if (perintah == \"ukuran\") {\n            cout << t.ukuran() << endl;\n        } else if (t.kosong()) {\n            cout << \"Kosong\" << endl;\n        } else if (perintah == \"pop\") {\n            cout << t.pop() << endl;\n        } else {\n            cout << t.puncak() << endl;\n        }\n    }\n    cout << \"Sisa: \" << t.ukuran() << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "data-rusak",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "FILE_IO",
+        "EXCEPTION"
+      ],
+      "translations": {
+        "id": {
+          "title": "Data yang Rusak",
+          "statement": "*Ulangan dari pertemuan 14 — File Handling dan Exception.*\n\nBerkas data yang diketik tangan sering berisi baris yang salah. Program yang baik **melaporkan** baris itu dan terus bekerja, bukan berhenti.\n\nBaca n baris dan tulis apa adanya ke `data.txt`. Baris yang benar berbentuk `nama nilai`: satu kata, satu spasi, lalu bilangan bulat 0 sampai 100.\n\nTulis fungsi `int nilaiDari(string baris)` yang mengembalikan nilai dari sebuah baris, atau melempar (diperiksa dalam urutan ini):\n\n- `invalid_argument(\"Kolom kurang\")` kalau baris tidak mengandung spasi;\n- `invalid_argument(\"Nilai bukan angka\")` kalau bagian sesudah spasi memuat karakter selain digit `0`–`9`;\n- `out_of_range(\"Nilai di luar rentang\")` kalau nilainya lebih dari 100.\n\nBuka `data.txt`, baca baris demi baris dengan `getline`, dan panggil `nilaiDari` di dalam `try`. Untuk baris yang gagal, cetak `Baris <nomor>: ` diikuti pesan exception-nya (baris pertama bernomor 1). Di akhir cetak banyak baris yang valid, banyak baris yang rusak, dan jumlah nilai dari baris yang valid.\n\nPetunjuk: `baris.find(' ')` memberi letak spasi, atau `string::npos` kalau tidak ada; `baris.substr(p + 1)` memberi bagian sesudah letak p.\n\nContoh: baris `ani 80`, `budi`, `citra 8o`, `dedi 250` →\n\n```\nBaris 2: Kolom kurang\nBaris 3: Nilai bukan angka\nBaris 4: Nilai di luar rentang\nValid: 1\nRusak: 3\nJumlah nilai: 80\n```\n\n**Soal ini mensyaratkan berkas dan exception** (`ofstream` / `ifstream` serta `try`, `throw`, `catch`): keluaran yang benar tanpa keduanya hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama n. Lalu n baris; tiap baris berisi satu kata, atau satu kata, satu spasi, dan satu kata lagi.",
+          "output_format": "Satu baris untuk tiap baris yang rusak, lalu `Valid: …`, `Rusak: …`, `Jumlah nilai: …`.",
+          "constraints": "1 ≤ n ≤ 12; bagian nilai paling panjang 3 karakter."
+        },
+        "en": {
+          "title": "Damaged Data",
+          "statement": "*Review of meeting 14 — File Handling and Exceptions.*\n\nA data file typed by hand often has wrong lines. A good program **reports** such a line and keeps working instead of stopping.\n\nRead n lines and write them unchanged to `data.txt`. A correct line has the form `nama nilai`: one word, one space, then an integer from 0 to 100.\n\nWrite a function `int nilaiDari(string baris)` (\"mark from line\") that returns the mark of a line, or throws (checked in this order):\n\n- `invalid_argument(\"Kolom kurang\")` (\"column missing\") when the line contains no space;\n- `invalid_argument(\"Nilai bukan angka\")` (\"the mark is not a number\") when the part after the space contains anything but the digits `0`–`9`;\n- `out_of_range(\"Nilai di luar rentang\")` (\"mark out of range\") when the mark is above 100.\n\nOpen `data.txt`, read it line by line with `getline`, and call `nilaiDari` inside a `try`. For a line that fails, print `Baris <number>: ` followed by the exception's message (the first line has number 1). At the end print the number of valid lines (`Valid`), the number of damaged lines (`Rusak`), and the sum of the marks of the valid lines (`Jumlah nilai`).\n\nHint: `baris.find(' ')` gives the position of the space, or `string::npos` when there is none; `baris.substr(p + 1)` gives the part after position p.\n\nExample: the lines `ani 80`, `budi`, `citra 8o`, `dedi 250` →\n\n```\nBaris 2: Kolom kurang\nBaris 3: Nilai bukan angka\nBaris 4: Nilai di luar rentang\nValid: 1\nRusak: 3\nJumlah nilai: 80\n```\n\n**This problem requires files and exceptions** (`ofstream` / `ifstream` as well as `try`, `throw`, `catch`): correct output without both gets only half the marks.",
+          "input_format": "The first line holds n. Then n lines; each line holds one word, or one word, one space and one more word.",
+          "output_format": "One line per damaged line, then `Valid: …`, `Rusak: …`, `Jumlah nilai: …`.",
+          "constraints": "1 ≤ n ≤ 12; the mark part is at most 3 characters long.",
+          "machine": true
+        },
+        "ar": {
+          "title": "بيانات تالفة",
+          "statement": "*مراجعة للقاء 14 — التعامل مع الملفات والاستثناءات.*\n\nملف البيانات المكتوب باليد كثيرًا ما يحوي سطورًا خاطئة. البرنامج الجيد **يبلّغ** عن السطر ويواصل العمل ولا يتوقف.\n\nاقرأ n سطرًا واكتبها كما هي في `data.txt`. السطر الصحيح شكله `nama nilai`: كلمة واحدة ثم مسافة واحدة ثم عدد صحيح من 0 إلى 100.\n\nاكتب الدالة `int nilaiDari(string baris)` (أي «الدرجة من السطر») التي تُرجع درجة السطر، أو ترمي (بهذا الترتيب في الفحص):\n\n- `invalid_argument(\"Kolom kurang\")` (أي «عمود ناقص») إذا لم يكن في السطر مسافة؛\n- `invalid_argument(\"Nilai bukan angka\")` (أي «الدرجة ليست عددًا») إذا حوى ما بعد المسافة غير الأرقام `0`–`9`؛\n- `out_of_range(\"Nilai di luar rentang\")` (أي «الدرجة خارج المجال») إذا كانت الدرجة أكبر من 100.\n\nافتح `data.txt` واقرأه سطرًا سطرًا بـ `getline` واستدعِ `nilaiDari` داخل `try`. للسطر الذي يفشل اطبع `Baris <الرقم>: ` تليها رسالة الاستثناء (رقم السطر الأول 1). في النهاية اطبع عدد السطور الصالحة (`Valid`) وعدد السطور التالفة (`Rusak`) ومجموع درجات السطور الصالحة (`Jumlah nilai`).\n\nتلميح: `baris.find(' ')` تعطي موضع المسافة، أو `string::npos` إن لم توجد؛ و `baris.substr(p + 1)` تعطي ما بعد الموضع p.\n\nمثال: السطور `ani 80` و `budi` و `citra 8o` و `dedi 250` ←\n\n```\nBaris 2: Kolom kurang\nBaris 3: Nilai bukan angka\nBaris 4: Nilai di luar rentang\nValid: 1\nRusak: 3\nJumlah nilai: 80\n```\n\n**هذه المسألة تشترط الملفات والاستثناءات** (`ofstream` / `ifstream` وكذلك `try` و `throw` و `catch`): المخرج الصحيح بلا الاثنين معًا ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول n. ثم n سطرًا؛ في كل سطر كلمة واحدة، أو كلمة ثم مسافة ثم كلمة أخرى.",
+          "output_format": "سطر لكل سطر تالف ثم `Valid: …` و `Rusak: …` و `Jumlah nilai: …`.",
+          "constraints": "1 ≤ n ≤ 12؛ طول جزء الدرجة 3 محارف على الأكثر.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nnama = [\"ani\", \"budi\", \"citra\", \"dedi\", \"eka\", \"fajar\", \"gita\", \"hadi\", \"indah\", \"joko\", \"kiki\", \"lina\", \"made\", \"nanda\", \"oki\", \"putri\"]\nrusak = [\"8o\", \"abc\", \"-5\", \"7.5\", \"9O\", \"x\"]\nn = 4 if i < 2 else r.randint(1, 12)\nb = []\nfor _ in range(n):\n    p = r.random()\n    o = r.choice(nama)\n    b.append(o if p < 0.15 else o + \" \" + r.choice(rusak) if p < 0.3 else o + \" \" + str(r.randint(101, 999)) if p < 0.42 else o + \" \" + str(r.randint(0, 100)))\nif i == 0:\n    b = [\"ani \" + str(r.randint(60, 99)), \"budi\", \"citra \" + str(r.randint(10, 59)), \"dedi \" + r.choice(rusak)]\nif i == 1:\n    b = [\"eka \" + str(r.randint(101, 500)), \"fajar \" + str(r.randint(0, 100)), \"gita 100\", \"hadi 0\"]\nif i == 2:\n    b = [r.choice(nama) for _ in range(n)]\nif i == 3:\n    b = [r.choice(nama) + \" \" + str(r.randint(0, 100)) for _ in range(n)]\nprint(n)\nprint(\"\\n\".join(b))\n",
+      "reference_solution": "#include <iostream>\n#include <fstream>\n#include <stdexcept>\n#include <string>\nusing namespace std;\n\nint nilaiDari(string baris) {\n    size_t spasi = baris.find(' ');\n    if (spasi == string::npos) {\n        throw invalid_argument(\"Kolom kurang\");\n    }\n    string teks = baris.substr(spasi + 1);\n    int nilai = 0;\n    for (int k = 0; k < (int) teks.size(); k++) {\n        if (teks[k] < '0' || teks[k] > '9') {\n            throw invalid_argument(\"Nilai bukan angka\");\n        }\n        nilai = nilai * 10 + (teks[k] - '0');\n    }\n    if (nilai > 100) {\n        throw out_of_range(\"Nilai di luar rentang\");\n    }\n    return nilai;\n}\n\nint main() {\n    int n;\n    cin >> n;\n    cin.ignore();\n    ofstream tulis(\"data.txt\");\n    for (int k = 0; k < n; k++) {\n        string baris;\n        getline(cin, baris);\n        tulis << baris << endl;\n    }\n    tulis.close();\n\n    ifstream baca(\"data.txt\");\n    string baris;\n    int nomor = 0;\n    int valid = 0;\n    int rusak = 0;\n    int jumlah = 0;\n    while (getline(baca, baris)) {\n        nomor++;\n        try {\n            jumlah = jumlah + nilaiDari(baris);\n            valid++;\n        } catch (const exception &e) {\n            cout << \"Baris \" << nomor << \": \" << e.what() << endl;\n            rusak++;\n        }\n    }\n    baca.close();\n    cout << \"Valid: \" << valid << endl;\n    cout << \"Rusak: \" << rusak << endl;\n    cout << \"Jumlah nilai: \" << jumlah << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "tumpukan-dinamis",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "MEMORI_DINAMIS"
+      ],
+      "translations": {
+        "id": {
+          "title": "Tumpukan yang Membesar Sendiri",
+          "statement": "*Ulangan dari pertemuan 11 — Pointer dan Memori Dinamis.*\n\nTumpukan (*stack*) menyimpan bilangan seperti tumpukan piring: yang terakhir ditaruh adalah yang pertama diambil. Buat tumpukan bilangan bulat yang **mengurus tempatnya sendiri** dengan array dinamis.\n\nPerintahnya:\n\n- `push x` — taruh x di puncak. Tidak mencetak apa-apa, kecuali bila tumpukan harus membesar (lihat di bawah).\n- `pop` — ambil bilangan di puncak dan cetak. Bila tumpukan kosong, cetak `kosong`.\n- `puncak` — cetak bilangan di puncak tanpa mengambilnya. Bila tumpukan kosong, cetak `kosong`.\n\nAturan tempatnya: kapasitas awal 2. Bila ada `push` padahal banyak isi sama dengan kapasitas, buat array baru berkapasitas **dua kali** yang lama, salin isinya, `delete[]` array lama, cetak `kapasitas K` (K kapasitas baru), baru kemudian taruh x. Kapasitas tidak pernah mengecil.\n\nSetelah semua perintah, cetak `sisa N` dengan N banyak bilangan yang masih ada, lalu hapus arraynya.\n\nUntuk masukan\n\n```\n8\npush 5\npush 8\npush 3\npuncak\npop\npop\npop\npop\n```\n\nkeluarannya:\n\n```\nkapasitas 4\n3\n3\n8\n5\nkosong\nsisa 0\n```\n\n**Kode harus memakai `new` dan `delete`**: keluaran yang benar tanpa alokasi dinamis hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: banyak perintah q. Lalu q baris, masing-masing satu perintah.",
+          "output_format": "Keluaran tiap perintah sesuai aturan di atas, lalu baris `sisa N`.",
+          "constraints": "1 ≤ q ≤ 30; 1 ≤ x ≤ 99"
+        },
+        "en": {
+          "title": "A Stack that Grows by Itself",
+          "statement": "*Review of meeting 11 — Pointers and Dynamic Memory.*\n\nA stack keeps numbers like a pile of plates: the last one put on is the first one taken off. Build a stack of integers that **manages its own storage** with a dynamic array.\n\nThe commands:\n\n- `push x` — put x on top. Prints nothing, unless the stack has to grow (see below).\n- `pop` — take the top number off and print it. If the stack is empty, print `kosong` (empty).\n- `puncak` (top) — print the top number without taking it off. If the stack is empty, print `kosong`.\n\nThe storage rule: the initial capacity is 2. When a `push` arrives while the number of items equals the capacity, create a new array with **twice** the old capacity, copy the items, `delete[]` the old array, print `kapasitas K` (K is the new capacity), and only then put x. The capacity never shrinks.\n\nAfter all commands print `sisa N` (remaining) where N is the number of items still there, then delete the array.\n\nFor the input\n\n```\n8\npush 5\npush 8\npush 3\npuncak\npop\npop\npop\npop\n```\n\nthe output is:\n\n```\nkapasitas 4\n3\n3\n8\n5\nkosong\nsisa 0\n```\n\n**The code must use `new` and `delete`**: correct output without dynamic allocation gets only half the marks.",
+          "input_format": "First line: the number of commands q. Then q lines, one command each.",
+          "output_format": "The output of each command by the rules above, then the line `sisa N`.",
+          "constraints": "1 ≤ q ≤ 30; 1 ≤ x ≤ 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "مكدس يكبر تلقائيًّا",
+          "statement": "*مراجعة للقاء 11 — المؤشرات والذاكرة الديناميكية.*\n\nالمكدس (*stack*) يحفظ الأعداد كرصّة أطباق: آخر ما يوضع أول ما يُؤخذ. ابنِ مكدسًا لأعداد صحيحة **يدير مساحته بنفسه** بمصفوفة ديناميكية.\n\nالأوامر:\n\n- `push x` — ضع x في القمة. لا يطبع شيئًا إلا إذا وجب تكبير المكدس (انظر أدناه).\n- `pop` — خذ العدد الذي في القمة واطبعه. إن كان المكدس فارغًا فاطبع `kosong` (فارغ).\n- `puncak` (القمة) — اطبع العدد الذي في القمة دون أخذه. إن كان المكدس فارغًا فاطبع `kosong`.\n\nقاعدة المساحة: السعة الابتدائية 2. إذا جاء `push` وعدد العناصر يساوي السعة فأنشئ مصفوفة جديدة سعتها **ضعف** القديمة، وانسخ العناصر، ونفّذ `delete[]` للقديمة، واطبع `kapasitas K` (K السعة الجديدة)، وبعد ذلك ضع x. السعة لا تصغر أبدًا.\n\nبعد كل الأوامر اطبع `sisa N` (الباقي) حيث N عدد العناصر الباقية، ثم احذف المصفوفة.\n\nللمدخل\n\n```\n8\npush 5\npush 8\npush 3\npuncak\npop\npop\npop\npop\n```\n\nيكون المخرج:\n\n```\nkapasitas 4\n3\n3\n8\n5\nkosong\nsisa 0\n```\n\n**يجب أن يستعمل الكود `new` و `delete`**: المخرج الصحيح بلا حجز ديناميكي ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: عدد الأوامر q. ثم q سطرًا في كل منها أمر واحد.",
+          "output_format": "مخرج كل أمر بحسب القواعد أعلاه، ثم السطر `sisa N`.",
+          "constraints": "1 ≤ q ≤ 30؛ 1 ≤ x ≤ 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nq = (r.randint(6, 8) if i % 2 == 0 else r.randint(9, 11)) if i < 2 else r.randint(5, 30)\nbaris = []\nfor t in range(q):\n    x = r.random()\n    if i == 3 or x < 0.55:\n        baris.append('push %d' % r.randint(1, 99))\n    elif x < 0.85:\n        baris.append('pop')\n    else:\n        baris.append('puncak')\nif i == 2:\n    baris[0] = 'pop'\n    baris[1] = 'puncak'\nprint(q)\nprint('\\n'.join(baris))\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int kapasitas = 2;\n    int banyak = 0;\n    int *t = new int[kapasitas];\n    int q;\n    cin >> q;\n    for (int langkah = 0; langkah < q; langkah++) {\n        string perintah;\n        cin >> perintah;\n        if (perintah == \"push\") {\n            int x;\n            cin >> x;\n            if (banyak == kapasitas) {\n                int *baru = new int[kapasitas * 2];\n                for (int i = 0; i < banyak; i++) {\n                    baru[i] = t[i];\n                }\n                delete[] t;\n                t = baru;\n                kapasitas = kapasitas * 2;\n                cout << \"kapasitas \" << kapasitas << endl;\n            }\n            t[banyak] = x;\n            banyak++;\n        } else if (perintah == \"pop\") {\n            if (banyak == 0) {\n                cout << \"kosong\" << endl;\n            } else {\n                banyak--;\n                cout << t[banyak] << endl;\n            }\n        } else {\n            if (banyak == 0) {\n                cout << \"kosong\" << endl;\n            } else {\n                cout << t[banyak - 1] << endl;\n            }\n        }\n    }\n    cout << \"sisa \" << banyak << endl;\n    delete[] t;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "inventaris-gudang",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "STRUCT"
+      ],
+      "translations": {
+        "id": {
+          "title": "Inventaris Gudang",
+          "statement": "*Ulangan dari pertemuan 12 — Struct, Union, Typedef.*\n\nBuat pencatat isi gudang. Gudang mulai kosong dan paling banyak memuat 20 macam barang. Tiap barang disimpan dalam struct `Barang` dengan anggota `nama` (string, satu kata, huruf kecil) dan `stok` (int); seluruh gudang adalah array of struct ditambah satu pencacah banyak macam barang.\n\nPerintahnya:\n\n- `masuk <nama> <jumlah>` — stok barang itu bertambah. Bila barangnya belum pernah ada, ia ditambahkan ke array dulu dengan stok 0. Cetak `<nama>: <stok>` (stok sesudahnya).\n- `keluar <nama> <jumlah>` — bila barang itu belum pernah ada: cetak `<nama> tidak ada`. Bila stoknya kurang dari jumlah: cetak `stok <nama> kurang` dan stok tidak berubah. Selain itu stok berkurang dan dicetak `<nama>: <stok>`.\n- `cek <nama>` — cetak `<nama>: <stok>`, atau `<nama> tidak ada` bila belum pernah ada.\n\nBarang yang stoknya habis **tetap tercatat** (stoknya 0), jadi `cek` tetap menemukannya.\n\nSetelah semua perintah, cetak `Laporan:`, lalu semua barang yang stoknya lebih dari 0, **urut nama sesuai abjad**, dalam bentuk `<nama> <stok>`; lalu `Jenis: J` (banyak barang yang stoknya lebih dari 0) dan `Total: T` (jumlah seluruh stok).\n\nUntuk masukan\n\n```\n7\nmasuk pensil 10\nmasuk buku 4\nkeluar pensil 3\nkeluar buku 9\nkeluar tinta 1\ncek buku\nkeluar buku 4\n```\n\nkeluarannya:\n\n```\npensil: 10\nbuku: 4\npensil: 7\nstok buku kurang\ntinta tidak ada\nbuku: 4\nbuku: 0\nLaporan:\npensil 7\nJenis: 1\nTotal: 7\n```\n\n**Kode harus memakai `struct`**: keluaran yang benar tanpa struct hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: banyak perintah q. Lalu q baris, masing-masing satu perintah.",
+          "output_format": "Satu baris untuk tiap perintah, lalu laporan seperti di atas.",
+          "constraints": "1 ≤ q ≤ 30; 1 ≤ jumlah ≤ 20; paling banyak 20 macam barang"
+        },
+        "en": {
+          "title": "Warehouse Inventory",
+          "statement": "*Review of meeting 12 — Struct, Union, Typedef.*\n\nBuild a warehouse record keeper. The warehouse starts empty and holds at most 20 kinds of items. Every item is kept in a struct `Barang` (item) with the members `nama` (name: a string, one lowercase word) and `stok` (stock: int); the whole warehouse is an array of structs plus one counter of how many kinds there are.\n\nThe commands:\n\n- `masuk <nama> <jumlah>` (in) — the stock of that item grows. If the item has never existed, it is first added to the array with stock 0. Print `<nama>: <stok>` (the stock afterwards).\n- `keluar <nama> <jumlah>` (out) — if the item has never existed: print `<nama> tidak ada` (does not exist). If its stock is less than the quantity: print `stok <nama> kurang` (not enough stock) and the stock does not change. Otherwise the stock is reduced and `<nama>: <stok>` is printed.\n- `cek <nama>` (check) — print `<nama>: <stok>`, or `<nama> tidak ada` if it has never existed.\n\nAn item whose stock runs out **stays on record** (with stock 0), so `cek` still finds it.\n\nAfter all commands print `Laporan:` (report), then every item whose stock is above 0, **sorted by name alphabetically**, in the form `<nama> <stok>`; then `Jenis: J` (the number of items with stock above 0) and `Total: T` (the sum of all stock).\n\nFor the input\n\n```\n7\nmasuk pensil 10\nmasuk buku 4\nkeluar pensil 3\nkeluar buku 9\nkeluar tinta 1\ncek buku\nkeluar buku 4\n```\n\nthe output is:\n\n```\npensil: 10\nbuku: 4\npensil: 7\nstok buku kurang\ntinta tidak ada\nbuku: 4\nbuku: 0\nLaporan:\npensil 7\nJenis: 1\nTotal: 7\n```\n\n**The code must use a `struct`**: correct output without a struct gets only half the marks.",
+          "input_format": "First line: the number of commands q. Then q lines, one command each.",
+          "output_format": "One line per command, then the report as described.",
+          "constraints": "1 ≤ q ≤ 30; 1 ≤ quantity ≤ 20; at most 20 kinds of items",
+          "machine": true
+        },
+        "ar": {
+          "title": "جرد المستودع",
+          "statement": "*مراجعة للقاء 12 — struct و union و typedef.*\n\nابنِ مسجّلًا لمحتوى مستودع. يبدأ المستودع فارغًا ويسع 20 صنفًا على الأكثر. يُحفظ كل صنف في البنية `Barang` (سلعة) بالعضوين `nama` (الاسم: كلمة واحدة بحروف صغيرة) و `stok` (المخزون: int)؛ والمستودع كله مصفوفة من البنى مع عدّاد لعدد الأصناف.\n\nالأوامر:\n\n- `masuk <nama> <jumlah>` (دخول) — يزيد مخزون ذلك الصنف. إن لم يكن الصنف موجودًا من قبل فيُضاف أولًا إلى المصفوفة بمخزون 0. اطبع `<nama>: <stok>` (المخزون بعد العملية).\n- `keluar <nama> <jumlah>` (خروج) — إن لم يوجد الصنف قط: اطبع `<nama> tidak ada` (غير موجود). وإن كان مخزونه أقل من الكمية: اطبع `stok <nama> kurang` (المخزون لا يكفي) ولا يتغير المخزون. وإلا فينقص المخزون ويُطبع `<nama>: <stok>`.\n- `cek <nama>` (تحقق) — اطبع `<nama>: <stok>`، أو `<nama> tidak ada` إن لم يوجد قط.\n\nالصنف الذي ينفد مخزونه **يبقى مسجّلًا** (بمخزون 0)، فيجده `cek`.\n\nبعد كل الأوامر اطبع `Laporan:` (التقرير)، ثم كل صنف مخزونه أكبر من 0 **مرتبًا بالاسم أبجديًّا** بالشكل `<nama> <stok>`؛ ثم `Jenis: J` (عدد الأصناف التي مخزونها أكبر من 0) و `Total: T` (مجموع المخزون كله).\n\nللمدخل\n\n```\n7\nmasuk pensil 10\nmasuk buku 4\nkeluar pensil 3\nkeluar buku 9\nkeluar tinta 1\ncek buku\nkeluar buku 4\n```\n\nيكون المخرج:\n\n```\npensil: 10\nbuku: 4\npensil: 7\nstok buku kurang\ntinta tidak ada\nbuku: 4\nbuku: 0\nLaporan:\npensil 7\nJenis: 1\nTotal: 7\n```\n\n**يجب أن يستعمل الكود `struct`**: المخرج الصحيح بلا struct ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: عدد الأوامر q. ثم q سطرًا في كل منها أمر واحد.",
+          "output_format": "سطر لكل أمر، ثم التقرير كما وُصف.",
+          "constraints": "1 ≤ q ≤ 30؛ 1 ≤ الكمية ≤ 20؛ 20 صنفًا على الأكثر",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nBARANG = ['pensil', 'buku', 'penggaris', 'tas', 'spidol', 'kertas', 'map', 'lem', 'gunting', 'stapler', 'kalkulator', 'tinta', 'amplop', 'penghapus', 'jangka', 'busur']\npool = r.sample(BARANG, 12 if i == 3 else r.randint(3, 5))\nq = (r.randint(6, 8) if i % 2 == 0 else r.randint(9, 11)) if i < 2 else r.randint(8, 30)\nbaris = []\nfor _ in range(q):\n    x = r.random()\n    if x < 0.45 or i == 3 and x < 0.8:\n        baris.append('masuk %s %d' % (r.choice(pool), r.randint(1, 20)))\n    elif x < 0.8:\n        baris.append('keluar %s %d' % (r.choice(pool), r.randint(1, 15)))\n    else:\n        baris.append('cek ' + r.choice(pool))\nif i == 2:\n    baris[0] = 'keluar %s 1' % pool[0]\n    baris[1] = 'cek ' + pool[1]\nif i == 4:\n    baris = [b for b in baris if not b.startswith('masuk')] or ['cek ' + pool[0]]\nprint(len(baris))\nprint('\\n'.join(baris))\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Barang {\n    string nama;\n    int stok;\n};\n\nint cari(Barang b[], int n, string nama) {\n    for (int i = 0; i < n; i++) {\n        if (b[i].nama == nama) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nint main() {\n    Barang gudang[20];\n    int n = 0;\n    int q;\n    cin >> q;\n    for (int k = 0; k < q; k++) {\n        string perintah, nama;\n        cin >> perintah >> nama;\n        int letak = cari(gudang, n, nama);\n        if (perintah == \"masuk\") {\n            int jumlah;\n            cin >> jumlah;\n            if (letak == -1) {\n                letak = n;\n                gudang[n].nama = nama;\n                gudang[n].stok = 0;\n                n++;\n            }\n            gudang[letak].stok = gudang[letak].stok + jumlah;\n            cout << nama << \": \" << gudang[letak].stok << endl;\n        } else if (perintah == \"keluar\") {\n            int jumlah;\n            cin >> jumlah;\n            if (letak == -1) {\n                cout << nama << \" tidak ada\" << endl;\n            } else if (gudang[letak].stok < jumlah) {\n                cout << \"stok \" << nama << \" kurang\" << endl;\n            } else {\n                gudang[letak].stok = gudang[letak].stok - jumlah;\n                cout << nama << \": \" << gudang[letak].stok << endl;\n            }\n        } else {\n            if (letak == -1) {\n                cout << nama << \" tidak ada\" << endl;\n            } else {\n                cout << nama << \": \" << gudang[letak].stok << endl;\n            }\n        }\n    }\n    for (int i = 0; i < n - 1; i++) {\n        int kecil = i;\n        for (int j = i + 1; j < n; j++) {\n            if (gudang[j].nama < gudang[kecil].nama) {\n                kecil = j;\n            }\n        }\n        Barang sementara = gudang[i];\n        gudang[i] = gudang[kecil];\n        gudang[kecil] = sementara;\n    }\n    int jenis = 0;\n    int total = 0;\n    cout << \"Laporan:\" << endl;\n    for (int i = 0; i < n; i++) {\n        if (gudang[i].stok > 0) {\n            cout << gudang[i].nama << \" \" << gudang[i].stok << endl;\n            jenis++;\n            total = total + gudang[i].stok;\n        }\n    }\n    cout << \"Jenis: \" << jenis << endl;\n    cout << \"Total: \" << total << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "kalkulator-pecahan",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "CLASS_OBJECT"
+      ],
+      "translations": {
+        "id": {
+          "title": "Kalkulator Pecahan",
+          "statement": "*Ulangan dari pertemuan 13 — Pengenalan OOP.*\n\nKalkulator ini menghitung dengan pecahan, bukan bilangan desimal, sehingga hasilnya selalu tepat.\n\nTulis kelas `Pecahan` dengan atribut `private` `pembilang` dan `penyebut` (pakai `long long`), serta metode `public`:\n\n- `void atur(long long a, long long b)` — mengisi pecahan a/b dan langsung **menyederhanakannya**: dibagi FPB-nya, dan penyebut selalu positif (tanda minus pindah ke pembilang);\n- `Pecahan tambah(const Pecahan &lain) const`, `Pecahan kurang(const Pecahan &lain) const`, `Pecahan kali(const Pecahan &lain) const`, `Pecahan bagi(const Pecahan &lain) const` — masing-masing mengembalikan objek `Pecahan` baru yang sudah sederhana;\n- `bool nol() const` — `true` bila pecahan bernilai 0;\n- `void tampil() const` — mencetak `pembilang/penyebut`, atau pembilangnya saja bila penyebutnya 1.\n\nRumusnya: a/b + c/d = (a·d + c·b)/(b·d); a/b − c/d = (a·d − c·b)/(b·d); a/b × c/d = (a·c)/(b·d); a/b ÷ c/d = (a·d)/(b·c).\n\nKalkulator mulai dengan pecahan pertama di masukan. Lalu ada n operasi berbentuk `op c d`: nilai kalkulator dioperasikan dengan pecahan c/d dan hasilnya menjadi nilai baru. Sesudah tiap operasi tampilkan nilainya. Pembagian dengan pecahan bernilai 0 tidak dikerjakan: cetak `Tidak bisa dibagi nol` dan nilai kalkulator tetap.\n\nContoh masukan:\n\n```\n1 2\n4\n+ 1 3\n* 3 5\n/ 0 4\n- 3 2\n```\n\nKeluarannya:\n\n```\n5/6\n1/2\nTidak bisa dibagi nol\n-1\n```\n\n**Kode harus memakai class** (kelas dengan atribut dan metode, lalu objeknya): keluaran yang benar tanpa class hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama: pembilang dan penyebut pecahan awal. Baris kedua: n. Lalu n baris berisi operator (`+`, `-`, `*` atau `/`), c dan d.",
+          "output_format": "Satu baris untuk tiap operasi: nilai kalkulator dalam bentuk paling sederhana, atau `Tidak bisa dibagi nol`.",
+          "constraints": "1 ≤ n ≤ 6; semua pembilang di masukan antara −9 dan 9; semua penyebut di masukan antara 1 dan 9."
+        },
+        "en": {
+          "title": "A Fraction Calculator",
+          "statement": "*Review of meeting 13 — Introduction to OOP.*\n\nThis calculator works with fractions instead of decimal numbers, so its results are always exact.\n\nWrite a class `Pecahan` (fraction) with the `private` attributes `pembilang` (numerator) and `penyebut` (denominator), of type `long long`, and the `public` methods:\n\n- `void atur(long long a, long long b)` — sets the fraction a/b and **simplifies it** at once: divided by the GCD, and the denominator is always positive (a minus sign moves to the numerator);\n- `Pecahan tambah(const Pecahan &lain) const` (add), `Pecahan kurang(const Pecahan &lain) const` (subtract), `Pecahan kali(const Pecahan &lain) const` (multiply), `Pecahan bagi(const Pecahan &lain) const` (divide) — each returns a new, simplified `Pecahan` object;\n- `bool nol() const` — `true` when the fraction equals 0;\n- `void tampil() const` — prints `numerator/denominator`, or the numerator alone when the denominator is 1.\n\nThe formulas: a/b + c/d = (a·d + c·b)/(b·d); a/b − c/d = (a·d − c·b)/(b·d); a/b × c/d = (a·c)/(b·d); a/b ÷ c/d = (a·d)/(b·c).\n\nThe calculator starts with the first fraction of the input. Then come n operations of the form `op c d`: the calculator's value is combined with the fraction c/d and the result becomes the new value. After every operation show the value. Division by a fraction equal to 0 is not carried out: print `Tidak bisa dibagi nol` (cannot divide by zero) and the value stays as it was.\n\nSample input:\n\n```\n1 2\n4\n+ 1 3\n* 3 5\n/ 0 4\n- 3 2\n```\n\nIts output:\n\n```\n5/6\n1/2\nTidak bisa dibagi nol\n-1\n```\n\n**The code must use a class** (a class with attributes and methods, and objects of it): correct output without a class gets only half the marks.",
+          "input_format": "First line: the numerator and the denominator of the starting fraction. Second line: n. Then n lines with an operator (`+`, `-`, `*` or `/`), c and d.",
+          "output_format": "One line per operation: the calculator's value in lowest terms, or `Tidak bisa dibagi nol`.",
+          "constraints": "1 ≤ n ≤ 6; every numerator in the input is between −9 and 9; every denominator in the input is between 1 and 9.",
+          "machine": true
+        },
+        "ar": {
+          "title": "آلة حاسبة للكسور",
+          "statement": "*مراجعة للقاء 13 — مقدمة في البرمجة الكائنية.*\n\nتحسب هذه الآلة بالكسور لا بالأعداد العشرية، فنتائجها مضبوطة دائمًا.\n\nاكتب الصنف `Pecahan` (كسر) وله الخاصيتان الخاصتان `pembilang` (البسط) و `penyebut` (المقام) من النوع `long long`، والتوابع العامة:\n\n- `void atur(long long a, long long b)` — يضع الكسر a/b و**يبسّطه** فورًا: يُقسم على القاسم المشترك الأكبر، ويكون المقام موجبًا دائمًا (تنتقل إشارة السالب إلى البسط)؛\n- `Pecahan tambah(const Pecahan &lain) const` (جمع) و `Pecahan kurang(const Pecahan &lain) const` (طرح) و `Pecahan kali(const Pecahan &lain) const` (ضرب) و `Pecahan bagi(const Pecahan &lain) const` (قسمة) — كل منها يُرجع كائن `Pecahan` جديدًا مبسَّطًا؛\n- `bool nol() const` — `true` إذا كانت قيمة الكسر 0؛\n- `void tampil() const` — يطبع `البسط/المقام`، أو البسط وحده إذا كان المقام 1.\n\nالصيغ: a/b + c/d = (a·d + c·b)/(b·d)؛ a/b − c/d = (a·d − c·b)/(b·d)؛ a/b × c/d = (a·c)/(b·d)؛ a/b ÷ c/d = (a·d)/(b·c).\n\nتبدأ الآلة بالكسر الأول في المدخل. ثم تأتي n عملية بالصيغة `op c d`: تُجرى العملية بين قيمة الآلة والكسر c/d ويصير الناتج القيمة الجديدة. اعرض القيمة بعد كل عملية. القسمة على كسر قيمته 0 لا تُنفَّذ: اطبع `Tidak bisa dibagi nol` (لا تجوز القسمة على صفر) وتبقى القيمة كما هي.\n\nمثال للمدخل:\n\n```\n1 2\n4\n+ 1 3\n* 3 5\n/ 0 4\n- 3 2\n```\n\nومخرجه:\n\n```\n5/6\n1/2\nTidak bisa dibagi nol\n-1\n```\n\n**يجب أن يستعمل الكود صنفًا (class)** (صنف له خصائص وتوابع ثم كائنات منه): المخرج الصحيح بلا صنف ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول: بسط الكسر الابتدائي ومقامه. السطر الثاني: n. ثم n سطرًا فيها عامل (`+` أو `-` أو `*` أو `/`) و c و d.",
+          "output_format": "سطر لكل عملية: قيمة الآلة في أبسط صورة، أو `Tidak bisa dibagi nol`.",
+          "constraints": "1 ≤ n ≤ 6؛ كل بسط في المدخل بين −9 و 9؛ كل مقام في المدخل بين 1 و 9.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nn = 4 if i < 2 else r.randint(1, 6)\nprint(r.randint(-9, 9), r.randint(1, 9))\nprint(n)\nfor j in range(n):\n    op = r.choice('+-*/')\n    c = r.randint(-9, 9)\n    if op == '/' and (r.randint(0, 3) == 0 or (i == 2 and j == 0)):\n        c = 0\n    print(op, c, r.randint(1, 9))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nclass Pecahan {\nprivate:\n    long long pembilang;\n    long long penyebut;\n\npublic:\n    void atur(long long a, long long b) {\n        if (b < 0) {\n            a = -a;\n            b = -b;\n        }\n        long long x = a;\n        if (x < 0) {\n            x = -x;\n        }\n        long long y = b;\n        while (y != 0) {\n            long long sisa = x % y;\n            x = y;\n            y = sisa;\n        }\n        pembilang = a / x;\n        penyebut = b / x;\n    }\n\n    bool nol() const {\n        return pembilang == 0;\n    }\n\n    Pecahan tambah(const Pecahan &lain) const {\n        Pecahan hasil;\n        hasil.atur(pembilang * lain.penyebut + lain.pembilang * penyebut, penyebut * lain.penyebut);\n        return hasil;\n    }\n\n    Pecahan kurang(const Pecahan &lain) const {\n        Pecahan hasil;\n        hasil.atur(pembilang * lain.penyebut - lain.pembilang * penyebut, penyebut * lain.penyebut);\n        return hasil;\n    }\n\n    Pecahan kali(const Pecahan &lain) const {\n        Pecahan hasil;\n        hasil.atur(pembilang * lain.pembilang, penyebut * lain.penyebut);\n        return hasil;\n    }\n\n    Pecahan bagi(const Pecahan &lain) const {\n        Pecahan hasil;\n        hasil.atur(pembilang * lain.penyebut, penyebut * lain.pembilang);\n        return hasil;\n    }\n\n    void tampil() const {\n        if (penyebut == 1) {\n            cout << pembilang << endl;\n        } else {\n            cout << pembilang << \"/\" << penyebut << endl;\n        }\n    }\n};\n\nint main() {\n    Pecahan nilai;\n    long long a, b;\n    int n;\n    cin >> a >> b >> n;\n    nilai.atur(a, b);\n    for (int i = 0; i < n; i++) {\n        char op;\n        cin >> op >> a >> b;\n        Pecahan lain;\n        lain.atur(a, b);\n        if (op == '/' && lain.nol()) {\n            cout << \"Tidak bisa dibagi nol\" << endl;\n            continue;\n        }\n        if (op == '+') {\n            nilai = nilai.tambah(lain);\n        } else if (op == '-') {\n            nilai = nilai.kurang(lain);\n        } else if (op == '*') {\n            nilai = nilai.kali(lain);\n        } else {\n            nilai = nilai.bagi(lain);\n        }\n        nilai.tampil();\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "buku-kas",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [
+        "FILE_IO",
+        "EXCEPTION"
+      ],
+      "translations": {
+        "id": {
+          "title": "Buku Kas",
+          "statement": "*Ulangan dari pertemuan 14 — File Handling dan Exception.*\n\nBuat program buku kas kecil. Catatan (nama dan jumlah uang) disimpan di memori dalam array `struct Catatan { string nama; int jumlah; };`, dan bisa disimpan ke berkas `kas.txt` lalu dimuat lagi.\n\n**Di awal program**, kosongkan `kas.txt` dengan membukanya untuk ditulis lalu menutupnya: program dijalankan berkali-kali, dan berkas dari percobaan sebelumnya bisa masih ada.\n\nLalu baca q perintah, satu per baris:\n\n- `tambah nama jumlah` — tambah catatan di belakang; cetak `Ditambah: <nama>`. Galat: jumlah ≤ 0 → `invalid_argument(\"Jumlah harus positif\")`; kalau jumlahnya sah tetapi nama itu sudah ada → `runtime_error(\"Nama sudah ada\")`.\n- `hapus nama` — hapus catatan itu, urutan yang lain tetap; cetak `Dihapus: <nama>`. Galat: `runtime_error(\"Nama tidak ditemukan\")`.\n- `simpan` — tulis semua catatan di memori ke `kas.txt` (isi lamanya diganti), satu baris `nama jumlah` per catatan; cetak `Tersimpan: <banyak catatan>`.\n- `muat` — **ganti** catatan di memori dengan isi `kas.txt`; cetak `Dimuat: <banyak catatan>`. Perubahan yang belum disimpan hilang.\n- `daftar` — cetak semua catatan di memori, satu baris `nama jumlah` per catatan, atau `(kosong)`.\n- `total` — cetak `Total: ` diikuti jumlah semua catatan di memori.\n- kata lain apa pun — `invalid_argument(\"Perintah tidak dikenal\")`; sisa baris itu dibuang (misalnya dengan `getline`).\n\nSetiap galat dilempar sebagai exception oleh fungsi yang menemukannya dan ditangkap di perulangan perintah, yang mencetak `Galat: ` diikuti pesannya lalu melanjutkan ke perintah berikutnya. Di akhir cetak `Banyak galat: ` diikuti banyak perintah yang gagal.\n\nContoh, tujuh perintah `tambah ani 50`, `tambah budi 20`, `simpan`, `hapus ani`, `tambah ani 0`, `muat`, `daftar` →\n\n```\nDitambah: ani\nDitambah: budi\nTersimpan: 2\nDihapus: ani\nGalat: Jumlah harus positif\nDimuat: 2\nani 50\nbudi 20\nBanyak galat: 1\n```\n\n**Soal ini mensyaratkan berkas dan exception** (`ofstream` / `ifstream` serta `try`, `throw`, `catch`): keluaran yang benar tanpa keduanya hanya mendapat setengah nilai.",
+          "input_format": "Baris pertama q. Lalu q baris perintah.",
+          "output_format": "Keluaran tiap perintah, lalu `Banyak galat: <banyak>`.",
+          "constraints": "1 ≤ q ≤ 15; nama satu kata huruf kecil; −99 ≤ jumlah ≤ 90; catatan di memori tidak pernah lebih dari 15."
+        },
+        "en": {
+          "title": "Cash Book",
+          "statement": "*Review of meeting 14 — File Handling and Exceptions.*\n\nBuild a small cash-book program. Records (a name and an amount of money) are kept in memory in an array of `struct Catatan { string nama; int jumlah; };`, and can be saved to the file `kas.txt` and loaded again.\n\n**At the start of the program**, empty `kas.txt` by opening it for writing and closing it: the program is run many times, and the file from an earlier run may still be there.\n\nThen read q commands, one per line:\n\n- `tambah nama jumlah` (add) — add a record at the end; print `Ditambah: <name>`. Errors: amount ≤ 0 → `invalid_argument(\"Jumlah harus positif\")` (\"the amount must be positive\"); if the amount is valid but the name already exists → `runtime_error(\"Nama sudah ada\")` (\"name already exists\").\n- `hapus nama` (delete) — remove that record, the order of the others stays; print `Dihapus: <name>`. Error: `runtime_error(\"Nama tidak ditemukan\")` (\"name not found\").\n- `simpan` (save) — write all records in memory to `kas.txt` (replacing its old contents), one line `nama jumlah` per record; print `Tersimpan: <number of records>`.\n- `muat` (load) — **replace** the records in memory by the contents of `kas.txt`; print `Dimuat: <number of records>`. Changes not yet saved are lost.\n- `daftar` (list) — print all records in memory, one line `nama jumlah` per record, or `(kosong)` (\"empty\").\n- `total` — print `Total: ` followed by the sum of all amounts in memory.\n- any other word — `invalid_argument(\"Perintah tidak dikenal\")` (\"unknown command\"); the rest of that line is discarded (for instance with `getline`).\n\nEvery error is thrown as an exception by the function that finds it and caught in the command loop, which prints `Galat: ` followed by the message and goes on with the next command. At the end print `Banyak galat: ` (\"number of errors\") followed by the number of commands that failed.\n\nExample, the seven commands `tambah ani 50`, `tambah budi 20`, `simpan`, `hapus ani`, `tambah ani 0`, `muat`, `daftar` →\n\n```\nDitambah: ani\nDitambah: budi\nTersimpan: 2\nDihapus: ani\nGalat: Jumlah harus positif\nDimuat: 2\nani 50\nbudi 20\nBanyak galat: 1\n```\n\n**This problem requires files and exceptions** (`ofstream` / `ifstream` as well as `try`, `throw`, `catch`): correct output without both gets only half the marks.",
+          "input_format": "The first line holds q. Then q command lines.",
+          "output_format": "The output of every command, then `Banyak galat: <count>`.",
+          "constraints": "1 ≤ q ≤ 15; a name is one lowercase word; −99 ≤ amount ≤ 90; there are never more than 15 records in memory.",
+          "machine": true
+        },
+        "ar": {
+          "title": "دفتر الصندوق",
+          "statement": "*مراجعة للقاء 14 — التعامل مع الملفات والاستثناءات.*\n\nاصنع برنامج دفتر صندوق صغيرًا. تُحفظ السجلات (اسم ومبلغ) في الذاكرة في مصفوفة من `struct Catatan { string nama; int jumlah; };`، ويمكن حفظها في الملف `kas.txt` ثم تحميلها من جديد.\n\n**في بداية البرنامج** أفرغ `kas.txt` بفتحه للكتابة ثم إغلاقه: البرنامج يُشغَّل مرات كثيرة، وقد يبقى الملف من تشغيل سابق.\n\nثم اقرأ q أمرًا، أمرًا في كل سطر:\n\n- `tambah nama jumlah` (أضف) — أضف سجلًّا في الآخر؛ اطبع `Ditambah: <الاسم>`. الأخطاء: المبلغ ≤ 0 ← `invalid_argument(\"Jumlah harus positif\")` (أي «يجب أن يكون المبلغ موجبًا»)؛ وإذا كان المبلغ صالحًا لكن الاسم موجود ← `runtime_error(\"Nama sudah ada\")` (أي «الاسم موجود»).\n- `hapus nama` (احذف) — احذف ذلك السجل مع بقاء ترتيب غيره؛ اطبع `Dihapus: <الاسم>`. الخطأ: `runtime_error(\"Nama tidak ditemukan\")` (أي «الاسم غير موجود»).\n- `simpan` (احفظ) — اكتب كل سجلات الذاكرة في `kas.txt` (بدل محتواه القديم)، سطر `nama jumlah` لكل سجل؛ اطبع `Tersimpan: <عدد السجلات>`.\n- `muat` (حمّل) — **استبدل** بسجلات الذاكرة محتوى `kas.txt`؛ اطبع `Dimuat: <عدد السجلات>`. تضيع التغييرات التي لم تُحفظ.\n- `daftar` (القائمة) — اطبع كل سجلات الذاكرة، سطر `nama jumlah` لكل سجل، أو `(kosong)` (أي «فارغ»).\n- `total` — اطبع `Total: ` يليه مجموع كل المبالغ في الذاكرة.\n- أي كلمة أخرى — `invalid_argument(\"Perintah tidak dikenal\")` (أي «أمر غير معروف»)؛ ويُهمل باقي ذلك السطر (مثلًا بـ `getline`).\n\nكل خطأ ترميه استثناءً الدالةُ التي تكتشفه ويُلتقط في حلقة الأوامر التي تطبع `Galat: ` تليها الرسالة ثم تواصل مع الأمر التالي. في النهاية اطبع `Banyak galat: ` (أي «عدد الأخطاء») يليه عدد الأوامر التي فشلت.\n\nمثال، الأوامر السبعة `tambah ani 50` و `tambah budi 20` و `simpan` و `hapus ani` و `tambah ani 0` و `muat` و `daftar` ←\n\n```\nDitambah: ani\nDitambah: budi\nTersimpan: 2\nDihapus: ani\nGalat: Jumlah harus positif\nDimuat: 2\nani 50\nbudi 20\nBanyak galat: 1\n```\n\n**هذه المسألة تشترط الملفات والاستثناءات** (`ofstream` / `ifstream` وكذلك `try` و `throw` و `catch`): المخرج الصحيح بلا الاثنين معًا ينال نصف الدرجة فقط.",
+          "input_format": "السطر الأول q. ثم q سطر أوامر.",
+          "output_format": "مخرج كل أمر ثم `Banyak galat: <العدد>`.",
+          "constraints": "1 ≤ q ≤ 15؛ الاسم كلمة واحدة بحروف صغيرة؛ −99 ≤ المبلغ ≤ 90؛ لا يزيد عدد سجلات الذاكرة على 15 أبدًا.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\norang = [\"ani\", \"budi\", \"citra\", \"dedi\", \"eka\"]\n\n\ndef j():\n    return str(r.randint(1, 90))\n\n\ndef acak():\n    p = r.random()\n    if p < 0.38:\n        return \"tambah \" + r.choice(orang) + \" \" + (str(r.randint(-20, 0)) if r.random() < 0.15 else j())\n    if p < 0.55:\n        return \"hapus \" + r.choice(orang)\n    if p < 0.67:\n        return \"simpan\"\n    if p < 0.79:\n        return \"muat\"\n    if p < 0.88:\n        return \"daftar\"\n    if p < 0.95:\n        return \"total\"\n    return r.choice([\"ubah ani 5\", \"keluar\", \"cetak\", \"bersih semua\", \"Tambah budi 3\"])\n\n\nb = [acak() for _ in range(r.randint(3, 15))]\nif i == 0:\n    b = [\"tambah ani \" + j(), \"tambah budi \" + j(), \"simpan\", \"hapus ani\", \"daftar\", \"muat\", \"daftar\"]\nif i == 1:\n    b = [\"tambah citra \" + j(), \"tambah citra \" + j(), \"tambah dedi -\" + j(), \"hapus eka\", \"cetak\", \"total\", \"muat\", \"total\"]\nif i == 2:\n    b = [\"muat\", \"daftar\", \"simpan\", \"tambah eka \" + j(), \"muat\", \"daftar\", \"total\"]\nprint(len(b))\nprint(\"\\n\".join(b))\n",
+      "reference_solution": "#include <iostream>\n#include <fstream>\n#include <stdexcept>\n#include <string>\nusing namespace std;\n\nstruct Catatan {\n    string nama;\n    int jumlah;\n};\n\nint cari(Catatan kas[], int n, string nama) {\n    for (int k = 0; k < n; k++) {\n        if (kas[k].nama == nama) {\n            return k;\n        }\n    }\n    return -1;\n}\n\nvoid tambah(Catatan kas[], int &n, string nama, int jumlah) {\n    if (jumlah <= 0) {\n        throw invalid_argument(\"Jumlah harus positif\");\n    }\n    if (cari(kas, n, nama) != -1) {\n        throw runtime_error(\"Nama sudah ada\");\n    }\n    kas[n].nama = nama;\n    kas[n].jumlah = jumlah;\n    n++;\n}\n\nvoid hapus(Catatan kas[], int &n, string nama) {\n    int letak = cari(kas, n, nama);\n    if (letak == -1) {\n        throw runtime_error(\"Nama tidak ditemukan\");\n    }\n    for (int k = letak; k < n - 1; k++) {\n        kas[k] = kas[k + 1];\n    }\n    n--;\n}\n\nvoid simpan(Catatan kas[], int n) {\n    ofstream tulis(\"kas.txt\");\n    for (int k = 0; k < n; k++) {\n        tulis << kas[k].nama << \" \" << kas[k].jumlah << endl;\n    }\n    tulis.close();\n}\n\nint muat(Catatan kas[]) {\n    ifstream baca(\"kas.txt\");\n    int n = 0;\n    while (baca >> kas[n].nama >> kas[n].jumlah) {\n        n++;\n    }\n    baca.close();\n    return n;\n}\n\nint main() {\n    Catatan kas[20];\n    int n = 0;\n    int galat = 0;\n    simpan(kas, 0);\n    int q;\n    cin >> q;\n    for (int t = 0; t < q; t++) {\n        string perintah;\n        cin >> perintah;\n        try {\n            if (perintah == \"tambah\") {\n                string nama;\n                int jumlah;\n                cin >> nama >> jumlah;\n                tambah(kas, n, nama, jumlah);\n                cout << \"Ditambah: \" << nama << endl;\n            } else if (perintah == \"hapus\") {\n                string nama;\n                cin >> nama;\n                hapus(kas, n, nama);\n                cout << \"Dihapus: \" << nama << endl;\n            } else if (perintah == \"simpan\") {\n                simpan(kas, n);\n                cout << \"Tersimpan: \" << n << endl;\n            } else if (perintah == \"muat\") {\n                n = muat(kas);\n                cout << \"Dimuat: \" << n << endl;\n            } else if (perintah == \"daftar\") {\n                if (n == 0) {\n                    cout << \"(kosong)\" << endl;\n                }\n                for (int k = 0; k < n; k++) {\n                    cout << kas[k].nama << \" \" << kas[k].jumlah << endl;\n                }\n            } else if (perintah == \"total\") {\n                int total = 0;\n                for (int k = 0; k < n; k++) {\n                    total = total + kas[k].jumlah;\n                }\n                cout << \"Total: \" << total << endl;\n            } else {\n                string sisa;\n                getline(cin, sisa);\n                throw invalid_argument(\"Perintah tidak dikenal\");\n            }\n        } catch (const exception &e) {\n            cout << \"Galat: \" << e.what() << endl;\n            galat++;\n        }\n    }\n    cout << \"Banyak galat: \" << galat << endl;\n    return 0;\n}\n"
+    }
+  ]
+}

@@ -11,7 +11,7 @@
 $wib   = new DateTimeZone('Asia/Jakarta');
 $lokal = static fn (?string $utc, string $format): string => $utc === null ? '' : (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone($wib)->format($format);
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="/mata-kuliah/<?= (int) $kelas['course_id'] ?>/<?= (int) $kelas['academic_year_id'] ?>"><span class="panah-balik" aria-hidden="true"></span> <?= lang('Kelas.kelas.kembali') ?></a></p>
 <h1>
     <span class="ltr"><?= esc($kelas['matkul_kode']) ?></span> <?= esc($kelas['name']) ?>
@@ -116,6 +116,18 @@ $lokal = static fn (?string $utc, string $format): string => $utc === null ? '' 
     <p class="redup"><?= lang('Kelas.tugas.petunjukKelas') ?></p>
     <?= view('_tugas_tabel', ['tugas' => $tugas, 'dasar' => '/kelas/' . (int) $kelas['id'], 'kelasId' => (int) $kelas['id'], 'dikirim' => $dikirim, 'jumlahMahasiswa' => count($mahasiswa), 'bolehTambah' => $bolehUbah]) ?>
 <?php endif ?>
+
+<h2 id="kelompok"><?= lang('Kelas.kelompok.judul') ?></h2>
+<div class="kartu" data-kelompok-ringkas>
+    <p><?= lang('Kelas.kelompok.infoStaf') ?></p>
+    <div class="baris-tombol"><a class="tombol tombol-sekunder tombol-kecil" href="/kelas/<?= (int) $kelas['id'] ?>/kelompok"><?= lang('Kelas.kelompok.kelola') ?></a></div>
+</div>
+
+<h2 id="pengumuman"><?= lang('Kelas.pengumuman.judul') ?></h2>
+<div class="kartu" data-pengumuman-ringkas>
+    <p><?= lang('Kelas.pengumuman.petunjuk.kelas') ?></p>
+    <div class="baris-tombol"><a class="tombol tombol-sekunder tombol-kecil" href="/kelas/<?= (int) $kelas['id'] ?>/pengumuman"><?= lang('Kelas.pengumuman.kelola') ?></a></div>
+</div>
 
 <h2><?= lang('Kelas.kelas.mahasiswa') ?> (<span data-jumlah-mahasiswa><?= count($mahasiswa) ?></span>)</h2>
 <?php if ($mahasiswa === []): ?>

@@ -6,7 +6,9 @@
  * sendiri), $isian, $pertemuan, $html, $orang, $galat.
  * Di sisi mata kuliah: $kelas (per kelas yang dilihat: id, nama, g, dikirim, dari).
  * Di sisi kelas: $urut (id mahasiswa), $mantan, $ringkasan (Tugas::ringkasan), $bolehKelas
- * (kelas ini bisa ditulis), $isianWaktu (isian waktu yang ditolak, atau null).
+ * (kelas ini bisa ditulis), $isianWaktu (isian waktu yang ditolak, atau null). Tugas kelompok:
+ * $setKelompok (set kelas ini), $kelompok (Tugas::kelompokTugas), $ringkasKelompok
+ * (Tugas::ringkasanSemuaKelompok), $tanpaKelompok (mahasiswa aktif tanpa kelompok untuk tugas ini).
  */
 use App\Libraries\EksporTugas;
 use App\Libraries\Tugas;
@@ -18,7 +20,7 @@ $diKelas = $ctx['kelas'] !== null;
 $tombol  = static fn (string $tindakan, string $kelas = 'tombol-sekunder'): string => '<form method="post" action="' . $alamat . '/status" class="inline">' . csrf_field()
     . '<input type="hidden" name="tindakan" value="' . $tindakan . '"><button type="submit" class="tombol ' . $kelas . '" data-tindakan="' . $tindakan . '">' . lang('Kelas.tugas.tindakan.' . $tindakan) . '</button></form>';
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="<?= $ctx['dasar'] ?>"><span class="panah-balik" aria-hidden="true"></span> <?= lang($diKelas ? 'Kelas.materi.kembaliKelas' : 'Kelas.kelas.kembali') ?></a></p>
 <h1><span dir="auto"><?= esc($g['judul']) ?></span> <?= view('_tugas_status', ['g' => $g, 'diKelas' => $diKelas]) ?></h1>
 
@@ -89,6 +91,16 @@ $tombol  = static fn (string $tindakan, string $kelas = 'tombol-sekunder'): stri
                     <input type="time" id="w-<?= $x ?>-jam" name="<?= $x ?>_jam" value="<?= esc($w[$x . '_jam'], 'attr') ?>">
                 </fieldset>
             <?php endforeach ?>
+            <?php if ($g['mode'] === 'KELOMPOK'): ?>
+                <label for="w-set"><?= lang('Kelas.tugas.set') ?></label>
+                <select id="w-set" name="set">
+                    <option value=""><?= lang('Kelas.tugas.setPilih') ?></option>
+                    <?php foreach ($setKelompok as $sk): ?>
+                        <option value="<?= (int) $sk['id'] ?>"<?= (string) ($isianWaktu['set'] ?? $g['set_kelompok_id']) === (string) $sk['id'] ? ' selected' : '' ?>><?= esc($sk['nama']) ?></option>
+                    <?php endforeach ?>
+                </select>
+                <p class="petunjuk"><?= lang('Kelas.tugas.setInfo') ?> <a href="<?= $ctx['dasar'] ?>/kelompok"><?= lang('Kelas.kelompok.kelola') ?></a></p>
+            <?php endif ?>
             <p class="petunjuk"><?= lang('Kelas.tugas.waktuPetunjuk') ?></p>
             <p class="petunjuk"><?= lang('Kelas.tugas.waktuBentrok') ?></p>
             <div class="baris-tombol"><button type="submit" class="tombol"><?= lang('Kelas.tugas.simpanWaktu') ?></button></div>
@@ -131,10 +143,72 @@ $tombol  = static fn (string $tindakan, string $kelas = 'tombol-sekunder'): stri
                 <button type="submit" class="tombol tombol-sekunder"><?= lang('Kelas.tugas.ekspor.zip') ?></button>
             </form>
         </div>
-        <p class="petunjuk"><?= lang('Kelas.tugas.ekspor.info') ?></p>
+        <p class="petunjuk"><?= lang($g['mode'] === 'KELOMPOK' ? 'Kelas.tugas.ekspor.infoKelompok' : 'Kelas.tugas.ekspor.info') ?></p>
     </div>
 
-    <?php if ($urut === []): ?>
+    <?php if ($g['mode'] === 'KELOMPOK'): ?>
+        <?php if ($g['set_kelompok_id'] === null): ?>
+            <div class="kartu" data-tanpa-set><p><?= lang('Kelas.tugas.tanpaSet') ?></p></div>
+        <?php elseif ($kelompok === []): ?>
+            <div class="kartu" data-tanpa-kelompok><p><?= lang('Kelas.kelompok.grup.kosong') ?></p></div>
+        <?php else: ?>
+            <div class="tabel-wadah kartu">
+                <table data-kiriman-kelompok>
+                    <thead>
+                    <tr>
+                        <th scope="col"><?= lang('Kelas.kelompok.satu') ?></th>
+                        <th scope="col"><?= lang('Kelas.kelompok.anggotaJudul') ?></th>
+                        <th scope="col"><?= lang('Kelas.materi.statusJudul') ?></th>
+                        <th scope="col"><?= lang('Kelas.tugas.kirimanTerakhir') ?></th>
+                        <th scope="col"><?= lang('Kelas.tugas.nilai') ?></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($kelompok as $kel): ?>
+                        <?php
+                        $r = $ringkasKelompok[$kel['id']];
+                        $k = $r['kiriman'];
+                        $n = $r['nilai'];
+                        $s = EksporTugas::keadaan($k, $n);
+                        ?>
+                        <tr data-kelompok="<?= (int) $kel['id'] ?>" data-keadaan="<?= $s ?>">
+                            <td>
+                                <a href="<?= $alamat ?>/kelompok/<?= (int) $kel['id'] ?>" dir="auto"><?= esc($kel['nama']) ?></a>
+                                <?php if ($r['perpanjangan'] !== null): ?> <span class="lencana keadaan-terjadwal" data-perpanjangan><?= lang('Kelas.tugas.perpanjangan.lencana') ?> <span class="ltr"><?= esc(Waktu::lokal($r['perpanjangan']['tenggat'])) ?></span></span><?php endif ?>
+                            </td>
+                            <td>
+                                <?php if ($kel['anggota'] === []): ?><span class="redup"><?= lang('Kelas.kelompok.grup.tanpaAnggota') ?></span><?php endif ?>
+                                <?php foreach ($kel['anggota'] as $i => $u): ?><?= $i > 0 ? ', ' : '' ?><?= esc($orang[$u]['nama'] ?? lang('Kelas.akunHilang')) ?><?php endforeach ?>
+                            </td>
+                            <td>
+                                <span class="lencana<?= $s === 'belum' ? '' : ' keadaan-buka' ?>"><?= lang('Kelas.tugas.keadaan.' . $s) ?></span>
+                                <?php if ($k !== null && (int) $k['terlambat'] === 1 && $s !== 'terlambat'): ?> <span class="lencana" data-terlambat><?= lang('Kelas.tugas.keadaan.terlambat') ?></span><?php endif ?>
+                            </td>
+                            <td><?php if ($k !== null): ?><span class="ltr"><?= esc(Waktu::lokal($k['dikirim_pada'])) ?></span> · <?= lang('Kelas.tugas.versiKe', [(int) $k['versi']]) ?><?php else: ?>—<?php endif ?></td>
+                            <td>
+                                <?php if ($n !== null): ?>
+                                    <span class="ltr" data-skor><?= esc(Tugas::tampilSkor($n['skor'])) ?> / <?= (int) $g['skor_maks'] ?></span>
+                                    <?php if ($k !== null && (int) $n['versi_dinilai'] !== (int) $k['versi']): ?> <span class="lencana keadaan-terjadwal" data-versi-lama><?= lang('Kelas.tugas.versiLama') ?></span><?php endif ?>
+                                <?php else: ?>—<?php endif ?>
+                            </td>
+                        </tr>
+                    <?php endforeach ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif ?>
+        <?php if ($tanpaKelompok !== []): ?>
+            <div class="kartu" data-tanpa-kelompok-tugas>
+                <p><strong><?= lang('Kelas.tugas.tanpaKelompokJudul') ?> (<?= count($tanpaKelompok) ?>)</strong></p>
+                <ul>
+                    <?php foreach ($tanpaKelompok as $u): ?>
+                        <li data-mahasiswa="<?= esc($u, 'attr') ?>"><span class="ltr redup"><?= esc($orang[$u]['nomor_induk'] ?? '—') ?></span> <?= esc($orang[$u]['nama'] ?? lang('Kelas.akunHilang')) ?></li>
+                    <?php endforeach ?>
+                </ul>
+                <p class="petunjuk"><?= lang('Kelas.tugas.tanpaKelompokInfo') ?></p>
+            </div>
+        <?php endif ?>
+    <?php elseif ($urut === []): ?>
         <div class="kartu"><p><?= lang('Kelas.kelas.tanpaMahasiswa') ?></p></div>
     <?php else: ?>
         <div class="tabel-wadah kartu">

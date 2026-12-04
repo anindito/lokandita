@@ -750,7 +750,7 @@ Values are written without quotes.
   - The 14-day retention removes old backup folders — dumps and lists — and never a file of the store.
   - **No copy leaves the server automatically** (the owner's decision of 2026-11-29, replacing the earlier "a copy off the server"): the owner downloads backups by hand from time to time. Every run of `infra/backup.sh` says so, and names the two things to download: the backup folder and the store. Until that is done, data and backups share one disk.
   - Measured on 2026-11-29: copying out of a container runs at about 10 MB/s (512 MB in 54 s), so a first 14 GB takes about 25 minutes and a 2 GB deadline night about 3.5 minutes; hashing runs at about 1 GB/s. Disk cost is once the size of the files.
-- `infra/uji-restore.sh` for LokaKelas: it restores the `lokakelas` schema with the others; refuses a list line whose name is not a key; checks **every file of the list against the store by size and SHA-256**; requires the test file (§9) in the list, copies it out of the store and compares it with the fixed content and with the live volume; requires every file of the list to exist in the live volume with the same content; and, once the tables exist, checks every row of the restored `dokumen` table (columns `kunci`, `byte`, `sha256`, §26) against its line in the list — **since K3: every uploaded materi is in the backup with the size and SHA-256 the application recorded when it accepted the file** (`periksa_baris_dokumen` in `infra/lib-berkas.sh`) — then really restores the files of the five newest `dokumen` rows out of the store into a temporary directory and compares each with its row (`pulihkan_dokumen`), requires every materi of kind `BERKAS` in the restored database to have a version with its dokumen, and fails when a table whose rows are never deleted (`kiriman`, `presensi`, `dokumen`, `materi`, `materi_versi`, `akses_materi`, `log_audit`) holds more rows in the backup than live. With no `dokumen` row it says that the row check proved nothing yet. A backup made before K1 has no list and is refused; a backup made before K3 has no `dokumen` table and is refused too.
+- `infra/uji-restore.sh` for LokaKelas: it restores the `lokakelas` schema with the others; refuses a list line whose name is not a key; checks **every file of the list against the store by size and SHA-256**; requires the test file (§9) in the list, copies it out of the store and compares it with the fixed content and with the live volume; requires every file of the list to exist in the live volume with the same content; and, once the tables exist, checks every row of the restored `dokumen` table (columns `kunci`, `byte`, `sha256`, §26) against its line in the list — **since K3: every uploaded materi is in the backup with the size and SHA-256 the application recorded when it accepted the file** (`periksa_baris_dokumen` in `infra/lib-berkas.sh`) — then really restores the files of the five newest `dokumen` rows out of the store into a temporary directory and compares each with its row (`pulihkan_dokumen`), requires every materi of kind `BERKAS` in the restored database to have a version with its dokumen, and fails when a table whose rows are never deleted (`kiriman`, `presensi`, `dokumen`, `materi`, `materi_versi`, `akses_materi`, `pengumuman`, `pengumuman_lampiran`, `pengumuman_baca`, `set_kelompok`, `kelompok`, `anggota_kelompok`, `tugas_anggota`, `nilai_kelompok`, `log_audit`) holds more rows in the backup than live. With no `dokumen` row it says that the row check proved nothing yet. A backup made before K1 has no list and is refused; a backup made before K3 has no `dokumen` table and is refused too.
 - `infra/tes-cadangan-berkas.sh` tests the mechanism with real files on a temporary Docker volume and a temporary store, never the production ones: first, unchanged and incremental runs; an old backup still giving back exactly its own files; a restored copy equal byte for byte; and the cases that must fail — one changed byte, a changed size, a missing file, a list without the test file, a foreign name, a symbolic link, a file changed after it was backed up. Since K3 also the `dokumen` rows: rows whose files are all in the backup pass and their files come back out of the store byte for byte; a row whose file is not in that backup (uploaded after it), a row without any file, a row with another SHA-256 or another size, and a row whose name is not a key must each fail.
 - `infra/sidik-tetap.sh` (since LokaKelas stage K2) prints a fingerprint of what a LokaKelas stage must not change, to be taken before and after a deploy and compared with `diff`: the files inside the running images of `lokakode`, `lokaujian` and `portal` (without `writable/`), the MySQL grants of every app user except `lokakelas_app`, the shape of the schemas `lokakode`, `lokaujian`, `portal` and `roster` (columns, indexes, keys, views), the content of the six roster tables, and the rows of `app_access` of every app other than `lokakelas`. It only reads and prints hashes, grants and counts. It does not cover the content of LokaKode's and LokaUjian's tables, which changes whenever students work.
 - A stage is not finished until `smoke.sh` passes after deploy.
@@ -886,7 +886,7 @@ Common top level: `{ "aplikasi": "auth|lokakode|lokaujian", "dibuat": "<ISO 8601
 | LokaKode | `pendaftaran[]` (`mata_kuliah, kelas, tahun_ajaran, status`), `mengajar[]` (`mata_kuliah, kelas, tahun_ajaran`), `mengampu[]` (`mata_kuliah`), `nilai_pertemuan[]`, `nilai_soal[]`, `kiriman[]` (with the user's own `source`, verdict and score), `draf[]`, `peristiwa_integritas[]` (`created_at, kind`), `preferensi_tampilan`; since stage 10b (§17) `notifikasi[]` (`created_at, kind, read_at`), `klarifikasi[]` (the user's own questions: `created_at, soal, pertanyaan, jawaban, answered_at, terbit_ke_kelas`), `jawaban_klarifikasi[]` (answers the user wrote as staff: `answered_at, soal, jawaban, terbit_ke_kelas` — never the question, which is another person's) and `pengumuman[]` (announcements the user wrote: `created_at, kelas, judul, isi, withdrawn_at`) |
 | LokaUjian | `pengerjaan[]` (`ujian` = title, `mata_kuliah` = course code, `kelas`, `mulai`, `kumpul`, `cara_kumpul`, `tambahan_menit`, `buka_ulang_menit`, and `nilai_objektif`, `poin_objektif` **only when the results of that class are released** and the attempt is scored), `jawaban[]` (`ujian`, `nomor` as the user saw it, `tipe`, `jawaban` = the user's own text, `benar`/`salah`, or the letter of the chosen option in the order the user saw, `disimpan`), `peristiwa_integritas[]` (`created_at`, `kind`), and for staff `sesi_dijalankan[]` (`waktu`, `tindakan` = the audit action, `ujian` = title; the user's own audit rows on sessions) and `ujian_dibuat[]` (`judul`, `created_at`) |
 
-**LokaKelas (since stage K3)** answers the same two routes behind filter `masuk`; its rate-limit key lives in Redis DB `4` and the audit row is `data.diekspor` in `lokakelas.log_audit`. Keys: `materi_dibuka[]` (`judul, jenis, mata_kuliah` = course code, `kelas`, `pertama_dibuka, terakhir_dibuka` — the user's own access trail), and for staff `materi_dibuat[]` (`judul, jenis, mata_kuliah, kelas, status, dibuat`), `berkas_diunggah[]` (`nama, tipe, byte, mata_kuliah, kelas, diunggah` — never the content of a file) and `tindakan[]` (`waktu, aksi`; the user's own rows of the audit log, without `sebelum` and `sesudah`). **Since K4** also `kiriman[]` (every version the user handed in: `tugas` = title, `mata_kuliah`, `kelas`, `versi`, `dikirim`, `terlambat`, `teks`, `tautan`, `berkas[]` with `nama, tipe, byte` — never the content of a file), `nilai[]` (`tugas, mata_kuliah, kelas, skor, skor_maks, umpan_balik, dinilai` — **only marks released for the class in which the mark was given**; the condition is in the query), `perpanjangan[]` (`tugas, mata_kuliah, kelas, tenggat, alasan, diberikan` — extensions the user received) and for staff `tugas_dibuat[]` (`judul, mata_kuliah, kelas, status, dibuat`). Never: an unreleased mark or its feedback, and who gave a mark or an extension. **The Portal's `/data-saya` does not link to it yet** (the owner's decision with K3's plan): the host is in maintenance and a link would lead to a `503`; the link comes when the host opens (K7). Until then the page is reached from LokaKelas's own navigation.
+**LokaKelas (since stage K3)** answers the same two routes behind filter `masuk`; its rate-limit key lives in Redis DB `4` and the audit row is `data.diekspor` in `lokakelas.log_audit`. Keys: `materi_dibuka[]` (`judul, jenis, mata_kuliah` = course code, `kelas`, `pertama_dibuka, terakhir_dibuka` — the user's own access trail), and for staff `materi_dibuat[]` (`judul, jenis, mata_kuliah, kelas, status, dibuat`), `berkas_diunggah[]` (`nama, tipe, byte, mata_kuliah, kelas, diunggah` — never the content of a file) and `tindakan[]` (`waktu, aksi`; the user's own rows of the audit log, without `sebelum` and `sesudah`). **Since K4** also `kiriman[]` (every version the user handed in: `tugas` = title, `mata_kuliah`, `kelas`, `versi`, `dikirim`, `terlambat`, `teks`, `tautan`, `berkas[]` with `nama, tipe, byte` — never the content of a file), `nilai[]` (`tugas, mata_kuliah, kelas, skor, skor_maks, umpan_balik, dinilai` — **only marks released for the class in which the mark was given**; the condition is in the query), `perpanjangan[]` (`tugas, mata_kuliah, kelas, tenggat, alasan, diberikan` — extensions the user received) and for staff `tugas_dibuat[]` (`judul, mata_kuliah, kelas, status, dibuat`). **Since K4b** also `kelompok[]` (`set, kelompok, mata_kuliah, kelas, masuk, keluar` — the user's own membership history, `keluar` `null` while a member; never another member's name), and each `nilai[]` entry carries `disesuaikan` and `alasan_penyesuaian`; `kiriman[]` stays what the user sent themselves — a group's version sent by another member is in that member's export. **Since K5** also `pengumuman_dibaca[]` (`judul, mata_kuliah, kelas, dibaca` — announcements the user opened as a mahasiswa, with the time of the first opening) and for staff `pengumuman_dibuat[]` (`judul, isi, mata_kuliah, kelas, sasaran` = `mata_kuliah`, `kelas` or `pertemuan`, `pertemuan` = its number or `null`, `status, dibuat, terbit`). Never: who else read an announcement. Never: an unreleased mark or its feedback, and who gave a mark or an extension. **The Portal's `/data-saya` does not link to it yet** (the owner's decision with K3's plan): the host is in maintenance and a link would lead to a `503`; the link comes when the host opens (K7). Until then the page is reached from LokaKelas's own navigation.
 
 LokaUjian's routes are behind filter `masuk` only, never behind `seb`; its rate-limit key lives in Redis DB `3`. Never in LokaUjian's export: question text, options, keys, pictures, points per question, the minutes or reasons a lecturer wrote, and any row of another person. The Portal's `/data-saya` links to it since stage U6.
 
@@ -1898,7 +1898,7 @@ There is no route that deletes, and none for `PUT`, `PATCH` or `DELETE`.
 
 ## 27. LokaKelas — tugas, kiriman and marks (stage K4, `SPEC-LOKAKELAS.md` §7, §12)
 
-Individual tugas only; group tugas come with K6 (the column `tugas.mode` exists, the app offers and accepts only `INDIVIDU`). Scope is §25: the class or course-year in the address is read from the roster first, every row of the tables below is read bound to it, and what is out of scope is answered like what does not exist.
+This section describes individual tugas (`tugas.mode = 'INDIVIDU'`). Group tugas (`KELOMPOK`, `SPEC-LOKAKELAS.md` §8) use the same tables and routes with the additions of §29; where §29 says nothing, this section holds for them too. K6 is presensi. Scope is §25: the class or course-year in the address is read from the roster first, every row of the tables below is read bound to it, and what is out of scope is answered like what does not exist.
 
 ### Tables (`lokakelas` schema, migration `2026-12-03-000001`)
 
@@ -1994,3 +1994,154 @@ Exports are `POST` with the CSRF field because each writes an audit row. There i
 `infra/smoke.sh` check 35 asks the running system: the six tables exist, every tugas route sends a request without a session to the login page without content, and the export addresses are not reachable by `GET`.
 
 **Transactions (since K4, all of LokaKelas):** every transaction of `Struktur`, `Materi` and `Tugas` starts with `transException(true)->transBegin()`. Without it CodeIgniter answers a statement that fails inside a transaction with `false` instead of an exception, and a request could report success for something that was not stored (`DECISIONS.md`, 2026-12-03).
+
+## 28. LokaKelas — pengumuman (stage K5, `SPEC-LOKAKELAS.md` §9)
+
+Announcements inside LokaKelas, with a badge; no email, no background job, and nothing in the Portal (the owner's decision of 2026-12-04: the Portal badge comes with K7, when the host opens; the Portal and `packages/lokandita-auth` are unchanged by K5). Scope is §25: the class or course-year in the address is read from the roster first, every row below is read bound to it, and what is out of scope is answered like what does not exist.
+
+### Tables (`lokakelas` schema, migration `2026-12-04-000001`)
+
+| Table | Holds |
+|---|---|
+| `pengumuman` | `course_id, academic_year_id` (FK to `matkul_tahun`), `class_id` (`NULL` = every class of the course in that year), `pertemuan_id` (`NULL`, or one pertemuan — only with a `class_id`; CHECK), `judul` (1–190), `isi` (Markdown as §26, 1–20,000 characters, required), `status` (`DRAF`, `TERBIT`, `ARSIP`), `terbit_pada` (required for `TERBIT`), `disematkan` (never together with `ARSIP`; CHECK), `disunting_pada` (set when title, text or pertemuan changed **while students could see it**), who and when |
+| `pengumuman_lampiran` | `pengumuman_id, nomor` (unique together, counted from 1, never reused) → `dokumen` (§26); `dilepas_oleh`, `dilepas_pada` (`NULL` = attached). A detached attachment keeps its row and its file |
+| `pengumuman_baca` | `pengumuman_id, user_id` (PK), `class_id` (the student's class at that moment), `dibaca_pada` — the **first** opening; never updated, never deleted |
+
+The three targets: `class_id NULL` = all classes of the course-year; `class_id` = that class; `class_id` and `pertemuan_id` = one pertemuan of that class. The level is fixed at creation; the pertemuan of a class announcement may be changed.
+
+### When a mahasiswa sees an announcement (`App\Libraries\Pengumuman::TERLIHAT`, in the query)
+
+`status = 'TERBIT'` **and** `terbit_pada <= UTC_TIMESTAMP()`, for the course-year of the class they are `AKTIF` in, with `class_id` `NULL` or that class. "Scheduled" is `TERBIT` with a later `terbit_pada`: it appears by the clock of MySQL, with no job and no action. Lists, the page, the attachment, the badge and every count use this one constant. A draft, a scheduled, an archived announcement and one of another class are answered `404` like one that does not exist.
+
+### Read, and the badge
+
+- **Read** = the announcement's page was answered to a mahasiswa of the class, or one of its attachments was (`INSERT IGNORE`: the first time stays). Seeing the title in a list is not reading. Staff are never recorded. Reading writes no audit row.
+- **Badge** (`BaseController::lencana`): for a mahasiswa, the number of visible announcements without a `pengumuman_baca` row of theirs, per class they are `AKTIF` in now. Shown in the LokaKelas navigation (`[data-lencana-pengumuman]`, the sum) and on each class card of `/beranda` (`[data-lencana-kelas-pengumuman]`). Computed after the controller recorded a reading, so the opened page already shows the lower number. `/data-saya` is the shared package's page without the LokaKelas navigation and shows no badge. Editing an announcement does not make it unread.
+- **Tugas badge** on the class card (`[data-lencana-kelas-tugas]`, `App\Libraries\Tugas::belumDikumpulkan`): tugas visible to the class (§27), without a kiriman of this student, whose state by `Tugas::keadaan` is `tepat` or `terlambat` — extensions count. No rule of its own.
+- **Staff see** "X of Y" per class: Y = students `AKTIF` in the class now, X = those of them with a row; and the names of who has and has not read (`…/pembaca`). A student moved to another class sees the new class's announcements as unread, gets `404` for the old class's, keeps their rows, and is counted only in the class they are in now.
+
+### Attachments
+
+At most 5 attached per announcement, 50 MB each, the eight types and every rule of §26 (type from content, pictures re-encoded, write-once key, upload limit per user). One file per request: the create form takes at most one, further ones are added on the announcement's page (5 × 50 MB does not fit the 128 MB of the edge, §10). PDF and pictures are answered inline, the rest as download, as materi. A mahasiswa gets attached files only; staff also detached ones. Addresses carry the attachment's **number** inside its announcement; no route takes a document id.
+
+### Status, pin, edit
+
+- `tindakan` of `POST …/status`: `terbitkan` (draft or scheduled → now), `jadwalkan` (`tanggal`, `jam` in Asia/Jakarta, must be in the future; from draft or scheduled only — a visible one must be taken back first), `tarik` (→ draft), `arsipkan` (also removes the pin), `pulihkan` (archive → draft), `sematkan`, `lepas_semat`. An action that does not fit the current state is `422` and writes nothing. There is no delete.
+- **Pin:** at most 3 pinned class-level announcements per class and 3 pinned course-level ones per course-year (counted under row locks); a draft or scheduled one may be pinned. Order everywhere: pinned first, then newest `terbit_pada`.
+- **Edit** (`judul`, `isi`, `pertemuan`) in any status; the audit row `pengumuman.diubah` holds title, text and pertemuan **before and after** and `sudah_tampil`. Students see "Diubah" with `disunting_pada`; the earlier text is readable only in `/audit` (superadmin). An unchanged form writes nothing.
+
+### Who may do what
+
+- **Course-level** (all classes): written and changed by superadmin and the pengampu, in the active academic year; a pengajar reads it and sees the count of their own classes (`403` on any change, also through their class's address).
+- **Class-level** (class or one pertemuan): written and changed by staff who see that class, in the active year and a class that is not archived (`403` otherwise; reading stays).
+- **Mahasiswa:** the visible announcements of the class they are `AKTIF` in, and their attached files. Staff routes answer `403` by filter.
+- A course-year that was not prepared (§25) cannot have announcements (`422`).
+
+### Routes
+
+`{k}` class, `{m}/{t}` course and academic year, `{id}` announcement, `{n}` the number of an attachment.
+
+| Route | Who | Does |
+|---|---|---|
+| `GET /kelas/{k}/pengumuman` | staff who see class `k`; its mahasiswa | staff: course-level and this class's, every status, "X of Y" of this class; mahasiswa: the visible ones — title, author, time, pin, unread mark, never the text |
+| `GET /kelas/{k}/pengumuman/{id}` | the same | staff: the manage page; mahasiswa: the announcement, recorded as read |
+| `GET /kelas/{k}/pengumuman/{id}/lampiran/{n}` | the same | the file; for a mahasiswa recorded as read |
+| `GET /kelas/{k}/pengumuman/{id}/pembaca` | staff who see class `k` | who of the class has read, with the first time, and who has not |
+| `GET /mata-kuliah/{m}/{t}/pengumuman`, `GET …/pengumuman/{id}`, `GET …/pengumuman/{id}/lampiran/{n}` | staff who see the course-year | course-level announcements only, with the count of each class they see |
+| `GET …/pengumuman/baru`, `POST …/pengumuman` under both | who may write at that level | `judul`, `isi`, `pertemuan` (1–16 or empty; class only), file field `berkas` (optional); creates a `DRAF`; `303`, `422`, `413`, `429` |
+| `POST …/pengumuman/{id}` | who may change it | `judul`, `isi`, `pertemuan` |
+| `POST …/pengumuman/{id}/status` | the same | `tindakan` as above |
+| `POST …/pengumuman/{id}/lampiran` | the same | file field `berkas`; `422` when 5 are attached |
+| `POST …/pengumuman/{id}/lampiran/{n}/lepas` | the same | detaches; `404` when that number is not attached |
+
+`GET /kelas/{k}` shows a mahasiswa the link to the list with the unread count, and under each pertemuan the visible announcements addressed to it. No route for `PUT`, `PATCH` or `DELETE`.
+
+### Year copy
+
+`Struktur::salin` (§25) copies **no** announcement, and announcements in the target year neither block a copy nor are changed by it (pertemuan rows are updated in place, so an announcement of a pertemuan stays attached).
+
+### Audit actions
+
+`pengumuman.dibuat`, `pengumuman.diubah`, `pengumuman.diterbitkan`, `pengumuman.dijadwalkan`, `pengumuman.jadwal_diubah`, `pengumuman.ditarik`, `pengumuman.diarsipkan`, `pengumuman.dipulihkan`, `pengumuman.disematkan`, `pengumuman.semat_dilepas` (status, `terbit_pada` and pin before and after), `pengumuman.lampiran_ditambah`, `pengumuman.lampiran_dilepas` (number, name, size, SHA-256). Each in the transaction of its change, with course, year and — for a class-level announcement — class. Every transaction of `App\Libraries\Pengumuman` starts with `transException(true)->transBegin()` (§27).
+
+`infra/smoke.sh` check 36 asks the running system: the three tables exist, nine announcement addresses send a request without a session to the login page without content, and six addresses that must not be `GET` routes (the changing ones, a readers page under `/mata-kuliah`, anything with a document id) answer `404`. `infra/uji-restore.sh` counts the three tables among those whose rows are never deleted (§11).
+
+Tests: `tests/Pengumuman/PengumumanTest.php` (visibility and the schedule, reading and badges, edit and audit, levels, pin, attachments, tugas badge), `tests/Policy/MatriksAksesTest.php` (all 19 routes), `tests/Policy/LingkupKelasTest.php` (an announcement of one class in addresses, lists, badges, counts, export, and a moved student), `tests/Struktur/SalinTest.php` (nothing copied, nothing blocked), `tests/Peramban/HalamanTest.php` (three languages, dark, 360 and 390 px).
+
+## 29. LokaKelas — tugas kelompok (stage K4b, `SPEC-LOKAKELAS.md` §8)
+
+Group tugas, built in the K5 session on the owner's order of 2026-12-04 (`DECISIONS.md`). A tugas with `mode = 'KELOMPOK'` is a tugas of §27 in every respect not named here. The Portal and `packages/lokandita-auth` are unchanged. Scope is §25: the class in the address is read from the roster first; a set is read bound to that class, a group bound to that set, and what is out of scope is answered like what does not exist.
+
+### Tables (`lokakelas` schema, migration `2026-12-04-000002`; additions only, no row changed)
+
+| Table | Holds |
+|---|---|
+| `set_kelompok` | one **set** of groups of one class: `course_id, academic_year_id` (FK to `matkul_tahun`), `class_id`, `nama` (1–100, unique per class), `ukuran_min`, `ukuran_maks` (1–50 or `NULL`; CHECK min ≤ max), `kelompok_maks` (1–200 or `NULL`), `daftar_tutup_pada` (`NULL` = registration never opened) |
+| `kelompok` | `set_id`, `nama` (1–60, unique per set), `ketua_user_id` (`NULL`, or a current member; a label only). At most 200 per set. Never deleted; an empty group stays |
+| `anggota_kelompok` | membership as **history**: `set_id, kelompok_id, user_id`, `masuk_pada, masuk_oleh`, `keluar_pada, keluar_oleh` (`NULL` = member now). Leaving or being moved closes one row and opens another. The stored generated column `terbuka` (1 while open, else `NULL`) with the unique key `(set_id, user_id, terbuka)` makes **at most one open membership per student per set** a rule of the database |
+| `tugas_anggota` | `tugas_id, user_id` (PK) → `kelompok_id`, `class_id`, `dibekukan_pada`: the members of a group **for one tugas**, frozen at that group's first kiriman or first mark |
+| `nilai_kelompok` | `tugas_id, kelompok_id` (PK), `class_id`, `skor`, `umpan_balik`, `dokumen_id`, `versi_dinilai`, `dinilai_oleh`, `dinilai_pada`: the group's mark |
+
+New columns on §27's tables: `tugas_kelas.set_kelompok_id`; `kiriman.kelompok_id` with unique `(tugas_id, kelompok_id, versi)` — versions are numbered **per group**, `user_id` is the member who sent that version; `perpanjangan.kelompok_id` (`user_id` becomes nullable; CHECK exactly one of the two); `nilai.kelompok_id`, `nilai.disesuaikan`, `nilai.alasan_penyesuaian` (CHECK: an adjusted row has a group and a reason).
+
+### Registration and the lock
+
+- Registration by students is **open** while `daftar_tutup_pada > UTC_TIMESTAMP()` (the clock of MySQL); otherwise the set is **locked**. A new set is locked. Nothing runs at the closing time. Staff open it with a closing time in the future (`tanggal`, `jam` in Asia/Jakarta) and the three optional limits, and may close it at once.
+- **Current members** of a group = open memberships whose student is `AKTIF` in the class now. A student who moved class or left the roster keeps the row and is neither shown nor counted.
+- Every change to a set runs in one transaction that first locks the `set_kelompok` row `FOR UPDATE`. `ukuran_maks` and `kelompok_maks` are checked inside it: two students asking for the last place at the same moment get one `303` and one `422`.
+- **Mahasiswa, only while open:** create a group (own name, unique in the set; becomes its member), join a group that is not full, leave, choose the ketua of their own group. While locked each of these is `403` and writes nothing. `ukuran_min` is shown as a rule and not enforced.
+- **Staff, at any time, not bound by the limits:** add empty groups ("Kelompok N", N continuing), rename, place a student `AKTIF` in the class in a group, move, take out, set the ketua, and **random grouping** of the students who are in no group: `cara=baru` makes ⌊n ÷ size⌋ new groups (at least one) and spreads the remainder over them (10 students, size 3 → 4, 3, 3); `cara=ada` puts each into the then smallest existing group. Students already in a group are never moved by it.
+- A ketua who leaves the group stops being ketua.
+- **What a mahasiswa sees:** the names of the members of their own group; while registration is open also the name and the number of members of the other groups of the set; never the names of another group's members. Staff of the class see everything.
+
+### A group tugas
+
+- `mode` is chosen when the tugas is made and, like `bentuk`, can be changed only while the tugas has no kiriman and no frozen group (`422` afterwards).
+- Each class chooses its set with its times (`POST …/waktu`, field `set`, a set **of that class**): an opening time without a set is `422`; the set of a class cannot be changed once that class has a kiriman or a frozen group for the tugas (`422`).
+- `Tugas::TERLIHAT` for a group tugas also requires `tugas_kelas.set_kelompok_id`: a class without a set does not see the tugas.
+- **The group of a student for a tugas** (`Tugas::kelompokUntuk`): their `tugas_anggota` row of this class if there is one; otherwise their current group in the class's set — unless that group is already frozen for the tugas without them, then none. A student frozen in a class they have left has no group for that tugas in the new class.
+- **Kiriman:** any member of the group hands in; the version belongs to the group and every member sees all versions with the sender's name and opens the files through the same addresses as in §27 (`…/kiriman/{v}/berkas/{n}`). The first kiriman freezes the group's current members for that tugas. A student without a group sees the tugas and cannot hand in (`422`). Anyone outside the group — another group, no group, another class — gets `404` for its files.
+- **Moved after the hand-in:** the kiriman and the mark stay with the group and with the members frozen at that time. The moved student still sees and may replace that kiriman, and is not a member of the new group for that tugas; a student who joins a group after its first kiriman is without a group for that tugas.
+- **Deadline and extension** are per group: `perpanjangan` rows with `kelompok_id`; `Tugas::keadaan` is asked with the group.
+- **Mark:** `POST …/kelompok/{g}/nilai` writes `nilai_kelompok` and one `nilai` row per frozen member (freezing the current members if the group had no kiriman; a group without members is `422`). **Adjustment:** `POST …/kelompok/{g}/penyesuaian` with `user`, `skor` (0…`skor_maks`, absolute) and `alasan` (required, at most 500) sets that member's `nilai.skor`, `disesuaikan = 1` and the reason; an empty `skor` cancels it and the mark follows the group again. A later change of the group mark does not overwrite an adjusted member's mark; feedback and feedback file are the group's. Release (§27) is unchanged; a member sees their own mark and, if adjusted, the reason.
+- The addresses `…/tugas/{id}/mahasiswa/{u}…` of §27 answer `404` for a group tugas; `…/tugas/{id}/kelompok/{g}…` answer `404` for an individual one and for a group that is not of the set this class uses for the tugas.
+- **Badge and counts:** `Tugas::belumDikumpulkan` counts a group tugas for a student whose group has not handed in; a student without a group is not counted. "X of Y handed in" counts every frozen member of a group that handed in.
+
+### Routes
+
+`{k}` class, `{s}` set, `{g}` group, `{id}` tugas.
+
+| Route | Who | Does |
+|---|---|---|
+| `GET /kelas/{k}/kelompok` | staff who see class `k`; its mahasiswa | the sets of the class; a mahasiswa sees the name of their own group in each |
+| `GET /kelas/{k}/kelompok/{s}` | the same | staff: groups, members, students without a group, and the forms; mahasiswa: as described above |
+| `POST /kelas/{k}/kelompok` | staff who see class `k` | `nama`; a new, empty, locked set; `422` when the name is taken or the course-year is not prepared |
+| `POST /kelas/{k}/kelompok/{s}` | the same | `nama` of the set |
+| `POST …/{s}/pendaftaran` | the same | `tindakan=buka` with `tanggal`, `jam`, `min`, `maks`, `jumlah`; or `tindakan=tutup` |
+| `POST …/{s}/grup` | the same | `jumlah` empty groups |
+| `POST …/{s}/acak` | the same | `cara` (`baru` with `ukuran`, or `ada`); `422` when nobody is without a group |
+| `POST …/{s}/anggota` | the same | `user` (a student `AKTIF` in the class, else `404`), `grup` (empty = take out) |
+| `POST …/{s}/grup/{g}` | the same | `nama` of the group |
+| `POST …/{s}/grup/{g}/ketua` | the same | `user` (a current member; empty = none) |
+| `POST …/{s}/buat`, `…/gabung`, `…/keluar`, `…/ketua` | mahasiswa of class `k` only (filter `masuk:mahasiswa`) | `nama`; `grup`; —; `user`. `303`, `422` (full, name taken, already in a group), `403` (locked) |
+| `GET /kelas/{k}/tugas/{id}/kelompok/{g}` | staff who see class `k` | members for this tugas, all versions, group mark, adjustments, extension |
+| `POST …/kelompok/{g}/nilai`, `…/penyesuaian`, `…/perpanjangan` | the same, class writable | as above |
+| `GET …/kelompok/{g}/kiriman/{v}/berkas/{n}`, `GET …/kelompok/{g}/umpan-balik` | the same | the file, always as an attachment |
+
+Staff routes answer a mahasiswa `403` by filter; the four student routes answer staff `403`. A class that cannot be written (year not active, class archived) answers every `POST` `403`. No route takes a document id; no route for `PUT`, `PATCH` or `DELETE`.
+
+### Exports
+
+For a group tugas the CSV (§27) has, after the name, the column **Kelompok**, and before the feedback **Nilai kelompok** and **Alasan penyesuaian**; **Nilai** is the mark that counts for that student. The class CSV over all tugas has these columns when at least one of its tugas is a group tugas. The ZIP holds the last version of each group, files named `NamaKelompok_namaasli`, text and link in `NamaKelompok_kiriman.txt`.
+
+### Year copy
+
+`Struktur::salin` copies a course-level group tugas with its `mode`; sets, groups and memberships belong to a class and are never copied.
+
+### Audit actions
+
+`kelompok.set_dibuat`, `kelompok.set_diubah`, `kelompok.pendaftaran_dibuka`, `kelompok.pendaftaran_ditutup`, `kelompok.dibuat`, `kelompok.diubah`, `kelompok.diacak`, `kelompok.anggota_dipindah` (student, group before and after), `kelompok.ketua_diubah` — target `set_kelompok`; `nilai.kelompok_diberikan`, `nilai.kelompok_diubah` (group, frozen members, mark before and after), `nilai.disesuaikan`, `nilai.penyesuaian_dibatalkan` (student, group, mark before and after, the group's mark, the reason, `sudah_dirilis`) — target `tugas`. Each in the transaction of its change. The §27 rows `perpanjangan.diberikan` and `tugas.waktu_diubah` now also carry `kelompok` and `set_kelompok` (`null` for an individual tugas). What students do during registration (create, join, leave, choose ketua) writes **no audit row**: the membership rows with `masuk_oleh` and `keluar_oleh` are the record, and each is logged (`kelompok.dibuat_mahasiswa`, `kelompok.bergabung`, `kelompok.keluar`).
+
+`infra/smoke.sh` check 37 asks the running system: the five tables and the four new columns exist, the unique key `uq_anggota_satu` exists and no student is in two groups of one set, five group addresses send a request without a session to the login page without content, and seven changing addresses are not `GET` routes. `infra/uji-restore.sh` counts the five tables among those whose rows are never deleted (§11).
+
+Tests: `tests/Kelompok/KelompokTest.php` (the gate of K4b: three form a group and the fourth is refused, no leaving after the lock, who sees whose names; two students and the last place; random grouping; one member hands in and the others see it, outsiders `404`, group mark, adjustment with audit, moved members, extension, CSV and ZIP; individual tugas unchanged, `/data-saya`), `tests/Policy/MatriksAksesTest.php` (all 20 routes), `tests/Policy/LingkupKelasTest.php` (sets, groups, group kiriman and marks of another class through every address), `tests/Peramban/HalamanTest.php` (three languages, dark, 360 and 390 px).

@@ -8,7 +8,7 @@
  */
 $ini = '/mata-kuliah/' . (int) $mt['id'] . '/' . (int) $mt['tahun_id'];
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="/beranda"><span class="panah-balik" aria-hidden="true"></span> <?= lang('Kelas.nav.kembaliBeranda') ?></a></p>
 <h1><span class="ltr"><?= esc($mt['code']) ?></span> — <?= esc($mt['name']) ?></h1>
 
@@ -102,6 +102,12 @@ $ini = '/mata-kuliah/' . (int) $mt['id'] . '/' . (int) $mt['tahun_id'];
     <h2 id="tugas"><?= lang('Kelas.tugas.judulMatkul') ?></h2>
     <p class="redup"><?= lang('Kelas.tugas.petunjukMatkul') ?></p>
     <?= view('_tugas_tabel', ['tugas' => $tugas, 'dasar' => $ini, 'kelasId' => null, 'dikirim' => [], 'jumlahMahasiswa' => 0, 'bolehTambah' => $bolehUbah]) ?>
+
+    <h2 id="pengumuman"><?= lang('Kelas.pengumuman.judul') ?></h2>
+    <div class="kartu" data-pengumuman-ringkas>
+        <p><?= lang('Kelas.pengumuman.petunjuk.matkul') ?></p>
+        <div class="baris-tombol"><a class="tombol tombol-sekunder tombol-kecil" href="<?= $ini ?>/pengumuman"><?= lang('Kelas.pengumuman.kelola') ?></a></div>
+    </div>
 <?php endif ?>
 
 <h2><?= lang('Kelas.kelas.judul') ?></h2>
