@@ -2868,3 +2868,30 @@ Weaker than it looks, for all seven meetings:
 - `CONCEPT_NOT_MET` has still not been exercised with a real student submission.
 
 Interruptions: the account's usage limit stopped the work twice (about 12:30–19:00 and 21:45–22:10 WIB); the sub-agents were resumed from their transcripts. One import chain hung for about 20 minutes on a mistake of the agent's (a wait command that matched itself); nothing was imported partially.
+
+### DDP101
+
+Same method, with a DDP101 addendum to the brief (beginner level, no base list of concepts). Required concepts by the owner's decision: none at meetings 9 and 10, from meeting 11 on.
+
+| Meeting | Topic | `periksa.py` | Quoted examples | Required in the student's code | Import | Commit |
+|---|---|---|---|---|---|---|
+| 9 | Array satu dimensi | 32 of 32, first run | 44 | none | 32 accepted, 0 rejected | `b4edf94` |
+| 10 | Array multidimensi | 32 of 32, first run | 42 | none | 32 accepted, 0 rejected | `49bc312` |
+| 11 | Pointer dan memori dinamis | 32 of 32, first run | 34 | `POINTER` (18), `MEMORI_DINAMIS` (13), both (1) | 32 accepted, 0 rejected | `1ff78e8` |
+| 12 | Struct, union, typedef | 32 of 32, first run | 38 | `STRUCT` (32) | 32 accepted, 0 rejected | `1a2a140` |
+| 13 | Pengenalan OOP | 32 of 32, first run | 39 | `CLASS_OBJECT` (32) | 32 accepted, 0 rejected | `bd63c2a` |
+| 14 | File handling dan exception | 32 of 32, second run (first: 30; two reference solutions printed a prefix before the function threw) | 42 | `FILE_IO` (14), `EXCEPTION` (14), both (4) | 32 accepted, 0 rejected | `d066ff6` |
+| 15 | Review UAS | 32 of 32, first run | 33 | as in the source problem (22 with, 10 without) | 32 accepted, 0 rejected | `13e1192` |
+
+- Read back from production after the last import: for each of meetings 9–15, 32 problems, 32 versions `PENDING_REVIEW`, 0 rows in `meeting_problems`, meeting not published.
+- **Meeting 15** holds 32 copies: 5 from each of 9, 10, 13, 14 and 6 from each of 11, 12 (`buat-ddp101-pertemuan-15.py`, list `PILIH`), made the same way as for PBO301.
+- **Meeting 15 was changed in production:** `enabled` 0 → 1, title → "Review UAS — Kompilasi Pertemuan 9–14", one audit row `pertemuan.diubah` with `lewat: cli`. The owner said "pertemuan 15 adalah pertemuan review uas"; enabling and renaming it was the agent's reading of that, by analogy with PBO301, and was reported to him. Seed, concept map and seed test are in `8e24383`; the same deploy caveat applies.
+- **The imports ran 02:01–02:28 WIB on 2026-12-05.** From 22:20 the script waited for ten minutes without a student submission and gave up five times (40 minutes each) before it got them. The quiet check counts `SUBMIT` only: during the imports 2–5 student `RUN` jobs per meeting waited up to 30 s.
+
+Weaker than it looks, in addition to the PBO301 list (which applies here too):
+
+- **Meeting 13 has no constructors.** `CONSTRUCTOR_DESTRUCTOR` is not in DDP101's allowed concepts in production, so every class is filled through setter methods. If the syllabus wants constructors at meeting 13, the concept must be added to the meeting and the problems revised. Owner's decision, open.
+- **Meeting 12 avoids a named struct inside a struct.** The analyser reports that as `KOMPOSISI_AGREGASI`, which DDP101 does not allow; the reference solutions use `typedef struct {…} T;` for the inner type. A student who writes the natural nested struct is not penalised (the list limits reference solutions only), but the statements steer towards the workaround. Owner's decision, open.
+- **Meeting 11, `POINTER`:** `*p` and `&x` used only for a pointer parameter of the student's own function count as `PARAMETER_REF`, not `POINTER`. The statements therefore ask for a pointer variable in `main` (for example `tukar-lewat-pointer`); a student who passes `&a` directly gets half marks for a correct answer.
+- **Meeting 14, files:** programs write and read a file in their working directory, and the tests of one submission share that directory. Statements have the program create the file before reading it; a program that only appends would see the previous test's data.
+- Meetings 9 and 10 have no requirement at all: any correct output passes, with or without an array.
