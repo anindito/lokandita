@@ -2799,3 +2799,25 @@ Owner's gate for K5 (after a deploy):
 9. Say when the branch may be merged and tagged.
 
 Next: the plan for group tugas (§8), given separately, and the owner's word on the judge rerun. K6 not started.
+
+## Operation — pre-generation of PBO301 meetings 1–7 (2026-12-04)
+
+Task from the owner, outside the stages: instances for every `AKTIF` student of 6A–6D, first for meetings 1–5 (2026-12-01), widened by the owner to 1–7. No code changed, nothing deployed.
+
+- **How it was triggered.** No command does pre-generation; the only existing way is the "siapkan" button (`Jendela::siapkan` → `Instans::siapkan`), and the agent has no account. On the owner's choice ("Claude, panggilan langsung") `Instans::siapkan` was called by a one-off script fed to `php` inside the `lokakode` container, as the superadmin account, for the 12 pairs meeting 5, 6, 7 × 6A–6D. No file was added to the repository. 12 audit rows `instans.disiapkan` with `lewat: cli`. The script checked `published_at` as the button does; all seven meetings were published by the owner beforehand.
+- **Two attempts failed before anything was written:** a wrong account status value in the agent's lookup, then the framework's console boot needing `ENVIRONMENT` defined.
+- **What was already there.** Meetings 1–4 were complete (13,184 instances, made 2–3 Dec through the panel, not by the agent) and were skipped.
+- **Result, read back from production:**
+
+| Meeting | Expected | Existed before | Made in this run | Failed | Missing |
+|---|---|---|---|---|---|
+| 1–4 (each) | 3,296 | 3,296 | 0 | 0 | 0 |
+| 5 | 3,296 | 0 | 3,296 | 0 | 0 |
+| 6 | 3,296 | 0 | 3,296 | 0 | 0 |
+| 7 | 3,296 | 0 | 3,296 | 0 | 0 |
+| Total | 23,072 | 13,184 | 9,888 | 0 | 0 |
+
+  32 approved problems × 103 students per meeting. No generator failed. Every instance is of the version now attached to its meeting and holds 12 tests (0 deviations).
+- **Measured.** 9,888 `GENERATE` jobs, all priority `low`, 06:53:40–11:41:36 WIB: 4 h 48 min, **0.57 instances per second** at `JUDGE_CONCURRENCY=4`, slower than the 0.64–0.68 of the earlier idle runs and than the agent's first estimate (finish 11:00–11:15). During the run students made 99 `SUBMIT` and 91 `RUN`: average wait before judging 1.4 s, longest 10 s, none failed. The 20-minute delay of 2026-11-23 did not recur at this load (about 190 student jobs in five hours; that day had 100–170 submissions per quarter hour).
+- **Not touched:** `INSTANCE_SECRET`, judge limits, approvals (224 versions `APPROVED` before and after), publishing, class windows (meetings 5–7 have none). After the run: both queues 0, 0 unfinished jobs, worker heartbeat alive on `461409a`.
+- **Not verified:** no student opened a meeting 5–7 problem; the instances are proven by counts and by the test count per instance, not by a judged submission.
