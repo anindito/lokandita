@@ -1,0 +1,1159 @@
+{
+  "course": "DDP101",
+  "meeting": 10,
+  "language": "cpp",
+  "problems": [
+    {
+      "slug": "matriks-berurutan",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Matriks Berurutan",
+          "statement": "Array dua dimensi menyimpan data dalam **baris dan kolom**, seperti tabel. Deklarasi `int a[10][10];` menyediakan 10 baris × 10 kolom, dan `a[i][j]` adalah elemen di baris i, kolom j (keduanya dihitung dari 0).\n\nBaca n dan m. Isi matriks n baris × m kolom dengan bilangan 1, 2, 3, … berurutan, **baris demi baris**, lalu cetak matriks itu: satu baris matriks per baris keluaran, antarbilangan dipisah satu spasi.\n\nContoh masukan:\n\n```\n2 3\n```\n\nKeluarannya:\n\n```\n1 2 3\n4 5 6\n```",
+          "input_format": "Satu baris berisi n dan m.",
+          "output_format": "n baris, masing-masing m bilangan dipisah satu spasi.",
+          "constraints": "1 ≤ n, m ≤ 10"
+        },
+        "en": {
+          "title": "Matrix in Order",
+          "statement": "A two-dimensional array stores data in **rows and columns**, like a table. The declaration `int a[10][10];` provides 10 rows × 10 columns, and `a[i][j]` is the element in row i, column j (both counted from 0).\n\nRead n and m. Fill a matrix of n rows × m columns with the numbers 1, 2, 3, … in order, **row by row**, then print the matrix: one matrix row per output line, numbers separated by single spaces.\n\nExample input:\n\n```\n2 3\n```\n\nIts output:\n\n```\n1 2 3\n4 5 6\n```",
+          "input_format": "One line with n and m.",
+          "output_format": "n lines, each with m numbers separated by single spaces.",
+          "constraints": "1 ≤ n, m ≤ 10",
+          "machine": true
+        },
+        "ar": {
+          "title": "مصفوفة مرتبة",
+          "statement": "المصفوفة ثنائية الأبعاد تخزن البيانات في **صفوف وأعمدة** مثل الجدول. التصريح `int a[10][10];` يوفّر 10 صفوف × 10 أعمدة، و `a[i][j]` هو العنصر في الصف i والعمود j (كلاهما يُعدّ من 0).\n\nاقرأ n و m. املأ مصفوفة من n صفًّا × m عمودًا بالأعداد 1، 2، 3، … بالترتيب **صفًّا بعد صف**، ثم اطبع المصفوفة: كل صف منها في سطر، وبين الأعداد مسافة واحدة.\n\nمثال على المدخل:\n\n```\n2 3\n```\n\nمخرجه:\n\n```\n1 2 3\n4 5 6\n```",
+          "input_format": "سطر واحد فيه n و m.",
+          "output_format": "n سطرًا في كل منها m عددًا تفصل بينها مسافة واحدة.",
+          "constraints": "1 ≤ n, m ≤ 10",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    int nilai = 1;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            a[i][j] = nilai;\n            nilai++;\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (j > 0) {\n                cout << \" \";\n            }\n            cout << a[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "jumlah-semua-elemen",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Jumlah Semua Elemen",
+          "statement": "Baca sebuah matriks n baris × m kolom ke dalam array dua dimensi, lalu cetak jumlah semua elemennya.\n\nMatriks dibaca dengan dua perulangan bersarang: perulangan luar untuk baris, perulangan dalam untuk kolom.\n\nContoh masukan:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nKeluarannya:\n\n```\n21\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "Satu bilangan bulat: jumlah semua elemen.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara −100 dan 100"
+        },
+        "en": {
+          "title": "Sum of All Elements",
+          "statement": "Read a matrix of n rows × m columns into a two-dimensional array, then print the sum of all its elements.\n\nA matrix is read with two nested loops: the outer loop over the rows, the inner loop over the columns.\n\nExample input:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nIts output:\n\n```\n21\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "One integer: the sum of all elements.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "مجموع كل العناصر",
+          "statement": "اقرأ مصفوفة من n صفًّا × m عمودًا في مصفوفة ثنائية الأبعاد، ثم اطبع مجموع عناصرها كلها.\n\nتُقرأ المصفوفة بحلقتين متداخلتين: الخارجية للصفوف والداخلية للأعمدة.\n\nمثال على المدخل:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nمخرجه:\n\n```\n21\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "عدد صحيح واحد: مجموع كل العناصر.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, -100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int jumlah = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            jumlah += a[i][j];\n        }\n    }\n    cout << jumlah << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "jumlah-tiap-baris",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Jumlah Tiap Baris",
+          "statement": "Baca sebuah matriks n × m, lalu cetak jumlah elemen **tiap baris**, satu jumlah per baris keluaran, mulai dari baris paling atas.\n\nContoh masukan:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nKeluarannya:\n\n```\n6\n15\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "n baris: jumlah baris ke-1, ke-2, …, ke-n.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara −100 dan 100"
+        },
+        "en": {
+          "title": "Sum of Each Row",
+          "statement": "Read an n × m matrix, then print the sum of the elements of **each row**, one sum per output line, starting with the top row.\n\nExample input:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nIts output:\n\n```\n6\n15\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "n lines: the sum of row 1, row 2, …, row n.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "مجموع كل صف",
+          "statement": "اقرأ مصفوفة n × m ثم اطبع مجموع عناصر **كل صف**، كل مجموع في سطر، بدءًا من الصف الأعلى.\n\nمثال على المدخل:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nمخرجه:\n\n```\n6\n15\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "n سطرًا: مجموع الصف 1 ثم 2 … ثم n.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, -100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        int jumlah = 0;\n        for (int j = 0; j < m; j++) {\n            jumlah += a[i][j];\n        }\n        cout << jumlah << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "jumlah-tiap-kolom",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Jumlah Tiap Kolom",
+          "statement": "Baca sebuah matriks n × m, lalu cetak jumlah elemen **tiap kolom** dalam satu baris, dari kolom paling kiri, dipisah satu spasi.\n\nKali ini perulangan luar berjalan pada kolom, dan perulangan dalam pada baris.\n\nContoh masukan:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nKeluarannya:\n\n```\n5 7 9\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "Satu baris: m bilangan, yaitu jumlah kolom ke-1 sampai ke-m.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara −100 dan 100"
+        },
+        "en": {
+          "title": "Sum of Each Column",
+          "statement": "Read an n × m matrix, then print the sum of the elements of **each column** on one line, starting with the leftmost column, separated by single spaces.\n\nThis time the outer loop runs over the columns and the inner loop over the rows.\n\nExample input:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nIts output:\n\n```\n5 7 9\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "One line: m numbers, the sums of column 1 to column m.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "مجموع كل عمود",
+          "statement": "اقرأ مصفوفة n × m ثم اطبع مجموع عناصر **كل عمود** في سطر واحد، بدءًا من العمود الأيسر، تفصل بينها مسافة واحدة.\n\nهذه المرة تمر الحلقة الخارجية على الأعمدة والداخلية على الصفوف.\n\nمثال على المدخل:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nمخرجه:\n\n```\n5 7 9\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "سطر واحد: m عددًا هي مجاميع الأعمدة من 1 إلى m.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, -100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    for (int j = 0; j < m; j++) {\n        int jumlah = 0;\n        for (int i = 0; i < n; i++) {\n            jumlah += a[i][j];\n        }\n        if (j > 0) {\n            cout << \" \";\n        }\n        cout << jumlah;\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "elemen-terbesar-matriks",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Elemen Terbesar",
+          "statement": "Baca sebuah matriks n × m dan cetak elemen terbesarnya.\n\nHati-hati: semua elemen boleh jadi negatif, jadi jangan memulai pencarian dari 0. Mulailah dari elemen pertama, `a[0][0]`.\n\nContoh masukan:\n\n```\n2 3\n4 -2 7\n0 7 -5\n```\n\nKeluarannya:\n\n```\n7\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "Satu bilangan bulat: elemen terbesar.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara −1000 dan 1000"
+        },
+        "en": {
+          "title": "Largest Element",
+          "statement": "Read an n × m matrix and print its largest element.\n\nCareful: all elements may be negative, so do not start the search from 0. Start from the first element, `a[0][0]`.\n\nExample input:\n\n```\n2 3\n4 -2 7\n0 7 -5\n```\n\nIts output:\n\n```\n7\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "One integer: the largest element.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between −1000 and 1000",
+          "machine": true
+        },
+        "ar": {
+          "title": "أكبر عنصر",
+          "statement": "اقرأ مصفوفة n × m واطبع أكبر عناصرها.\n\nانتبه: قد تكون كل العناصر سالبة، فلا تبدأ البحث من 0. ابدأ من العنصر الأول `a[0][0]`.\n\nمثال على المدخل:\n\n```\n2 3\n4 -2 7\n0 7 -5\n```\n\nمخرجه:\n\n```\n7\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "عدد صحيح واحد: أكبر عنصر.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين −1000 و 1000",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, -1000, -1) if i == 4 else mat(n, m, -1000, 1000))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int terbesar = a[0][0];\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (a[i][j] > terbesar) {\n                terbesar = a[i][j];\n            }\n        }\n    }\n    cout << terbesar << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "diagonal-utama",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Diagonal Utama",
+          "statement": "Pada matriks persegi (banyak baris = banyak kolom), **diagonal utama** adalah elemen-elemen dari sudut kiri atas ke sudut kanan bawah: `a[0][0]`, `a[1][1]`, `a[2][2]`, … — elemen yang nomor baris dan nomor kolomnya sama.\n\nBaca matriks n × n dan cetak elemen diagonal utamanya dalam satu baris, dari kiri atas, dipisah satu spasi.\n\nContoh masukan:\n\n```\n3\n1 2 3\n4 5 6\n7 8 9\n```\n\nKeluarannya:\n\n```\n1 5 9\n```",
+          "input_format": "Baris pertama: n. Lalu n baris, masing-masing berisi n bilangan bulat.",
+          "output_format": "Satu baris: n bilangan dipisah satu spasi.",
+          "constraints": "1 ≤ n ≤ 10; tiap elemen antara −100 dan 100"
+        },
+        "en": {
+          "title": "Main Diagonal",
+          "statement": "In a square matrix (as many rows as columns) the **main diagonal** is the elements from the top-left corner to the bottom-right corner: `a[0][0]`, `a[1][1]`, `a[2][2]`, … — the elements whose row number equals their column number.\n\nRead an n × n matrix and print the elements of its main diagonal on one line, from the top left, separated by single spaces.\n\nExample input:\n\n```\n3\n1 2 3\n4 5 6\n7 8 9\n```\n\nIts output:\n\n```\n1 5 9\n```",
+          "input_format": "First line: n. Then n lines, each with n integers.",
+          "output_format": "One line: n numbers separated by single spaces.",
+          "constraints": "1 ≤ n ≤ 10; each element is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "القطر الرئيسي",
+          "statement": "في المصفوفة المربعة (عدد الصفوف = عدد الأعمدة) **القطر الرئيسي** هو العناصر من الزاوية العليا اليسرى إلى الزاوية السفلى اليمنى: `a[0][0]`، `a[1][1]`، `a[2][2]`، … أي العناصر التي يتساوى رقم صفها ورقم عمودها.\n\nاقرأ مصفوفة n × n واطبع عناصر قطرها الرئيسي في سطر واحد، بدءًا من أعلى اليسار، تفصل بينها مسافة واحدة.\n\nمثال على المدخل:\n\n```\n3\n1 2 3\n4 5 6\n7 8 9\n```\n\nمخرجه:\n\n```\n1 5 9\n```",
+          "input_format": "السطر الأول: n. ثم n سطرًا في كل منها n عددًا صحيحًا.",
+          "output_format": "سطر واحد: n عددًا تفصل بينها مسافة واحدة.",
+          "constraints": "1 ≤ n ≤ 10؛ كل عنصر بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n = 3 + i\nelif i == 2:\n    n = 1\nelif i == 3:\n    n = 10\nelse:\n    n = r.randint(1, 10)\nprint(n)\ncetak(mat(n, n, -100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    int a[10][10];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            cin >> a[i][j];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << a[i][i];\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "hitung-kemunculan",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Hitung Kemunculan",
+          "statement": "Baca sebuah matriks n × m, lalu satu bilangan x. Cetak berapa kali x muncul di dalam matriks itu (boleh jadi 0).\n\nContoh masukan:\n\n```\n2 3\n1 2 1\n3 1 2\n1\n```\n\nKeluarannya:\n\n```\n3\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat. Baris terakhir: x.",
+          "output_format": "Satu bilangan bulat: banyak elemen yang sama dengan x.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara 0 dan 9; 0 ≤ x ≤ 10"
+        },
+        "en": {
+          "title": "Count the Occurrences",
+          "statement": "Read an n × m matrix, then one number x. Print how many times x occurs in the matrix (possibly 0).\n\nExample input:\n\n```\n2 3\n1 2 1\n3 1 2\n1\n```\n\nIts output:\n\n```\n3\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers. Last line: x.",
+          "output_format": "One integer: how many elements are equal to x.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between 0 and 9; 0 ≤ x ≤ 10",
+          "machine": true
+        },
+        "ar": {
+          "title": "عدّ مرات الظهور",
+          "statement": "اقرأ مصفوفة n × m ثم عددًا واحدًا x. اطبع كم مرة يظهر x في المصفوفة (وقد يكون 0).\n\nمثال على المدخل:\n\n```\n2 3\n1 2 1\n3 1 2\n1\n```\n\nمخرجه:\n\n```\n3\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا. السطر الأخير: x.",
+          "output_format": "عدد صحيح واحد: عدد العناصر المساوية لـ x.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين 0 و 9؛ 0 ≤ x ≤ 10",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, 0, 9))\nprint(10 if i == 5 else r.randint(0, 9))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int x;\n    cin >> x;\n    int banyak = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (a[i][j] == x) {\n                banyak++;\n            }\n        }\n    }\n    cout << banyak << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "ambil-baris-kolom",
+      "difficulty": "mudah_sekali",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Ambil Baris dan Kolom",
+          "statement": "Baca sebuah matriks n × m, lalu dua bilangan b dan k. Di soal ini baris dan kolom **dinomori dari 1** (baris paling atas adalah baris 1), padahal indeks array mulai dari 0.\n\nCetak dua baris: seluruh elemen baris ke-b (dari kiri ke kanan), lalu seluruh elemen kolom ke-k (dari atas ke bawah). Antarbilangan dipisah satu spasi.\n\nContoh masukan:\n\n```\n2 3\n1 2 3\n4 5 6\n2 3\n```\n\nKeluarannya:\n\n```\n4 5 6\n3 6\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat. Baris terakhir: b dan k.",
+          "output_format": "Baris pertama: elemen baris ke-b. Baris kedua: elemen kolom ke-k.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara −100 dan 100; 1 ≤ b ≤ n; 1 ≤ k ≤ m"
+        },
+        "en": {
+          "title": "Take a Row and a Column",
+          "statement": "Read an n × m matrix, then two numbers b and k. In this problem rows and columns are **numbered from 1** (the top row is row 1), while array indices start at 0.\n\nPrint two lines: all elements of row b (left to right), then all elements of column k (top to bottom). Numbers are separated by single spaces.\n\nExample input:\n\n```\n2 3\n1 2 3\n4 5 6\n2 3\n```\n\nIts output:\n\n```\n4 5 6\n3 6\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers. Last line: b and k.",
+          "output_format": "First line: the elements of row b. Second line: the elements of column k.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between −100 and 100; 1 ≤ b ≤ n; 1 ≤ k ≤ m",
+          "machine": true
+        },
+        "ar": {
+          "title": "استخراج صف وعمود",
+          "statement": "اقرأ مصفوفة n × m ثم عددين b و k. في هذه المسألة **تُرقَّم الصفوف والأعمدة من 1** (الصف الأعلى هو الصف 1)، مع أن فهارس المصفوفة تبدأ من 0.\n\nاطبع سطرين: كل عناصر الصف b (من اليسار إلى اليمين)، ثم كل عناصر العمود k (من الأعلى إلى الأسفل). تفصل بين الأعداد مسافة واحدة.\n\nمثال على المدخل:\n\n```\n2 3\n1 2 3\n4 5 6\n2 3\n```\n\nمخرجه:\n\n```\n4 5 6\n3 6\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا. السطر الأخير: b و k.",
+          "output_format": "السطر الأول: عناصر الصف b. السطر الثاني: عناصر العمود k.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين −100 و 100؛ 1 ≤ b ≤ n؛ 1 ≤ k ≤ m",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, -100, 100))\nprint(r.randint(1, n), r.randint(1, m))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int b, k;\n    cin >> b >> k;\n    for (int j = 0; j < m; j++) {\n        if (j > 0) {\n            cout << \" \";\n        }\n        cout << a[b - 1][j];\n    }\n    cout << endl;\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << a[i][k - 1];\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "transpose",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Transpose",
+          "statement": "**Transpose** sebuah matriks diperoleh dengan menukar baris dan kolomnya: baris pertama menjadi kolom pertama, baris kedua menjadi kolom kedua, dan seterusnya. Elemen `a[i][j]` pindah ke `t[j][i]`. Transpose matriks n × m berukuran m × n.\n\nBaca matriks n × m, simpan transposenya di array kedua, lalu cetak transpose itu.\n\nContoh masukan:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nKeluarannya:\n\n```\n1 4\n2 5\n3 6\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "m baris, masing-masing n bilangan dipisah satu spasi.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara −100 dan 100"
+        },
+        "en": {
+          "title": "Transpose",
+          "statement": "The **transpose** of a matrix is obtained by swapping its rows and columns: the first row becomes the first column, the second row the second column, and so on. Element `a[i][j]` moves to `t[j][i]`. The transpose of an n × m matrix is m × n.\n\nRead an n × m matrix, store its transpose in a second array, then print the transpose.\n\nExample input:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nIts output:\n\n```\n1 4\n2 5\n3 6\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "m lines, each with n numbers separated by single spaces.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "المنقول",
+          "statement": "**منقول** المصفوفة ينتج من تبديل صفوفها بأعمدتها: يصير الصف الأول عمودًا أول، والصف الثاني عمودًا ثانيًا، وهكذا. العنصر `a[i][j]` ينتقل إلى `t[j][i]`. منقول مصفوفة n × m حجمه m × n.\n\nاقرأ مصفوفة n × m وخزّن منقولها في مصفوفة ثانية ثم اطبع المنقول.\n\nمثال على المدخل:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nمخرجه:\n\n```\n1 4\n2 5\n3 6\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "m سطرًا في كل منها n عددًا تفصل بينها مسافة واحدة.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, -100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int t[10][10];\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            t[j][i] = a[i][j];\n        }\n    }\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++) {\n            if (j > 0) {\n                cout << \" \";\n            }\n            cout << t[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "jumlah-dua-matriks",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Jumlah Dua Matriks",
+          "statement": "Dua matriks yang ukurannya sama dijumlahkan elemen demi elemen: `c[i][j] = a[i][j] + b[i][j]`.\n\nBaca matriks A lalu matriks B, keduanya n × m, dan cetak matriks A + B.\n\nContoh masukan:\n\n```\n2 2\n1 2\n3 4\n10 20\n30 40\n```\n\nKeluarannya:\n\n```\n11 22\n33 44\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris matriks A, disusul n baris matriks B; tiap baris berisi m bilangan bulat.",
+          "output_format": "n baris, masing-masing m bilangan dipisah satu spasi: matriks A + B.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara −100 dan 100"
+        },
+        "en": {
+          "title": "Sum of Two Matrices",
+          "statement": "Two matrices of the same size are added element by element: `c[i][j] = a[i][j] + b[i][j]`.\n\nRead matrix A and then matrix B, both n × m, and print the matrix A + B.\n\nExample input:\n\n```\n2 2\n1 2\n3 4\n10 20\n30 40\n```\n\nIts output:\n\n```\n11 22\n33 44\n```",
+          "input_format": "First line: n and m. Then the n rows of matrix A, followed by the n rows of matrix B; each row has m integers.",
+          "output_format": "n lines, each with m numbers separated by single spaces: the matrix A + B.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "مجموع مصفوفتين",
+          "statement": "تُجمع مصفوفتان متساويتا الحجم عنصرًا بعنصر: `c[i][j] = a[i][j] + b[i][j]`.\n\nاقرأ المصفوفة A ثم المصفوفة B، وكلتاهما n × m، واطبع المصفوفة A + B.\n\nمثال على المدخل:\n\n```\n2 2\n1 2\n3 4\n10 20\n30 40\n```\n\nمخرجه:\n\n```\n11 22\n33 44\n```",
+          "input_format": "السطر الأول: n و m. ثم صفوف المصفوفة A وعددها n، تليها صفوف المصفوفة B وعددها n؛ في كل صف m عددًا صحيحًا.",
+          "output_format": "n سطرًا في كل منها m عددًا تفصل بينها مسافة واحدة: المصفوفة A + B.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, -100, 100))\ncetak(mat(n, m, -100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10], b[10][10], c[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> b[i][j];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            c[i][j] = a[i][j] + b[i][j];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (j > 0) {\n                cout << \" \";\n            }\n            cout << c[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "dua-diagonal",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Dua Diagonal",
+          "statement": "Matriks persegi punya dua diagonal. **Diagonal utama** berjalan dari kiri atas ke kanan bawah; jumlah elemennya disebut *trace*. **Diagonal kedua** berjalan dari kanan atas ke kiri bawah: di baris i, elemennya ada di kolom n − 1 − i.\n\nBaca matriks n × n. Cetak trace-nya, lalu di baris berikutnya jumlah elemen diagonal kedua.\n\nContoh masukan:\n\n```\n3\n1 2 3\n4 5 6\n7 8 10\n```\n\nKeluarannya:\n\n```\n16\n15\n```\n\nTrace = 1 + 5 + 10 = 16; diagonal kedua = 3 + 5 + 7 = 15.",
+          "input_format": "Baris pertama: n. Lalu n baris, masing-masing berisi n bilangan bulat.",
+          "output_format": "Baris pertama: trace. Baris kedua: jumlah diagonal kedua.",
+          "constraints": "1 ≤ n ≤ 10; tiap elemen antara −100 dan 100"
+        },
+        "en": {
+          "title": "Two Diagonals",
+          "statement": "A square matrix has two diagonals. The **main diagonal** runs from the top left to the bottom right; the sum of its elements is called the *trace*. The **secondary diagonal** runs from the top right to the bottom left: in row i its element is in column n − 1 − i.\n\nRead an n × n matrix. Print its trace, then on the next line the sum of the secondary diagonal.\n\nExample input:\n\n```\n3\n1 2 3\n4 5 6\n7 8 10\n```\n\nIts output:\n\n```\n16\n15\n```\n\nTrace = 1 + 5 + 10 = 16; secondary diagonal = 3 + 5 + 7 = 15.",
+          "input_format": "First line: n. Then n lines, each with n integers.",
+          "output_format": "First line: the trace. Second line: the sum of the secondary diagonal.",
+          "constraints": "1 ≤ n ≤ 10; each element is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "القطران",
+          "statement": "للمصفوفة المربعة قطران. **القطر الرئيسي** يمتد من أعلى اليسار إلى أسفل اليمين، ومجموع عناصره يسمى *الأثر* (trace). **القطر الثانوي** يمتد من أعلى اليمين إلى أسفل اليسار: في الصف i يقع عنصره في العمود n − 1 − i.\n\nاقرأ مصفوفة n × n. اطبع أثرها، ثم في السطر التالي مجموع عناصر القطر الثانوي.\n\nمثال على المدخل:\n\n```\n3\n1 2 3\n4 5 6\n7 8 10\n```\n\nمخرجه:\n\n```\n16\n15\n```\n\nالأثر = 1 + 5 + 10 = 16؛ القطر الثانوي = 3 + 5 + 7 = 15.",
+          "input_format": "السطر الأول: n. ثم n سطرًا في كل منها n عددًا صحيحًا.",
+          "output_format": "السطر الأول: الأثر. السطر الثاني: مجموع القطر الثانوي.",
+          "constraints": "1 ≤ n ≤ 10؛ كل عنصر بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n = 3 + i\nelif i == 2:\n    n = 1\nelif i == 3:\n    n = 10\nelse:\n    n = r.randint(1, 10)\nprint(n)\ncetak(mat(n, n, -100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    int a[10][10];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int utama = 0;\n    int kedua = 0;\n    for (int i = 0; i < n; i++) {\n        utama += a[i][i];\n        kedua += a[i][n - 1 - i];\n    }\n    cout << utama << endl;\n    cout << kedua << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "posisi-terbesar",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Posisi Elemen Terbesar",
+          "statement": "Baca matriks n × m. Cetak elemen terbesarnya, lalu di baris berikutnya **posisinya**: nomor baris dan nomor kolom, keduanya dihitung dari 1.\n\nBila elemen terbesar muncul lebih dari sekali, cetak posisi yang pertama ditemui ketika matriks dibaca baris demi baris dari kiri ke kanan.\n\nContoh masukan:\n\n```\n2 3\n4 -2 7\n0 7 -5\n```\n\nKeluarannya:\n\n```\n7\n1 3\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "Baris pertama: elemen terbesar. Baris kedua: nomor baris dan nomor kolomnya.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara −50 dan 50"
+        },
+        "en": {
+          "title": "Position of the Largest Element",
+          "statement": "Read an n × m matrix. Print its largest element, then on the next line **its position**: the row number and the column number, both counted from 1.\n\nIf the largest element occurs more than once, print the position met first when the matrix is read row by row from left to right.\n\nExample input:\n\n```\n2 3\n4 -2 7\n0 7 -5\n```\n\nIts output:\n\n```\n7\n1 3\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "First line: the largest element. Second line: its row number and column number.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between −50 and 50",
+          "machine": true
+        },
+        "ar": {
+          "title": "موضع أكبر عنصر",
+          "statement": "اقرأ مصفوفة n × m. اطبع أكبر عناصرها، ثم في السطر التالي **موضعه**: رقم الصف ورقم العمود، وكلاهما يُعدّ من 1.\n\nإذا تكرر أكبر عنصر فاطبع أول موضع يُصادَف عند قراءة المصفوفة صفًّا بعد صف من اليسار إلى اليمين.\n\nمثال على المدخل:\n\n```\n2 3\n4 -2 7\n0 7 -5\n```\n\nمخرجه:\n\n```\n7\n1 3\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "السطر الأول: أكبر عنصر. السطر الثاني: رقم صفه ورقم عموده.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين −50 و 50",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, -9, 9) if i % 2 == 0 else mat(n, m, -50, 50))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int baris = 0;\n    int kolom = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (a[i][j] > a[baris][kolom]) {\n                baris = i;\n                kolom = j;\n            }\n        }\n    }\n    cout << a[baris][kolom] << endl;\n    cout << baris + 1 << \" \" << kolom + 1 << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "rata-rata-siswa",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Rata-rata Tiap Siswa",
+          "statement": "Sebuah tabel nilai menyimpan nilai n siswa untuk m mata kuliah: tiap baris adalah satu siswa, tiap kolom satu mata kuliah.\n\nBaca tabel itu dan cetak rata-rata nilai tiap siswa, satu per baris, dengan **tepat dua angka di belakang koma** (`fixed` dan `setprecision(2)`).\n\nIngat: jumlah nilai harus diubah dulu ke `double` sebelum dibagi, supaya pembagiannya bukan pembagian bulat.\n\nContoh masukan:\n\n```\n2 4\n80 75 90 70\n60 65 70 62\n```\n\nKeluarannya:\n\n```\n78.75\n64.25\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing m nilai bulat.",
+          "output_format": "n baris: rata-rata siswa ke-1 sampai ke-n, dua angka desimal.",
+          "constraints": "1 ≤ n ≤ 10; 2 ≤ m ≤ 6; tiap nilai antara 0 dan 100"
+        },
+        "en": {
+          "title": "Average of Each Student",
+          "statement": "A table of marks holds the marks of n students in m subjects: each row is one student, each column one subject.\n\nRead the table and print the average mark of each student, one per line, with **exactly two digits after the decimal point** (`fixed` and `setprecision(2)`).\n\nRemember: the sum must be converted to `double` before dividing, otherwise the division is an integer division.\n\nExample input:\n\n```\n2 4\n80 75 90 70\n60 65 70 62\n```\n\nIts output:\n\n```\n78.75\n64.25\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integer marks.",
+          "output_format": "n lines: the average of student 1 to student n, two decimals.",
+          "constraints": "1 ≤ n ≤ 10; 2 ≤ m ≤ 6; each mark is between 0 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "معدل كل طالب",
+          "statement": "جدول درجات يحفظ درجات n طالبًا في m مادة: كل صف طالب واحد، وكل عمود مادة واحدة.\n\nاقرأ الجدول واطبع معدل درجات كل طالب، كل معدل في سطر، **برقمين بالضبط بعد الفاصلة العشرية** (`fixed` و `setprecision(2)`).\n\nتذكّر: يجب تحويل المجموع إلى `double` قبل القسمة، وإلا كانت القسمة قسمة صحيحة.\n\nمثال على المدخل:\n\n```\n2 4\n80 75 90 70\n60 65 70 62\n```\n\nمخرجه:\n\n```\n78.75\n64.25\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m درجة صحيحة.",
+          "output_format": "n سطرًا: معدل الطالب 1 إلى الطالب n برقمين عشريين.",
+          "constraints": "1 ≤ n ≤ 10؛ 2 ≤ m ≤ 6؛ كل درجة بين 0 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, 4 - i\nelse:\n    n, m = r.randint(1, 10), r.randint(2, 6)\nprint(n, m)\ncetak(mat(n, m, 0, 100))\n",
+      "reference_solution": "#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    cout << fixed << setprecision(2);\n    for (int i = 0; i < n; i++) {\n        int jumlah = 0;\n        for (int j = 0; j < m; j++) {\n            jumlah += a[i][j];\n        }\n        double rata = (double) jumlah / m;\n        cout << rata << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "cermin-mendatar",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Cermin Mendatar",
+          "statement": "Sebuah gambar disimpan sebagai matriks n × m. Gambar itu dicerminkan kiri–kanan: pada tiap baris, elemen paling kiri bertukar dengan yang paling kanan, elemen kedua dengan yang kedua dari kanan, dan seterusnya.\n\nBaca matriksnya, cerminkan, lalu cetak hasilnya.\n\nContoh masukan:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nKeluarannya:\n\n```\n3 2 1\n6 5 4\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "n baris, masing-masing m bilangan dipisah satu spasi: matriks setelah dicerminkan.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara −100 dan 100"
+        },
+        "en": {
+          "title": "Horizontal Mirror",
+          "statement": "A picture is stored as an n × m matrix. The picture is mirrored left–right: in every row the leftmost element swaps with the rightmost, the second with the second from the right, and so on.\n\nRead the matrix, mirror it, then print the result.\n\nExample input:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nIts output:\n\n```\n3 2 1\n6 5 4\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "n lines, each with m numbers separated by single spaces: the mirrored matrix.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between −100 and 100",
+          "machine": true
+        },
+        "ar": {
+          "title": "انعكاس أفقي",
+          "statement": "صورة مخزنة في مصفوفة n × m. تُعكس الصورة يمينًا ويسارًا: في كل صف يتبادل العنصر الأيسر مع الأيمن، والثاني مع الثاني من اليمين، وهكذا.\n\nاقرأ المصفوفة واعكسها ثم اطبع الناتج.\n\nمثال على المدخل:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nمخرجه:\n\n```\n3 2 1\n6 5 4\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "n سطرًا في كل منها m عددًا تفصل بينها مسافة واحدة: المصفوفة بعد العكس.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين −100 و 100",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, -100, 100))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m / 2; j++) {\n            int simpan = a[i][j];\n            a[i][j] = a[i][m - 1 - j];\n            a[i][m - 1 - j] = simpan;\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (j > 0) {\n                cout << \" \";\n            }\n            cout << a[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "cari-di-tabel",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Cari di Tabel",
+          "statement": "Baca matriks n × m, lalu bilangan x yang dicari. Cetak posisi x: nomor baris dan nomor kolom (dihitung dari 1). Bila x muncul beberapa kali, cetak posisi yang pertama ditemui ketika matriks dibaca baris demi baris dari kiri ke kanan. Bila x tidak ada, cetak `tidak ada`.\n\nContoh masukan:\n\n```\n2 3\n5 8 2\n8 1 8\n8\n```\n\nKeluarannya:\n\n```\n1 2\n```\n\nDengan matriks yang sama dan x = 7, keluarannya `tidak ada`.",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat. Baris terakhir: x.",
+          "output_format": "Nomor baris dan nomor kolom dipisah satu spasi, atau `tidak ada`.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara 0 dan 20; 0 ≤ x ≤ 25"
+        },
+        "en": {
+          "title": "Search in a Table",
+          "statement": "Read an n × m matrix, then the number x to look for. Print the position of x: its row number and column number (counted from 1). If x occurs several times, print the position met first when the matrix is read row by row from left to right. If x is absent, print `tidak ada` (\"not there\").\n\nExample input:\n\n```\n2 3\n5 8 2\n8 1 8\n8\n```\n\nIts output:\n\n```\n1 2\n```\n\nWith the same matrix and x = 7 the output is `tidak ada`.",
+          "input_format": "First line: n and m. Then n lines, each with m integers. Last line: x.",
+          "output_format": "The row number and the column number separated by one space, or `tidak ada`.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between 0 and 20; 0 ≤ x ≤ 25",
+          "machine": true
+        },
+        "ar": {
+          "title": "البحث في جدول",
+          "statement": "اقرأ مصفوفة n × m ثم العدد x المطلوب. اطبع موضع x: رقم الصف ورقم العمود (يُعدّان من 1). إذا ظهر x عدة مرات فاطبع أول موضع يُصادَف عند قراءة المصفوفة صفًّا بعد صف من اليسار إلى اليمين. وإذا لم يوجد x فاطبع `tidak ada` (أي «غير موجود»).\n\nمثال على المدخل:\n\n```\n2 3\n5 8 2\n8 1 8\n8\n```\n\nمخرجه:\n\n```\n1 2\n```\n\nمع المصفوفة نفسها و x = 7 يكون المخرج `tidak ada`.",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا. السطر الأخير: x.",
+          "output_format": "رقم الصف ورقم العمود تفصل بينهما مسافة، أو `tidak ada`.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين 0 و 20؛ 0 ≤ x ≤ 25",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nt = mat(n, m, 0, 20)\nprint(n, m)\ncetak(t)\nif i % 2 == 0:\n    x = t[r.randint(0, n - 1)][r.randint(0, m - 1)]\nelif i % 4 == 1:\n    x = r.randint(21, 25)\nelse:\n    x = r.randint(0, 20)\nprint(x)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int x;\n    cin >> x;\n    int baris = -1;\n    int kolom = -1;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (baris == -1 && a[i][j] == x) {\n                baris = i;\n                kolom = j;\n            }\n        }\n    }\n    if (baris == -1) {\n        cout << \"tidak ada\" << endl;\n    } else {\n        cout << baris + 1 << \" \" << kolom + 1 << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "matriks-simetris",
+      "difficulty": "mudah",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Matriks Simetris",
+          "statement": "Matriks persegi disebut **simetris** bila sama dengan transposenya: `a[i][j] == a[j][i]` untuk semua i dan j. Dengan kata lain, bagian di bawah diagonal utama adalah cerminan bagian di atasnya.\n\nBaca matriks n × n dan cetak `simetris` atau `tidak simetris`.\n\nContoh masukan:\n\n```\n3\n1 2 3\n2 5 6\n3 6 9\n```\n\nKeluarannya:\n\n```\nsimetris\n```\n\nMatriks 2 × 2 dengan baris `1 2` dan `3 1` tidak simetris, karena 2 ≠ 3.",
+          "input_format": "Baris pertama: n. Lalu n baris, masing-masing berisi n bilangan bulat.",
+          "output_format": "Satu baris: `simetris` atau `tidak simetris`.",
+          "constraints": "1 ≤ n ≤ 10; tiap elemen antara 0 dan 15"
+        },
+        "en": {
+          "title": "Symmetric Matrix",
+          "statement": "A square matrix is **symmetric** when it equals its transpose: `a[i][j] == a[j][i]` for all i and j. In other words, the part below the main diagonal mirrors the part above it.\n\nRead an n × n matrix and print `simetris` (symmetric) or `tidak simetris` (not symmetric).\n\nExample input:\n\n```\n3\n1 2 3\n2 5 6\n3 6 9\n```\n\nIts output:\n\n```\nsimetris\n```\n\nThe 2 × 2 matrix with rows `1 2` and `3 1` is not symmetric, because 2 ≠ 3.",
+          "input_format": "First line: n. Then n lines, each with n integers.",
+          "output_format": "One line: `simetris` or `tidak simetris`.",
+          "constraints": "1 ≤ n ≤ 10; each element is between 0 and 15",
+          "machine": true
+        },
+        "ar": {
+          "title": "مصفوفة متماثلة",
+          "statement": "تسمى المصفوفة المربعة **متماثلة** إذا ساوت منقولها: `a[i][j] == a[j][i]` لكل i و j. أي أن الجزء الواقع تحت القطر الرئيسي صورة مرآة للجزء الواقع فوقه.\n\nاقرأ مصفوفة n × n واطبع `simetris` (متماثلة) أو `tidak simetris` (غير متماثلة).\n\nمثال على المدخل:\n\n```\n3\n1 2 3\n2 5 6\n3 6 9\n```\n\nمخرجه:\n\n```\nsimetris\n```\n\nالمصفوفة 2 × 2 ذات الصفين `1 2` و `3 1` غير متماثلة لأن 2 ≠ 3.",
+          "input_format": "السطر الأول: n. ثم n سطرًا في كل منها n عددًا صحيحًا.",
+          "output_format": "سطر واحد: `simetris` أو `tidak simetris`.",
+          "constraints": "1 ≤ n ≤ 10؛ كل عنصر بين 0 و 15",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n = 3 + i\nelif i == 2:\n    n = 1\nelif i == 3:\n    n = 10\nelse:\n    n = r.randint(1, 10)\nt = mat(n, n, 0, 9)\nfor b in range(n):\n    for k in range(b):\n        t[b][k] = t[k][b]\nif i % 2 == 1 and n > 1:\n    b = r.randint(1, n - 1)\n    k = r.randint(0, b - 1)\n    t[b][k] += r.randint(1, 5)\nprint(n)\ncetak(t)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    int a[10][10];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            cin >> a[i][j];\n        }\n    }\n    bool simetris = true;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < i; j++) {\n            if (a[i][j] != a[j][i]) {\n                simetris = false;\n            }\n        }\n    }\n    if (simetris) {\n        cout << \"simetris\" << endl;\n    } else {\n        cout << \"tidak simetris\" << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "kali-dua-matriks",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Kali Dua Matriks",
+          "statement": "Matriks A berukuran n × m dapat dikalikan dengan matriks B berukuran m × p. Hasilnya matriks C berukuran n × p: elemen `c[i][j]` adalah jumlah hasil kali elemen **baris i dari A** dengan elemen **kolom j dari B**:\n\nc[i][j] = a[i][0] × b[0][j] + a[i][1] × b[1][j] + … + a[i][m−1] × b[m−1][j]\n\nTulis fungsi `void kali(int a[][10], int b[][10], int c[][10], int n, int m, int p)` yang mengisi C. Pada parameter array dua dimensi, ukuran kolom (`[10]`) wajib ditulis; ukuran baris boleh dikosongkan.\n\nBaca n, m, p, matriks A, lalu matriks B, dan cetak C.\n\nContoh masukan:\n\n```\n2 3 2\n1 2 3\n4 5 6\n1 0\n0 1\n1 1\n```\n\nKeluarannya:\n\n```\n4 5\n10 11\n```\n\nMisalnya c[0][0] = 1 × 1 + 2 × 0 + 3 × 1 = 4.",
+          "input_format": "Baris pertama: n, m, p. Lalu n baris berisi m bilangan (matriks A), disusul m baris berisi p bilangan (matriks B).",
+          "output_format": "n baris, masing-masing p bilangan dipisah satu spasi: matriks A × B.",
+          "constraints": "1 ≤ n, m, p ≤ 10; tiap elemen antara −9 dan 9"
+        },
+        "en": {
+          "title": "Product of Two Matrices",
+          "statement": "A matrix A of size n × m can be multiplied by a matrix B of size m × p. The result is a matrix C of size n × p: element `c[i][j]` is the sum of the products of the elements of **row i of A** with the elements of **column j of B**:\n\nc[i][j] = a[i][0] × b[0][j] + a[i][1] × b[1][j] + … + a[i][m−1] × b[m−1][j]\n\nWrite a function `void kali(int a[][10], int b[][10], int c[][10], int n, int m, int p)` that fills C. In a two-dimensional array parameter the column size (`[10]`) must be written; the row size may be left empty.\n\nRead n, m, p, matrix A, then matrix B, and print C.\n\nExample input:\n\n```\n2 3 2\n1 2 3\n4 5 6\n1 0\n0 1\n1 1\n```\n\nIts output:\n\n```\n4 5\n10 11\n```\n\nFor instance c[0][0] = 1 × 1 + 2 × 0 + 3 × 1 = 4.",
+          "input_format": "First line: n, m, p. Then n lines of m numbers (matrix A), followed by m lines of p numbers (matrix B).",
+          "output_format": "n lines, each with p numbers separated by single spaces: the matrix A × B.",
+          "constraints": "1 ≤ n, m, p ≤ 10; each element is between −9 and 9",
+          "machine": true
+        },
+        "ar": {
+          "title": "ضرب مصفوفتين",
+          "statement": "يمكن ضرب مصفوفة A حجمها n × m في مصفوفة B حجمها m × p. الناتج مصفوفة C حجمها n × p: العنصر `c[i][j]` هو مجموع حواصل ضرب عناصر **الصف i من A** في عناصر **العمود j من B**:\n\nc[i][j] = a[i][0] × b[0][j] + a[i][1] × b[1][j] + … + a[i][m−1] × b[m−1][j]\n\nاكتب دالة `void kali(int a[][10], int b[][10], int c[][10], int n, int m, int p)` تملأ C. في وسيط المصفوفة ثنائية الأبعاد يجب كتابة حجم الأعمدة (`[10]`)، ويجوز ترك حجم الصفوف فارغًا.\n\nاقرأ n و m و p ثم المصفوفة A ثم المصفوفة B واطبع C.\n\nمثال على المدخل:\n\n```\n2 3 2\n1 2 3\n4 5 6\n1 0\n0 1\n1 1\n```\n\nمخرجه:\n\n```\n4 5\n10 11\n```\n\nمثلًا c[0][0] = 1 × 1 + 2 × 0 + 3 × 1 = 4.",
+          "input_format": "السطر الأول: n و m و p. ثم n سطرًا في كل منها m عددًا (المصفوفة A)، تليها m سطرًا في كل منها p عددًا (المصفوفة B).",
+          "output_format": "n سطرًا في كل منها p عددًا تفصل بينها مسافة واحدة: المصفوفة A × B.",
+          "constraints": "1 ≤ n, m, p ≤ 10؛ كل عنصر بين −9 و 9",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m, p = 2 + i, r.randint(2, 3), r.randint(2, 3)\nelif i == 2:\n    n, m, p = 1, 1, 1\nelif i == 3:\n    n, m, p = 10, 10, 10\nelse:\n    n, m, p = r.randint(1, 10), r.randint(1, 10), r.randint(1, 10)\nprint(n, m, p)\ncetak(mat(n, m, -9, 9))\ncetak(mat(m, p, -9, 9))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nvoid kali(int a[][10], int b[][10], int c[][10], int n, int m, int p) {\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < p; j++) {\n            c[i][j] = 0;\n            for (int k = 0; k < m; k++) {\n                c[i][j] += a[i][k] * b[k][j];\n            }\n        }\n    }\n}\n\nint main() {\n    int n, m, p;\n    int a[10][10], b[10][10], c[10][10];\n    cin >> n >> m >> p;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < p; j++) {\n            cin >> b[i][j];\n        }\n    }\n    kali(a, b, c, n, m, p);\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < p; j++) {\n            if (j > 0) {\n                cout << \" \";\n            }\n            cout << c[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "putar-90",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Putar 90 Derajat",
+          "statement": "Sebuah gambar disimpan sebagai matriks n × m dan diputar **90° searah jarum jam**. Hasilnya berukuran m × n: baris paling atas gambar asal menjadi kolom paling kanan, dan kolom paling kiri gambar asal menjadi baris paling atas (terbaca dari bawah ke atas).\n\nBaca matriksnya, simpan hasil putaran di array kedua, lalu cetak. Carilah dulu di kertas ke mana elemen `a[i][j]` berpindah.\n\nContoh masukan:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nKeluarannya:\n\n```\n4 1\n5 2\n6 3\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "m baris, masing-masing n bilangan dipisah satu spasi: matriks setelah diputar.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara 0 dan 99"
+        },
+        "en": {
+          "title": "Rotate by 90 Degrees",
+          "statement": "A picture is stored as an n × m matrix and rotated **90° clockwise**. The result is m × n: the top row of the original becomes the rightmost column, and the leftmost column of the original becomes the top row (read from bottom to top).\n\nRead the matrix, store the rotated picture in a second array, then print it. First work out on paper where element `a[i][j]` moves to.\n\nExample input:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nIts output:\n\n```\n4 1\n5 2\n6 3\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "m lines, each with n numbers separated by single spaces: the rotated matrix.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between 0 and 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "تدوير 90 درجة",
+          "statement": "صورة مخزنة في مصفوفة n × m تُدار **90° في اتجاه عقارب الساعة**. الناتج حجمه m × n: الصف الأعلى من الأصل يصير العمود الأيمن، والعمود الأيسر من الأصل يصير الصف الأعلى (مقروءًا من الأسفل إلى الأعلى).\n\nاقرأ المصفوفة وخزّن الصورة المدارة في مصفوفة ثانية ثم اطبعها. استنتج أولًا على الورق إلى أين ينتقل العنصر `a[i][j]`.\n\nمثال على المدخل:\n\n```\n2 3\n1 2 3\n4 5 6\n```\n\nمخرجه:\n\n```\n4 1\n5 2\n6 3\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "m سطرًا في كل منها n عددًا تفصل بينها مسافة واحدة: المصفوفة بعد التدوير.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين 0 و 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, 0, 99))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int t[10][10];\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            t[j][n - 1 - i] = a[i][j];\n        }\n    }\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++) {\n            if (j > 0) {\n                cout << \" \";\n            }\n            cout << t[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "jenis-matriks",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Jenis Matriks",
+          "statement": "Beberapa matriks persegi punya nama khusus, dilihat dari letak angka nolnya:\n\n- **segitiga atas**: semua elemen di **bawah** diagonal utama bernilai 0;\n- **segitiga bawah**: semua elemen di **atas** diagonal utama bernilai 0;\n- **diagonal**: segitiga atas sekaligus segitiga bawah (yang bukan nol hanya boleh di diagonal utama);\n- **identitas**: matriks diagonal yang semua elemen diagonal utamanya 1.\n\nBaca matriks n × n dan cetak nama yang **paling khusus**: `identitas`, kalau bukan maka `diagonal`, kalau bukan maka `segitiga atas` atau `segitiga bawah`, dan kalau tidak satu pun cocok cetak `biasa`.\n\nContoh masukan:\n\n```\n3\n2 5 0\n0 1 7\n0 0 4\n```\n\nKeluarannya:\n\n```\nsegitiga atas\n```\n\nMatriks 2 × 2 dengan baris `1 0` dan `0 1` adalah `identitas`; dengan baris `3 0` dan `0 1` adalah `diagonal`.",
+          "input_format": "Baris pertama: n. Lalu n baris, masing-masing berisi n bilangan bulat.",
+          "output_format": "Satu baris: `identitas`, `diagonal`, `segitiga atas`, `segitiga bawah`, atau `biasa`.",
+          "constraints": "1 ≤ n ≤ 10; tiap elemen antara 0 dan 9"
+        },
+        "en": {
+          "title": "Kind of Matrix",
+          "statement": "Some square matrices have special names, depending on where their zeros are:\n\n- **upper triangular** (`segitiga atas`): all elements **below** the main diagonal are 0;\n- **lower triangular** (`segitiga bawah`): all elements **above** the main diagonal are 0;\n- **diagonal** (`diagonal`): upper and lower triangular at once (non-zeros only on the main diagonal);\n- **identity** (`identitas`): a diagonal matrix whose main diagonal elements are all 1.\n\nRead an n × n matrix and print the **most specific** name: `identitas`, otherwise `diagonal`, otherwise `segitiga atas` or `segitiga bawah`, and if none fits print `biasa` (ordinary).\n\nExample input:\n\n```\n3\n2 5 0\n0 1 7\n0 0 4\n```\n\nIts output:\n\n```\nsegitiga atas\n```\n\nThe 2 × 2 matrix with rows `1 0` and `0 1` is `identitas`; with rows `3 0` and `0 1` it is `diagonal`.",
+          "input_format": "First line: n. Then n lines, each with n integers.",
+          "output_format": "One line: `identitas`, `diagonal`, `segitiga atas`, `segitiga bawah` or `biasa`.",
+          "constraints": "1 ≤ n ≤ 10; each element is between 0 and 9",
+          "machine": true
+        },
+        "ar": {
+          "title": "نوع المصفوفة",
+          "statement": "لبعض المصفوفات المربعة أسماء خاصة بحسب مواضع أصفارها:\n\n- **مثلثية عليا** (`segitiga atas`): كل العناصر **تحت** القطر الرئيسي تساوي 0؛\n- **مثلثية سفلى** (`segitiga bawah`): كل العناصر **فوق** القطر الرئيسي تساوي 0؛\n- **قطرية** (`diagonal`): مثلثية عليا وسفلى معًا (لا يجوز غير الصفر إلا على القطر الرئيسي)؛\n- **مصفوفة الوحدة** (`identitas`): مصفوفة قطرية كل عناصر قطرها الرئيسي 1.\n\nاقرأ مصفوفة n × n واطبع الاسم **الأخص**: `identitas`، وإلا `diagonal`، وإلا `segitiga atas` أو `segitiga bawah`، وإذا لم ينطبق أي منها فاطبع `biasa` (عادية).\n\nمثال على المدخل:\n\n```\n3\n2 5 0\n0 1 7\n0 0 4\n```\n\nمخرجه:\n\n```\nsegitiga atas\n```\n\nالمصفوفة 2 × 2 ذات الصفين `1 0` و `0 1` هي `identitas`؛ وذات الصفين `3 0` و `0 1` هي `diagonal`.",
+          "input_format": "السطر الأول: n. ثم n سطرًا في كل منها n عددًا صحيحًا.",
+          "output_format": "سطر واحد: `identitas` أو `diagonal` أو `segitiga atas` أو `segitiga bawah` أو `biasa`.",
+          "constraints": "1 ≤ n ≤ 10؛ كل عنصر بين 0 و 9",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\njenis = (i + 1) % 5\nn = 3 + i if i < 2 else r.randint(2, 10)\nt = [[0] * n for _ in range(n)]\nfor b in range(n):\n    for k in range(n):\n        if b == k:\n            t[b][k] = 1 if jenis == 0 else r.randint(0, 9)\n        elif (k > b and jenis in (1, 2)) or (k < b and jenis in (2, 3)):\n            t[b][k] = r.randint(0, 9)\nif jenis in (1, 2):\n    t[0][n - 1] = r.randint(1, 9)\nif jenis in (2, 3):\n    t[n - 1][0] = r.randint(1, 9)\nif jenis == 4:\n    t[0][0] = r.randint(2, 9)\nif i == 7:\n    n = 1\n    t = [[r.randint(0, 2)]]\nprint(n)\ncetak(t)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    int a[10][10];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            cin >> a[i][j];\n        }\n    }\n    bool atasNol = true;\n    bool bawahNol = true;\n    bool diagonalSatu = true;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (j > i && a[i][j] != 0) {\n                atasNol = false;\n            }\n            if (j < i && a[i][j] != 0) {\n                bawahNol = false;\n            }\n            if (j == i && a[i][j] != 1) {\n                diagonalSatu = false;\n            }\n        }\n    }\n    if (atasNol && bawahNol && diagonalSatu) {\n        cout << \"identitas\" << endl;\n    } else if (atasNol && bawahNol) {\n        cout << \"diagonal\" << endl;\n    } else if (bawahNol) {\n        cout << \"segitiga atas\" << endl;\n    } else if (atasNol) {\n        cout << \"segitiga bawah\" << endl;\n    } else {\n        cout << \"biasa\" << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "penjualan-toko",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Penjualan Toko",
+          "statement": "Sebuah usaha punya t toko dan mencatat banyak barang terjual tiap toko selama b bulan. Datanya berbentuk tabel: baris = toko, kolom = bulan.\n\nTulis dua fungsi:\n\n- `int jumlahBaris(int d[][12], int baris, int b)` — total penjualan satu toko;\n- `int jumlahKolom(int d[][12], int kolom, int t)` — total penjualan satu bulan di semua toko.\n\nCetak total tiap toko dengan format `Toko 1: 60`, lalu `Toko terlaris: ` diikuti nomor toko yang totalnya terbesar, lalu `Bulan teramai: ` diikuti nomor bulan yang totalnya terbesar. Toko dan bulan dinomori dari 1. Bila ada yang sama besar, pilih nomor terkecil.\n\nContoh masukan:\n\n```\n2 3\n10 20 30\n25 5 40\n```\n\nKeluarannya:\n\n```\nToko 1: 60\nToko 2: 70\nToko terlaris: 2\nBulan teramai: 3\n```",
+          "input_format": "Baris pertama: t dan b. Lalu t baris, masing-masing b bilangan bulat.",
+          "output_format": "t baris total tiap toko, lalu baris `Toko terlaris: …`, lalu baris `Bulan teramai: …`.",
+          "constraints": "1 ≤ t ≤ 10; 1 ≤ b ≤ 12; tiap penjualan antara 0 dan 500"
+        },
+        "en": {
+          "title": "Shop Sales",
+          "statement": "A business has t shops and records how many items each shop sold during b months. The data is a table: row = shop (`Toko`), column = month (`Bulan`).\n\nWrite two functions:\n\n- `int jumlahBaris(int d[][12], int baris, int b)` — the total sales of one shop;\n- `int jumlahKolom(int d[][12], int kolom, int t)` — the total sales of one month over all shops.\n\nPrint the total of each shop in the format `Toko 1: 60`, then `Toko terlaris: ` (best-selling shop) followed by the number of the shop with the largest total, then `Bulan teramai: ` (busiest month) followed by the number of the month with the largest total. Shops and months are numbered from 1. On a tie choose the smallest number.\n\nExample input:\n\n```\n2 3\n10 20 30\n25 5 40\n```\n\nIts output:\n\n```\nToko 1: 60\nToko 2: 70\nToko terlaris: 2\nBulan teramai: 3\n```",
+          "input_format": "First line: t and b. Then t lines, each with b integers.",
+          "output_format": "t lines with the total of each shop, then the line `Toko terlaris: …`, then the line `Bulan teramai: …`.",
+          "constraints": "1 ≤ t ≤ 10; 1 ≤ b ≤ 12; each sales figure is between 0 and 500",
+          "machine": true
+        },
+        "ar": {
+          "title": "مبيعات المتاجر",
+          "statement": "لمشروع تجاري t متجرًا، ويسجّل عدد السلع التي باعها كل متجر خلال b شهرًا. البيانات جدول: الصف = متجر (`Toko`)، والعمود = شهر (`Bulan`).\n\nاكتب دالتين:\n\n- `int jumlahBaris(int d[][12], int baris, int b)` — مجموع مبيعات متجر واحد؛\n- `int jumlahKolom(int d[][12], int kolom, int t)` — مجموع مبيعات شهر واحد في كل المتاجر.\n\nاطبع مجموع كل متجر بالصيغة `Toko 1: 60`، ثم `Toko terlaris: ` (المتجر الأكثر مبيعًا) يليه رقم المتجر صاحب أكبر مجموع، ثم `Bulan teramai: ` (الشهر الأكثر ازدحامًا) يليه رقم الشهر صاحب أكبر مجموع. تُرقَّم المتاجر والأشهر من 1. عند التساوي اختر أصغر رقم.\n\nمثال على المدخل:\n\n```\n2 3\n10 20 30\n25 5 40\n```\n\nمخرجه:\n\n```\nToko 1: 60\nToko 2: 70\nToko terlaris: 2\nBulan teramai: 3\n```",
+          "input_format": "السطر الأول: t و b. ثم t سطرًا في كل منها b عددًا صحيحًا.",
+          "output_format": "t سطرًا فيها مجموع كل متجر، ثم السطر `Toko terlaris: …`، ثم السطر `Bulan teramai: …`.",
+          "constraints": "1 ≤ t ≤ 10؛ 1 ≤ b ≤ 12؛ كل رقم مبيعات بين 0 و 500",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    t, b = 2 + i, 3 + i\nelse:\n    t, b = r.randint(1, 10), r.randint(1, 12)\nprint(t, b)\ncetak(mat(t, b, 0, 3) if i % 4 == 2 else mat(t, b, 0, 500))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint jumlahBaris(int d[][12], int baris, int b) {\n    int jumlah = 0;\n    for (int j = 0; j < b; j++) {\n        jumlah += d[baris][j];\n    }\n    return jumlah;\n}\n\nint jumlahKolom(int d[][12], int kolom, int t) {\n    int jumlah = 0;\n    for (int i = 0; i < t; i++) {\n        jumlah += d[i][kolom];\n    }\n    return jumlah;\n}\n\nint main() {\n    int t, b;\n    int d[10][12];\n    cin >> t >> b;\n    for (int i = 0; i < t; i++) {\n        for (int j = 0; j < b; j++) {\n            cin >> d[i][j];\n        }\n    }\n    int terlaris = 0;\n    for (int i = 0; i < t; i++) {\n        cout << \"Toko \" << i + 1 << \": \" << jumlahBaris(d, i, b) << endl;\n        if (jumlahBaris(d, i, b) > jumlahBaris(d, terlaris, b)) {\n            terlaris = i;\n        }\n    }\n    int teramai = 0;\n    for (int j = 0; j < b; j++) {\n        if (jumlahKolom(d, j, t) > jumlahKolom(d, teramai, t)) {\n            teramai = j;\n        }\n    }\n    cout << \"Toko terlaris: \" << terlaris + 1 << endl;\n    cout << \"Bulan teramai: \" << teramai + 1 << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "denah-kursi",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Denah Kursi",
+          "statement": "Denah kursi sebuah ruang bioskop berupa petak n baris × m kursi. Tiap petak berisi satu karakter: `X` untuk kursi yang sudah terisi dan `.` untuk kursi kosong. Denah ini disimpan di array dua dimensi bertipe `char`; `cin >> d[i][j]` membaca satu karakter.\n\nCetak banyak kursi kosong. Lalu carikan tempat untuk dua orang yang ingin duduk bersebelahan: **dua kursi kosong yang berdampingan di baris yang sama**. Pilih baris yang paling depan (nomor terkecil), dan di baris itu pasangan yang paling kiri. Cetak `Baris 3 kursi 2 dan 3` (baris dan kursi dinomori dari 1), atau `tidak ada` bila tidak ada pasangan seperti itu.\n\nContoh masukan:\n\n```\n3 4\nXX.X\n.XX.\nX..X\n```\n\nKeluarannya:\n\n```\n5\nBaris 3 kursi 2 dan 3\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing m karakter `X` atau `.` tanpa spasi.",
+          "output_format": "Baris pertama: banyak kursi kosong. Baris kedua: `Baris r kursi c dan c+1`, atau `tidak ada`.",
+          "constraints": "1 ≤ n, m ≤ 10"
+        },
+        "en": {
+          "title": "Seating Plan",
+          "statement": "The seating plan of a cinema hall is a grid of n rows × m seats. Each cell holds one character: `X` for a taken seat and `.` for a free seat. The plan is stored in a two-dimensional array of `char`; `cin >> d[i][j]` reads one character.\n\nPrint the number of free seats. Then find a place for two people who want to sit together: **two free seats next to each other in the same row**. Choose the front-most row (smallest number), and in that row the leftmost pair. Print `Baris 3 kursi 2 dan 3` (\"row 3 seats 2 and 3\"; rows and seats are numbered from 1), or `tidak ada` (\"none\") when there is no such pair.\n\nExample input:\n\n```\n3 4\nXX.X\n.XX.\nX..X\n```\n\nIts output:\n\n```\n5\nBaris 3 kursi 2 dan 3\n```",
+          "input_format": "First line: n and m. Then n lines, each with m characters `X` or `.` without spaces.",
+          "output_format": "First line: the number of free seats. Second line: `Baris r kursi c dan c+1`, or `tidak ada`.",
+          "constraints": "1 ≤ n, m ≤ 10",
+          "machine": true
+        },
+        "ar": {
+          "title": "مخطط المقاعد",
+          "statement": "مخطط مقاعد قاعة سينما شبكة من n صفًّا × m مقعدًا. في كل خانة محرف واحد: `X` للمقعد المشغول و `.` للمقعد الشاغر. يُخزَّن المخطط في مصفوفة ثنائية الأبعاد من النوع `char`؛ و `cin >> d[i][j]` يقرأ محرفًا واحدًا.\n\nاطبع عدد المقاعد الشاغرة. ثم ابحث عن مكان لشخصين يريدان الجلوس متجاورين: **مقعدان شاغران متجاوران في الصف نفسه**. اختر الصف الأقرب إلى الأمام (أصغر رقم)، وفي ذلك الصف الزوج الأيسر. اطبع `Baris 3 kursi 2 dan 3` (أي «الصف 3 المقعدان 2 و 3»؛ تُرقَّم الصفوف والمقاعد من 1)، أو `tidak ada` (أي «لا يوجد») إذا لم يوجد زوج كهذا.\n\nمثال على المدخل:\n\n```\n3 4\nXX.X\n.XX.\nX..X\n```\n\nمخرجه:\n\n```\n5\nBaris 3 kursi 2 dan 3\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m محرفًا `X` أو `.` بلا مسافات.",
+          "output_format": "السطر الأول: عدد المقاعد الشاغرة. السطر الثاني: `Baris r kursi c dan c+1` أو `tidak ada`.",
+          "constraints": "1 ≤ n, m ≤ 10",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 3 + i, 4 + i\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\npeluang = [0.35, 0.25, 0.0, 0.5, 0.1, 0.15, 1.0, 0.3, 0.1, 0.2, 0.05, 0.4][i]\nprint(n, m)\npetak([['.' if r.random() < peluang else 'X' for _ in range(m)] for _ in range(n)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    char d[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> d[i][j];\n        }\n    }\n    int kosong = 0;\n    int baris = -1;\n    int kursi = -1;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (d[i][j] == '.') {\n                kosong++;\n                if (baris == -1 && j + 1 < m && d[i][j + 1] == '.') {\n                    baris = i;\n                    kursi = j;\n                }\n            }\n        }\n    }\n    cout << kosong << endl;\n    if (baris == -1) {\n        cout << \"tidak ada\" << endl;\n    } else {\n        cout << \"Baris \" << baris + 1 << \" kursi \" << kursi + 1 << \" dan \" << kursi + 2 << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "gedung-parkir",
+      "difficulty": "mudah_sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Gedung Parkir",
+          "statement": "Array boleh berdimensi lebih dari dua. Sebuah gedung parkir punya l lantai; tiap lantai adalah petak n baris × m kolom. Seluruhnya dapat disimpan di **array tiga dimensi** `int p[5][6][6];`, dengan `p[k][i][j]` = petak di lantai k, baris i, kolom j. Nilainya 1 bila petak itu terisi mobil dan 0 bila kosong.\n\nBaca isi gedung lantai demi lantai (tiga perulangan bersarang). Cetak banyak mobil di tiap lantai dengan format `Lantai 1: 3`, lalu `Total: ` diikuti banyak mobil di seluruh gedung.\n\nContoh masukan:\n\n```\n2 2 3\n1 0 1\n0 0 1\n1 1 1\n0 1 0\n```\n\nKeluarannya:\n\n```\nLantai 1: 3\nLantai 2: 4\nTotal: 7\n```",
+          "input_format": "Baris pertama: l, n, m. Lalu untuk tiap lantai, n baris berisi m bilangan 0 atau 1.",
+          "output_format": "l baris `Lantai k: banyak`, lalu satu baris `Total: banyak`.",
+          "constraints": "1 ≤ l ≤ 5; 1 ≤ n, m ≤ 6"
+        },
+        "en": {
+          "title": "Car Park",
+          "statement": "An array may have more than two dimensions. A car park has l floors; each floor is a grid of n rows × m columns. All of it fits in a **three-dimensional array** `int p[5][6][6];`, where `p[k][i][j]` is the bay on floor k, row i, column j. Its value is 1 when a car stands there and 0 when it is empty.\n\nRead the building floor by floor (three nested loops). Print the number of cars on each floor in the format `Lantai 1: 3` (`Lantai` = floor), then `Total: ` followed by the number of cars in the whole building.\n\nExample input:\n\n```\n2 2 3\n1 0 1\n0 0 1\n1 1 1\n0 1 0\n```\n\nIts output:\n\n```\nLantai 1: 3\nLantai 2: 4\nTotal: 7\n```",
+          "input_format": "First line: l, n, m. Then for each floor, n lines of m numbers 0 or 1.",
+          "output_format": "l lines `Lantai k: count`, then one line `Total: count`.",
+          "constraints": "1 ≤ l ≤ 5; 1 ≤ n, m ≤ 6",
+          "machine": true
+        },
+        "ar": {
+          "title": "مبنى المواقف",
+          "statement": "يجوز أن يكون للمصفوفة أكثر من بُعدين. مبنى مواقف سيارات فيه l طابقًا؛ كل طابق شبكة من n صفًّا × m عمودًا. يمكن تخزين ذلك كله في **مصفوفة ثلاثية الأبعاد** `int p[5][6][6];` حيث `p[k][i][j]` هو الموقف في الطابق k والصف i والعمود j. قيمته 1 إذا كانت فيه سيارة و 0 إذا كان فارغًا.\n\nاقرأ المبنى طابقًا بعد طابق (ثلاث حلقات متداخلة). اطبع عدد السيارات في كل طابق بالصيغة `Lantai 1: 3` (`Lantai` = الطابق)، ثم `Total: ` يليه عدد السيارات في المبنى كله.\n\nمثال على المدخل:\n\n```\n2 2 3\n1 0 1\n0 0 1\n1 1 1\n0 1 0\n```\n\nمخرجه:\n\n```\nLantai 1: 3\nLantai 2: 4\nTotal: 7\n```",
+          "input_format": "السطر الأول: l و n و m. ثم لكل طابق n سطرًا في كل منها m عددًا 0 أو 1.",
+          "output_format": "l سطرًا `Lantai k: العدد`، ثم سطر واحد `Total: العدد`.",
+          "constraints": "1 ≤ l ≤ 5؛ 1 ≤ n, m ≤ 6",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    l, n, m = 2 + i, 2, 3 - i\nelse:\n    l, n, m = r.randint(1, 5), r.randint(1, 6), r.randint(1, 6)\nprint(l, n, m)\nfor _ in range(l):\n    cetak(mat(n, m, 0, 1))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int l, n, m;\n    int p[5][6][6];\n    cin >> l >> n >> m;\n    for (int k = 0; k < l; k++) {\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < m; j++) {\n                cin >> p[k][i][j];\n            }\n        }\n    }\n    int total = 0;\n    for (int k = 0; k < l; k++) {\n        int terisi = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < m; j++) {\n                terisi += p[k][i][j];\n            }\n        }\n        cout << \"Lantai \" << k + 1 << \": \" << terisi << endl;\n        total += terisi;\n    }\n    cout << \"Total: \" << total << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "urutan-spiral",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Urutan Spiral",
+          "statement": "Cetak semua elemen matriks n × m dalam **urutan spiral searah jarum jam**: mulai dari sudut kiri atas ke kanan sepanjang baris teratas, turun sepanjang kolom paling kanan, ke kiri sepanjang baris terbawah, naik sepanjang kolom paling kiri, lalu masuk ke lapisan berikutnya, sampai semua elemen tercetak tepat satu kali.\n\nPetunjuk: simpan empat batas (atas, bawah, kiri, kanan) dan geser satu batas ke dalam setiap kali satu sisi selesai dicetak. Periksa matriks yang hanya punya satu baris atau satu kolom.\n\nContoh masukan:\n\n```\n3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n```\n\nKeluarannya:\n\n```\n1 2 3 4 8 12 11 10 9 5 6 7\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "Satu baris: n × m bilangan dipisah satu spasi.",
+          "constraints": "1 ≤ n, m ≤ 10; tiap elemen antara 0 dan 99"
+        },
+        "en": {
+          "title": "Spiral Order",
+          "statement": "Print all elements of an n × m matrix in **clockwise spiral order**: start at the top-left corner and go right along the top row, down the rightmost column, left along the bottom row, up the leftmost column, then into the next layer, until every element has been printed exactly once.\n\nHint: keep four bounds (top, bottom, left, right) and move one bound inwards each time a side has been printed. Check matrices with only one row or one column.\n\nExample input:\n\n```\n3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n```\n\nIts output:\n\n```\n1 2 3 4 8 12 11 10 9 5 6 7\n```",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "One line: n × m numbers separated by single spaces.",
+          "constraints": "1 ≤ n, m ≤ 10; each element is between 0 and 99",
+          "machine": true
+        },
+        "ar": {
+          "title": "الترتيب الحلزوني",
+          "statement": "اطبع كل عناصر مصفوفة n × m **بترتيب حلزوني في اتجاه عقارب الساعة**: ابدأ من الزاوية العليا اليسرى يمينًا على طول الصف الأعلى، ثم نزولًا على طول العمود الأيمن، ثم يسارًا على طول الصف الأسفل، ثم صعودًا على طول العمود الأيسر، ثم ادخل إلى الطبقة التالية، حتى يُطبع كل عنصر مرة واحدة بالضبط.\n\nتلميح: احفظ أربعة حدود (أعلى، أسفل، يسار، يمين) وحرّك حدًّا واحدًا إلى الداخل كلما طُبع ضلع. اختبر المصفوفات ذات الصف الواحد أو العمود الواحد.\n\nمثال على المدخل:\n\n```\n3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n```\n\nمخرجه:\n\n```\n1 2 3 4 8 12 11 10 9 5 6 7\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "سطر واحد: n × m عددًا تفصل بينها مسافة واحدة.",
+          "constraints": "1 ≤ n, m ≤ 10؛ كل عنصر بين 0 و 99",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 2 + i, r.randint(2, 4)\nelif i == 2:\n    n, m = 1, 1\nelif i == 3:\n    n, m = 10, 10\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nprint(n, m)\ncetak(mat(n, m, 0, 99))\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int urut[100];\n    int banyak = 0;\n    int atas = 0, bawah = n - 1, kiri = 0, kanan = m - 1;\n    while (atas <= bawah && kiri <= kanan) {\n        for (int j = kiri; j <= kanan; j++) {\n            urut[banyak] = a[atas][j];\n            banyak++;\n        }\n        atas++;\n        for (int i = atas; i <= bawah; i++) {\n            urut[banyak] = a[i][kanan];\n            banyak++;\n        }\n        kanan--;\n        if (atas <= bawah) {\n            for (int j = kanan; j >= kiri; j--) {\n                urut[banyak] = a[bawah][j];\n                banyak++;\n            }\n            bawah--;\n        }\n        if (kiri <= kanan) {\n            for (int i = bawah; i >= atas; i--) {\n                urut[banyak] = a[i][kiri];\n                banyak++;\n            }\n            kiri++;\n        }\n    }\n    for (int i = 0; i < banyak; i++) {\n        if (i > 0) {\n            cout << \" \";\n        }\n        cout << urut[i];\n    }\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "titik-pelana",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Titik Pelana",
+          "statement": "**Titik pelana** sebuah matriks adalah elemen yang **terkecil di barisnya** sekaligus **terbesar di kolomnya**: tidak ada elemen yang lebih kecil di baris yang sama, dan tidak ada elemen yang lebih besar di kolom yang sama.\n\nBaca matriks n × m dan cetak semua titik pelananya, satu per baris, dalam urutan baca (baris demi baris, dari kiri ke kanan). Tiap baris keluaran berisi nomor baris, nomor kolom (dihitung dari 1), dan nilainya. Bila tidak ada titik pelana, cetak `tidak ada`.\n\nContoh masukan:\n\n```\n3 3\n1 2 3\n4 5 6\n7 8 9\n```\n\nKeluarannya:\n\n```\n3 1 7\n```\n\nAngka 7 adalah yang terkecil di baris 3 dan yang terbesar di kolom 1. Matriks 2 × 2 dengan baris `1 2` dan `2 1` tidak punya titik pelana.",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing berisi m bilangan bulat.",
+          "output_format": "Satu baris `baris kolom nilai` untuk tiap titik pelana, atau `tidak ada`.",
+          "constraints": "1 ≤ n, m ≤ 8; tiap elemen antara 0 dan 60"
+        },
+        "en": {
+          "title": "Saddle Point",
+          "statement": "A **saddle point** of a matrix is an element that is the **smallest in its row** and at the same time the **largest in its column**: no element in the same row is smaller, and no element in the same column is larger.\n\nRead an n × m matrix and print all its saddle points, one per line, in reading order (row by row, left to right). Each output line holds the row number, the column number (counted from 1) and the value. If there is no saddle point, print `tidak ada` (\"none\").\n\nExample input:\n\n```\n3 3\n1 2 3\n4 5 6\n7 8 9\n```\n\nIts output:\n\n```\n3 1 7\n```\n\nThe number 7 is the smallest in row 3 and the largest in column 1. The 2 × 2 matrix with rows `1 2` and `2 1` has no saddle point.",
+          "input_format": "First line: n and m. Then n lines, each with m integers.",
+          "output_format": "One line `row column value` for each saddle point, or `tidak ada`.",
+          "constraints": "1 ≤ n, m ≤ 8; each element is between 0 and 60",
+          "machine": true
+        },
+        "ar": {
+          "title": "نقطة السرج",
+          "statement": "**نقطة السرج** في مصفوفة هي عنصر هو **الأصغر في صفه** وفي الوقت نفسه **الأكبر في عموده**: لا يوجد في الصف نفسه عنصر أصغر منه، ولا في العمود نفسه عنصر أكبر منه.\n\nاقرأ مصفوفة n × m واطبع كل نقاط السرج فيها، كل نقطة في سطر، بترتيب القراءة (صفًّا بعد صف، من اليسار إلى اليمين). في كل سطر رقم الصف ورقم العمود (يُعدّان من 1) والقيمة. إذا لم توجد نقطة سرج فاطبع `tidak ada` (أي «لا يوجد»).\n\nمثال على المدخل:\n\n```\n3 3\n1 2 3\n4 5 6\n7 8 9\n```\n\nمخرجه:\n\n```\n3 1 7\n```\n\nالعدد 7 هو الأصغر في الصف 3 والأكبر في العمود 1. المصفوفة 2 × 2 ذات الصفين `1 2` و `2 1` ليس فيها نقطة سرج.",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m عددًا صحيحًا.",
+          "output_format": "سطر `الصف العمود القيمة` لكل نقطة سرج، أو `tidak ada`.",
+          "constraints": "1 ≤ n, m ≤ 8؛ كل عنصر بين 0 و 60",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 3, 3 + i\nelif i == 4:\n    n, m = 1, 1\nelse:\n    n, m = r.randint(1, 8), r.randint(1, 8)\nif i % 2 == 0:\n    u = [r.randint(0, 30) for _ in range(n)]\n    v = [r.randint(0, 30) for _ in range(m)]\n    t = [[u[b] + v[k] for k in range(m)] for b in range(n)]\nelse:\n    t = mat(n, m, 1, 50)\nprint(n, m)\ncetak(t)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    int a[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> a[i][j];\n        }\n    }\n    bool ada = false;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            bool pelana = true;\n            for (int k = 0; k < m; k++) {\n                if (a[i][k] < a[i][j]) {\n                    pelana = false;\n                }\n            }\n            for (int k = 0; k < n; k++) {\n                if (a[k][j] > a[i][j]) {\n                    pelana = false;\n                }\n            }\n            if (pelana) {\n                cout << i + 1 << \" \" << j + 1 << \" \" << a[i][j] << endl;\n                ada = true;\n            }\n        }\n    }\n    if (!ada) {\n        cout << \"tidak ada\" << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "persegi-ajaib",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Persegi Ajaib",
+          "statement": "Sebuah matriks n × n disebut **persegi ajaib** bila jumlah tiap baris, jumlah tiap kolom, jumlah diagonal utama, dan jumlah diagonal kedua **semuanya sama**. (Di soal ini hanya jumlah-jumlah itu yang diperiksa; bilangannya tidak harus berbeda-beda.)\n\nBaca matriksnya. Bila ajaib, cetak `ajaib` diikuti jumlah itu; bila tidak, cetak `bukan ajaib`.\n\nContoh masukan:\n\n```\n3\n2 7 6\n9 5 1\n4 3 8\n```\n\nKeluarannya:\n\n```\najaib 15\n```\n\nMatriks 2 × 2 dengan baris `1 2` dan `3 4` menghasilkan `bukan ajaib`.",
+          "input_format": "Baris pertama: n. Lalu n baris, masing-masing berisi n bilangan bulat.",
+          "output_format": "Satu baris: `ajaib S` dengan S jumlah yang sama itu, atau `bukan ajaib`.",
+          "constraints": "1 ≤ n ≤ 10; tiap elemen antara 1 dan 110"
+        },
+        "en": {
+          "title": "Magic Square",
+          "statement": "An n × n matrix is called a **magic square** when the sum of every row, the sum of every column, the sum of the main diagonal and the sum of the secondary diagonal are **all equal**. (In this problem only those sums are checked; the numbers need not be different.)\n\nRead the matrix. If it is magic, print `ajaib` (magic) followed by that sum; otherwise print `bukan ajaib` (not magic).\n\nExample input:\n\n```\n3\n2 7 6\n9 5 1\n4 3 8\n```\n\nIts output:\n\n```\najaib 15\n```\n\nThe 2 × 2 matrix with rows `1 2` and `3 4` gives `bukan ajaib`.",
+          "input_format": "First line: n. Then n lines, each with n integers.",
+          "output_format": "One line: `ajaib S` where S is the common sum, or `bukan ajaib`.",
+          "constraints": "1 ≤ n ≤ 10; each element is between 1 and 110",
+          "machine": true
+        },
+        "ar": {
+          "title": "المربع السحري",
+          "statement": "تسمى المصفوفة n × n **مربعًا سحريًّا** إذا كان مجموع كل صف ومجموع كل عمود ومجموع القطر الرئيسي ومجموع القطر الثانوي **كلها متساوية**. (في هذه المسألة تُفحص هذه المجاميع فقط؛ ولا يشترط اختلاف الأعداد.)\n\nاقرأ المصفوفة. إذا كانت سحرية فاطبع `ajaib` (سحري) يليه ذلك المجموع؛ وإلا فاطبع `bukan ajaib` (غير سحري).\n\nمثال على المدخل:\n\n```\n3\n2 7 6\n9 5 1\n4 3 8\n```\n\nمخرجه:\n\n```\najaib 15\n```\n\nالمصفوفة 2 × 2 ذات الصفين `1 2` و `3 4` تعطي `bukan ajaib`.",
+          "input_format": "السطر الأول: n. ثم n سطرًا في كل منها n عددًا صحيحًا.",
+          "output_format": "سطر واحد: `ajaib S` حيث S المجموع المشترك، أو `bukan ajaib`.",
+          "constraints": "1 ≤ n ≤ 10؛ كل عنصر بين 1 و 110",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\n\n\ndef siam(n):\n    t = [[0] * n for _ in range(n)]\n    b, k = 0, n // 2\n    for x in range(1, n * n + 1):\n        t[b][k] = x\n        b2, k2 = (b - 1) % n, (k + 1) % n\n        if t[b2][k2]:\n            b2, k2 = (b + 1) % n, k\n        b, k = b2, k2\n    return t\n\n\npilih = i % 4\nif pilih < 2:\n    n = 3 if i < 2 else r.choice([3, 5, 7, 9])\n    t = siam(n)\nelif i == 2:\n    n = 4\n    t = [[16, 3, 2, 13], [5, 10, 11, 8], [9, 6, 7, 12], [4, 15, 14, 1]]\nelif i == 6:\n    n = r.randint(2, 8)\n    t = [[(k - b) % n + 1 for k in range(n)] for b in range(n)]\nelif pilih == 2:\n    n = r.randint(1, 10)\n    sama = r.randint(1, 9)\n    t = [[sama] * n for _ in range(n)]\nelse:\n    n = r.randint(2, 6)\n    t = mat(n, n, 1, 9)\ntambah = r.randint(0, 20)\nt = [[x + tambah for x in baris] for baris in t]\nif r.random() < 0.5:\n    t = [[t[k][b] for k in range(n)] for b in range(n)]\nif r.random() < 0.5:\n    t.reverse()\nif pilih == 1:\n    b = r.randint(0, n - 1)\n    k1, k2 = r.sample(range(n), 2)\n    t[b][k1], t[b][k2] = t[b][k2], t[b][k1]\nprint(n)\ncetak(t)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    int a[10][10];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            cin >> a[i][j];\n        }\n    }\n    int target = 0;\n    for (int j = 0; j < n; j++) {\n        target += a[0][j];\n    }\n    bool ajaib = true;\n    int utama = 0;\n    int kedua = 0;\n    for (int i = 0; i < n; i++) {\n        int baris = 0;\n        int kolom = 0;\n        for (int j = 0; j < n; j++) {\n            baris += a[i][j];\n            kolom += a[j][i];\n        }\n        if (baris != target || kolom != target) {\n            ajaib = false;\n        }\n        utama += a[i][i];\n        kedua += a[i][n - 1 - i];\n    }\n    if (utama != target || kedua != target) {\n        ajaib = false;\n    }\n    if (ajaib) {\n        cout << \"ajaib \" << target << endl;\n    } else {\n        cout << \"bukan ajaib\" << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "tetangga-ranjau",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Tetangga Ranjau",
+          "statement": "Dalam permainan *Minesweeper*, papan berupa petak n × m. Sebagian petak berisi ranjau (`*`), sisanya kosong (`.`). Setiap petak kosong menampilkan **banyak ranjau di petak-petak tetangganya**. Tetangga adalah sampai delapan petak di sekelilingnya: atas, bawah, kiri, kanan, dan keempat arah serong. Petak di tepi papan punya lebih sedikit tetangga.\n\nBaca papan itu ke array `char` dua dimensi dan cetak papan yang sama, dengan setiap `.` diganti satu angka (0 sampai 8). Ranjau tetap dicetak `*`. Tidak ada spasi di antara karakter.\n\nHati-hati: jangan mengakses indeks di luar papan.\n\nContoh masukan:\n\n```\n3 3\n*..\n...\n..*\n```\n\nKeluarannya:\n\n```\n*10\n121\n01*\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing m karakter `*` atau `.` tanpa spasi.",
+          "output_format": "n baris, masing-masing m karakter.",
+          "constraints": "1 ≤ n, m ≤ 10"
+        },
+        "en": {
+          "title": "Neighbouring Mines",
+          "statement": "In the game *Minesweeper* the board is a grid of n × m cells. Some cells hold a mine (`*`), the others are empty (`.`). Every empty cell shows the **number of mines in its neighbouring cells**. The neighbours are the up to eight cells around it: up, down, left, right and the four diagonals. A cell on the edge of the board has fewer neighbours.\n\nRead the board into a two-dimensional `char` array and print the same board with every `.` replaced by one digit (0 to 8). Mines are still printed as `*`. There are no spaces between the characters.\n\nCareful: do not access an index outside the board.\n\nExample input:\n\n```\n3 3\n*..\n...\n..*\n```\n\nIts output:\n\n```\n*10\n121\n01*\n```",
+          "input_format": "First line: n and m. Then n lines, each with m characters `*` or `.` without spaces.",
+          "output_format": "n lines, each with m characters.",
+          "constraints": "1 ≤ n, m ≤ 10",
+          "machine": true
+        },
+        "ar": {
+          "title": "الألغام المجاورة",
+          "statement": "في لعبة *كاسحة الألغام* اللوحة شبكة من n × m خانة. بعض الخانات فيها لغم (`*`) والباقي فارغ (`.`). كل خانة فارغة تعرض **عدد الألغام في الخانات المجاورة لها**. الجيران هم الخانات المحيطة بها، وعددها ثمانٍ على الأكثر: فوق، تحت، يسار، يمين، والاتجاهات القطرية الأربعة. الخانة على حافة اللوحة جيرانها أقل.\n\nاقرأ اللوحة في مصفوفة `char` ثنائية الأبعاد واطبع اللوحة نفسها مع استبدال رقم واحد (من 0 إلى 8) بكل `.`. تُطبع الألغام `*` كما هي. لا مسافات بين المحارف.\n\nانتبه: لا تصل إلى فهرس خارج اللوحة.\n\nمثال على المدخل:\n\n```\n3 3\n*..\n...\n..*\n```\n\nمخرجه:\n\n```\n*10\n121\n01*\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m محرفًا `*` أو `.` بلا مسافات.",
+          "output_format": "n سطرًا في كل منها m محرفًا.",
+          "constraints": "1 ≤ n, m ≤ 10",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 3 + i, 4\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\npeluang = [0.25, 0.2, 0.0, 1.0, 0.5, 0.1, 0.3, 0.15, 0.4, 0.2, 0.05, 0.3][i]\nprint(n, m)\npetak([['*' if r.random() < peluang else '.' for _ in range(m)] for _ in range(n)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    char p[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> p[i][j];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (p[i][j] == '*') {\n                cout << '*';\n            } else {\n                int banyak = 0;\n                for (int di = -1; di <= 1; di++) {\n                    for (int dj = -1; dj <= 1; dj++) {\n                        int b = i + di;\n                        int k = j + dj;\n                        if (b >= 0 && b < n && k >= 0 && k < m && p[b][k] == '*') {\n                            banyak++;\n                        }\n                    }\n                }\n                cout << banyak;\n            }\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "pemenang-tic-tac-toe",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Pemenang Tic-Tac-Toe",
+          "statement": "Tic-tac-toe dimainkan di papan 3 × 3. Pemain `X` dan `O` bergantian mengisi petak; yang lebih dulu punya **tiga tanda segaris** — mendatar, menurun, atau serong — menang.\n\nBaca keadaan papan: tiga baris, masing-masing tiga karakter `X`, `O`, atau `.` (petak kosong). Cetak salah satu:\n\n- `X menang` atau `O menang` bila pemain itu punya tiga segaris;\n- `seri` bila tidak ada pemenang dan papan sudah penuh;\n- `belum selesai` bila tidak ada pemenang dan masih ada petak kosong.\n\nPapan dijamin tidak pernah memuat dua pemenang sekaligus. Tulis fungsi `bool menang(char p[][3], char s)` yang memeriksa apakah tanda s punya tiga segaris.\n\nContoh masukan:\n\n```\nXOX\n.XO\nO.X\n```\n\nKeluarannya:\n\n```\nX menang\n```\n\nPapan `XO.` / `.X.` / `..O` menghasilkan `belum selesai`; papan `XOX` / `XOO` / `OXX` menghasilkan `seri`.",
+          "input_format": "Tiga baris, masing-masing tiga karakter `X`, `O`, atau `.` tanpa spasi.",
+          "output_format": "Satu baris: `X menang`, `O menang`, `seri`, atau `belum selesai`.",
+          "constraints": "Paling banyak satu pemain punya tiga segaris."
+        },
+        "en": {
+          "title": "Tic-Tac-Toe Winner",
+          "statement": "Tic-tac-toe is played on a 3 × 3 board. The players `X` and `O` take turns filling a cell; the first to have **three marks in a line** — a row, a column or a diagonal — wins.\n\nRead the state of the board: three lines of three characters each, `X`, `O` or `.` (an empty cell). Print one of:\n\n- `X menang` or `O menang` (\"wins\") when that player has three in a line;\n- `seri` (draw) when nobody has won and the board is full;\n- `belum selesai` (not finished) when nobody has won and an empty cell remains.\n\nThe board is guaranteed never to contain two winners at once. Write a function `bool menang(char p[][3], char s)` that checks whether mark s has three in a line.\n\nExample input:\n\n```\nXOX\n.XO\nO.X\n```\n\nIts output:\n\n```\nX menang\n```\n\nThe board `XO.` / `.X.` / `..O` gives `belum selesai`; the board `XOX` / `XOO` / `OXX` gives `seri`.",
+          "input_format": "Three lines, each with three characters `X`, `O` or `.` without spaces.",
+          "output_format": "One line: `X menang`, `O menang`, `seri` or `belum selesai`.",
+          "constraints": "At most one player has three in a line.",
+          "machine": true
+        },
+        "ar": {
+          "title": "الفائز في إكس-أو",
+          "statement": "تُلعب إكس-أو على لوحة 3 × 3. يتناوب اللاعبان `X` و `O` على ملء الخانات؛ ومن يحصل أولًا على **ثلاث علامات على خط واحد** — أفقيًّا أو عموديًّا أو قطريًّا — يفوز.\n\nاقرأ حالة اللوحة: ثلاثة أسطر في كل منها ثلاثة محارف `X` أو `O` أو `.` (خانة فارغة). اطبع واحدًا مما يلي:\n\n- `X menang` أو `O menang` (أي «يفوز») إذا كان لذلك اللاعب ثلاث على خط؛\n- `seri` (تعادل) إذا لم يفز أحد وامتلأت اللوحة؛\n- `belum selesai` (لم تنتهِ) إذا لم يفز أحد وبقيت خانة فارغة.\n\nاللوحة مضمون ألا يكون فيها فائزان معًا. اكتب دالة `bool menang(char p[][3], char s)` تفحص هل للعلامة s ثلاث على خط.\n\nمثال على المدخل:\n\n```\nXOX\n.XO\nO.X\n```\n\nمخرجه:\n\n```\nX menang\n```\n\nاللوحة `XO.` / `.X.` / `..O` تعطي `belum selesai`؛ واللوحة `XOX` / `XOO` / `OXX` تعطي `seri`.",
+          "input_format": "ثلاثة أسطر في كل منها ثلاثة محارف `X` أو `O` أو `.` بلا مسافات.",
+          "output_format": "سطر واحد: `X menang` أو `O menang` أو `seri` أو `belum selesai`.",
+          "constraints": "لاعب واحد على الأكثر له ثلاث على خط.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\n\nGARIS = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]\n\n\ndef main_acak(langkah):\n    p = ['.'] * 9\n    urut = list(range(9))\n    r.shuffle(urut)\n    for no in range(langkah):\n        p[urut[no]] = 'XO'[no % 2]\n        if any(p[a] != '.' and p[a] == p[b] == p[c] for a, b, c in GARIS):\n            break\n    return p\n\n\nif i == 5:\n    p = list(r.choice(['XOXXOOOXX', 'XXOOOXXOX', 'OXXXOOXOX', 'XOXOOXXXO']))\nelif i == 6:\n    p = main_acak(0)\nelif i == 1:\n    p = main_acak(r.randint(2, 4))\nelse:\n    p = main_acak(9 if i % 2 == 0 else r.randint(5, 8))\npetak([p[0:3], p[3:6], p[6:9]])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nbool menang(char p[][3], char s) {\n    for (int i = 0; i < 3; i++) {\n        if (p[i][0] == s && p[i][1] == s && p[i][2] == s) {\n            return true;\n        }\n        if (p[0][i] == s && p[1][i] == s && p[2][i] == s) {\n            return true;\n        }\n    }\n    if (p[0][0] == s && p[1][1] == s && p[2][2] == s) {\n        return true;\n    }\n    if (p[0][2] == s && p[1][1] == s && p[2][0] == s) {\n        return true;\n    }\n    return false;\n}\n\nint main() {\n    char p[3][3];\n    int kosong = 0;\n    for (int i = 0; i < 3; i++) {\n        for (int j = 0; j < 3; j++) {\n            cin >> p[i][j];\n            if (p[i][j] == '.') {\n                kosong++;\n            }\n        }\n    }\n    if (menang(p, 'X')) {\n        cout << \"X menang\" << endl;\n    } else if (menang(p, 'O')) {\n        cout << \"O menang\" << endl;\n    } else if (kosong == 0) {\n        cout << \"seri\" << endl;\n    } else {\n        cout << \"belum selesai\" << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "satu-generasi",
+      "difficulty": "sedang",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Satu Generasi",
+          "statement": "*Game of Life* adalah simulasi di petak n × m. Tiap sel hidup (`#`) atau mati (`.`). Tetangga sebuah sel adalah sampai delapan sel di sekelilingnya (termasuk arah serong); sel di luar petak dianggap mati.\n\nDari satu generasi ke generasi berikutnya, **semua sel berubah serentak**:\n\n- sel hidup dengan 2 atau 3 tetangga hidup tetap hidup;\n- sel mati dengan tepat 3 tetangga hidup menjadi hidup;\n- sel lainnya mati.\n\nBaca satu generasi dan cetak generasi berikutnya. Karena perubahannya serentak, hasilnya harus ditulis ke **array kedua**; mengubah array asal sambil menghitung memberi jawaban yang salah.\n\nTulis fungsi `int tetangga(char p[][10], int n, int m, int b, int k)` yang menghitung tetangga hidup sel (b, k).\n\nContoh masukan:\n\n```\n3 3\n.#.\n.#.\n.#.\n```\n\nKeluarannya:\n\n```\n...\n###\n...\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing m karakter `#` atau `.` tanpa spasi.",
+          "output_format": "n baris, masing-masing m karakter: generasi berikutnya.",
+          "constraints": "1 ≤ n, m ≤ 10"
+        },
+        "en": {
+          "title": "One Generation",
+          "statement": "The *Game of Life* is a simulation on a grid of n × m cells. Each cell is alive (`#`) or dead (`.`). The neighbours of a cell are the up to eight cells around it (diagonals included); cells outside the grid count as dead.\n\nFrom one generation to the next **all cells change at the same time**:\n\n- a live cell with 2 or 3 live neighbours stays alive;\n- a dead cell with exactly 3 live neighbours becomes alive;\n- every other cell is dead.\n\nRead one generation and print the next one. Because the change is simultaneous, the result must be written to a **second array**; changing the original array while counting gives a wrong answer.\n\nWrite a function `int tetangga(char p[][10], int n, int m, int b, int k)` that counts the live neighbours of cell (b, k).\n\nExample input:\n\n```\n3 3\n.#.\n.#.\n.#.\n```\n\nIts output:\n\n```\n...\n###\n...\n```",
+          "input_format": "First line: n and m. Then n lines, each with m characters `#` or `.` without spaces.",
+          "output_format": "n lines, each with m characters: the next generation.",
+          "constraints": "1 ≤ n, m ≤ 10",
+          "machine": true
+        },
+        "ar": {
+          "title": "جيل واحد",
+          "statement": "*لعبة الحياة* محاكاة على شبكة من n × m خلية. كل خلية حية (`#`) أو ميتة (`.`). جيران الخلية هم الخلايا المحيطة بها، وعددها ثمانٍ على الأكثر (ومنها القطرية)؛ والخلايا خارج الشبكة تُعدّ ميتة.\n\nمن جيل إلى الجيل التالي **تتغير كل الخلايا في آن واحد**:\n\n- الخلية الحية التي لها 2 أو 3 جيران أحياء تبقى حية؛\n- الخلية الميتة التي لها 3 جيران أحياء بالضبط تصير حية؛\n- كل خلية أخرى ميتة.\n\nاقرأ جيلًا واحدًا واطبع الجيل التالي. ولأن التغير متزامن يجب كتابة الناتج في **مصفوفة ثانية**؛ فتغيير المصفوفة الأصلية أثناء العدّ يعطي جوابًا خاطئًا.\n\nاكتب دالة `int tetangga(char p[][10], int n, int m, int b, int k)` تعدّ الجيران الأحياء للخلية (b, k).\n\nمثال على المدخل:\n\n```\n3 3\n.#.\n.#.\n.#.\n```\n\nمخرجه:\n\n```\n...\n###\n...\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m محرفًا `#` أو `.` بلا مسافات.",
+          "output_format": "n سطرًا في كل منها m محرفًا: الجيل التالي.",
+          "constraints": "1 ≤ n, m ≤ 10",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 3 + i, 4 + i\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\npeluang = [0.45, 0.4, 0.0, 1.0, 0.5, 0.3, 0.35, 0.6, 0.4, 0.2, 0.5, 0.45][i]\nprint(n, m)\npetak([['#' if r.random() < peluang else '.' for _ in range(m)] for _ in range(n)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint tetangga(char p[][10], int n, int m, int b, int k) {\n    int banyak = 0;\n    for (int i = b - 1; i <= b + 1; i++) {\n        for (int j = k - 1; j <= k + 1; j++) {\n            if (i >= 0 && i < n && j >= 0 && j < m && (i != b || j != k) && p[i][j] == '#') {\n                banyak++;\n            }\n        }\n    }\n    return banyak;\n}\n\nint main() {\n    int n, m;\n    char p[10][10], baru[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> p[i][j];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            int t = tetangga(p, n, m, i, j);\n            if (p[i][j] == '#' && (t == 2 || t == 3)) {\n                baru[i][j] = '#';\n            } else if (p[i][j] == '.' && t == 3) {\n                baru[i][j] = '#';\n            } else {\n                baru[i][j] = '.';\n            }\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cout << baru[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "slug": "hitung-pulau",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Hitung Pulau",
+          "statement": "Sebuah peta berupa petak n × m: `#` adalah daratan dan `.` adalah laut. Dua petak daratan termasuk **pulau yang sama** bila bersebelahan atas, bawah, kiri, atau kanan (arah serong tidak dihitung), langsung atau lewat petak daratan lain.\n\nCetak banyak pulau, lalu di baris berikutnya luas pulau terluas (banyak petaknya); 0 bila tidak ada daratan.\n\nPetunjuk: tulis fungsi rekursif `int luas(char p[][10], int n, int m, int b, int k)`. Bila (b, k) di luar peta atau bukan daratan, hasilnya 0. Bila daratan, **ubah petak itu menjadi laut** supaya tidak terhitung dua kali, lalu hasilnya 1 ditambah luas dari keempat tetangganya. Di `main`, setiap kali menemukan `#`, satu pulau baru ditemukan dan fungsi itu menenggelamkan seluruh pulaunya.\n\nContoh masukan:\n\n```\n4 5\n##..#\n#...#\n..#..\n.##.#\n```\n\nKeluarannya:\n\n```\n4\n3\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing m karakter `#` atau `.` tanpa spasi.",
+          "output_format": "Baris pertama: banyak pulau. Baris kedua: luas pulau terluas.",
+          "constraints": "1 ≤ n, m ≤ 10"
+        },
+        "en": {
+          "title": "Counting Islands",
+          "statement": "A map is a grid of n × m cells: `#` is land and `.` is sea. Two land cells belong to the **same island** when they are adjacent up, down, left or right (diagonals do not count), directly or through other land cells.\n\nPrint the number of islands, then on the next line the area of the largest island (its number of cells); 0 when there is no land.\n\nHint: write a recursive function `int luas(char p[][10], int n, int m, int b, int k)`. If (b, k) is outside the map or is not land, the result is 0. If it is land, **turn that cell into sea** so that it is not counted twice; the result is then 1 plus the area from its four neighbours. In `main`, every time a `#` is found a new island has been found, and the function sinks the whole island.\n\nExample input:\n\n```\n4 5\n##..#\n#...#\n..#..\n.##.#\n```\n\nIts output:\n\n```\n4\n3\n```",
+          "input_format": "First line: n and m. Then n lines, each with m characters `#` or `.` without spaces.",
+          "output_format": "First line: the number of islands. Second line: the area of the largest island.",
+          "constraints": "1 ≤ n, m ≤ 10",
+          "machine": true
+        },
+        "ar": {
+          "title": "عدّ الجزر",
+          "statement": "خريطة على شكل شبكة من n × m خانة: `#` يابسة و `.` بحر. تنتمي خانتا يابسة إلى **الجزيرة نفسها** إذا تجاورتا من فوق أو تحت أو يسار أو يمين (الاتجاهات القطرية لا تُحسب)، مباشرة أو عبر خانات يابسة أخرى.\n\nاطبع عدد الجزر، ثم في السطر التالي مساحة أكبر جزيرة (عدد خاناتها)؛ و 0 إذا لم توجد يابسة.\n\nتلميح: اكتب دالة عودية `int luas(char p[][10], int n, int m, int b, int k)`. إذا كانت (b, k) خارج الخريطة أو ليست يابسة فالناتج 0. وإذا كانت يابسة **فحوّل الخانة إلى بحر** كي لا تُعدّ مرتين، ثم الناتج 1 زائد المساحة من جيرانها الأربعة. في `main`، كلما وُجد `#` فقد وُجدت جزيرة جديدة، والدالة تُغرق الجزيرة كلها.\n\nمثال على المدخل:\n\n```\n4 5\n##..#\n#...#\n..#..\n.##.#\n```\n\nمخرجه:\n\n```\n4\n3\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m محرفًا `#` أو `.` بلا مسافات.",
+          "output_format": "السطر الأول: عدد الجزر. السطر الثاني: مساحة أكبر جزيرة.",
+          "constraints": "1 ≤ n, m ≤ 10",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 4 - i, 5 + i\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\nif i == 3:\n    n, m = 10, 10\npeluang = [0.5, 0.45, 0.0, 1.0, 0.5, 0.3, 0.6, 0.7, 0.4, 0.2, 0.55, 0.8][i]\nprint(n, m)\npetak([['#' if r.random() < peluang else '.' for _ in range(m)] for _ in range(n)])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint luas(char p[][10], int n, int m, int b, int k) {\n    if (b < 0 || b >= n || k < 0 || k >= m) {\n        return 0;\n    }\n    if (p[b][k] != '#') {\n        return 0;\n    }\n    p[b][k] = '.';\n    return 1 + luas(p, n, m, b - 1, k) + luas(p, n, m, b + 1, k) + luas(p, n, m, b, k - 1) + luas(p, n, m, b, k + 1);\n}\n\nint main() {\n    int n, m;\n    char p[10][10];\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> p[i][j];\n        }\n    }\n    int pulau = 0;\n    int terluas = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (p[i][j] == '#') {\n                int l = luas(p, n, m, i, j);\n                pulau++;\n                if (l > terluas) {\n                    terluas = l;\n                }\n            }\n        }\n    }\n    cout << pulau << endl;\n    cout << terluas << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "robot-penjelajah",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Robot Penjelajah",
+          "statement": "Sebuah robot bergerak di petak n × m. Petak `.` kosong, petak `#` adalah tembok, dan `R` adalah posisi awal robot (tepat satu).\n\nRobot menerima serangkaian perintah, satu huruf per langkah: `U` (utara: naik satu baris), `S` (selatan: turun satu baris), `T` (timur: ke kanan satu kolom), `B` (barat: ke kiri satu kolom). Bila petak tujuan berada di luar petak atau berupa tembok, perintah itu **diabaikan** dan robot tetap di tempat.\n\nCetak petak setelah semua perintah dijalankan: posisi akhir robot ditandai `R`, setiap petak lain yang pernah diinjak robot (termasuk posisi awalnya) ditandai `*`, tembok dan petak yang tak pernah diinjak tetap seperti semula. Lalu cetak banyak petak berbeda yang pernah diinjak robot, termasuk posisi awal dan posisi akhir.\n\nContoh masukan:\n\n```\n3 4\nR...\n.#..\n....\nTTSSB\n```\n\nKeluarannya:\n\n```\n***.\n.#*.\n.R*.\n6\n```",
+          "input_format": "Baris pertama: n dan m. Lalu n baris, masing-masing m karakter `.`, `#`, atau `R` tanpa spasi. Baris terakhir: rangkaian perintah tanpa spasi.",
+          "output_format": "n baris petak akhir, lalu satu baris berisi banyak petak yang pernah diinjak.",
+          "constraints": "1 ≤ n, m ≤ 10; banyak perintah antara 1 dan 50"
+        },
+        "en": {
+          "title": "Exploring Robot",
+          "statement": "A robot moves on a grid of n × m cells. A `.` cell is empty, a `#` cell is a wall, and `R` is the robot's starting position (exactly one).\n\nThe robot receives a series of commands, one letter per step: `U` (*utara*, north: up one row), `S` (*selatan*, south: down one row), `T` (*timur*, east: right one column), `B` (*barat*, west: left one column). If the target cell is outside the grid or is a wall, the command is **ignored** and the robot stays where it is.\n\nPrint the grid after all commands: the robot's final position is marked `R`, every other cell the robot has ever stood on (its starting position included) is marked `*`, walls and cells never visited stay as they were. Then print the number of different cells the robot has stood on, including the starting and the final position.\n\nExample input:\n\n```\n3 4\nR...\n.#..\n....\nTTSSB\n```\n\nIts output:\n\n```\n***.\n.#*.\n.R*.\n6\n```",
+          "input_format": "First line: n and m. Then n lines, each with m characters `.`, `#` or `R` without spaces. Last line: the commands without spaces.",
+          "output_format": "The n lines of the final grid, then one line with the number of cells visited.",
+          "constraints": "1 ≤ n, m ≤ 10; between 1 and 50 commands",
+          "machine": true
+        },
+        "ar": {
+          "title": "الروبوت المستكشف",
+          "statement": "يتحرك روبوت على شبكة من n × m خانة. الخانة `.` فارغة، والخانة `#` جدار، و `R` موضع بداية الروبوت (واحد بالضبط).\n\nيتلقى الروبوت سلسلة أوامر، حرف لكل خطوة: `U` (*utara* أي الشمال: صف واحد إلى الأعلى)، `S` (*selatan* أي الجنوب: صف واحد إلى الأسفل)، `T` (*timur* أي الشرق: عمود واحد إلى اليمين)، `B` (*barat* أي الغرب: عمود واحد إلى اليسار). إذا كانت الخانة المقصودة خارج الشبكة أو جدارًا **يُهمل** الأمر ويبقى الروبوت في مكانه.\n\nاطبع الشبكة بعد تنفيذ كل الأوامر: يُعلَّم الموضع النهائي للروبوت بـ `R`، وكل خانة أخرى وقف عليها الروبوت (ومنها موضع البداية) بـ `*`، وتبقى الجدران والخانات التي لم يزرها كما هي. ثم اطبع عدد الخانات المختلفة التي وقف عليها الروبوت، ومنها موضع البداية والموضع النهائي.\n\nمثال على المدخل:\n\n```\n3 4\nR...\n.#..\n....\nTTSSB\n```\n\nمخرجه:\n\n```\n***.\n.#*.\n.R*.\n6\n```",
+          "input_format": "السطر الأول: n و m. ثم n سطرًا في كل منها m محرفًا `.` أو `#` أو `R` بلا مسافات. السطر الأخير: الأوامر بلا مسافات.",
+          "output_format": "أسطر الشبكة النهائية وعددها n، ثم سطر فيه عدد الخانات التي زارها الروبوت.",
+          "constraints": "1 ≤ n, m ≤ 10؛ عدد الأوامر بين 1 و 50",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nif i < 2:\n    n, m = 3, 4 + i\nelse:\n    n, m = r.randint(1, 10), r.randint(1, 10)\npeluang = [0.15, 0.2, 0.0, 0.3, 0.1, 0.25][i % 6]\nt = [['#' if r.random() < peluang else '.' for _ in range(m)] for _ in range(n)]\nt[r.randint(0, n - 1)][r.randint(0, m - 1)] = 'R'\npanjang = r.randint(4, 8) if i < 2 else r.randint(1, 50)\nprint(n, m)\npetak(t)\nprint(''.join(r.choice('USTB') for _ in range(panjang)))\n",
+      "reference_solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int n, m;\n    char p[10][10];\n    string perintah;\n    int br = 0, kr = 0;\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cin >> p[i][j];\n            if (p[i][j] == 'R') {\n                br = i;\n                kr = j;\n            }\n        }\n    }\n    cin >> perintah;\n    int panjang = perintah.length();\n    for (int t = 0; t < panjang; t++) {\n        int b = br;\n        int k = kr;\n        if (perintah[t] == 'U') {\n            b--;\n        } else if (perintah[t] == 'S') {\n            b++;\n        } else if (perintah[t] == 'T') {\n            k++;\n        } else {\n            k--;\n        }\n        if (b >= 0 && b < n && k >= 0 && k < m && p[b][k] != '#') {\n            p[br][kr] = '*';\n            br = b;\n            kr = k;\n        }\n    }\n    p[br][kr] = 'R';\n    int dikunjungi = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            cout << p[i][j];\n            if (p[i][j] == '*' || p[i][j] == 'R') {\n                dikunjungi++;\n            }\n        }\n        cout << endl;\n    }\n    cout << dikunjungi << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "periksa-sudoku",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Periksa Sudoku",
+          "statement": "Sudoku yang sudah terisi adalah petak 9 × 9 berisi angka 1 sampai 9. Isinya **sah** bila setiap baris, setiap kolom, dan setiap kotak 3 × 3 (ada sembilan kotak, tidak saling tumpang-tindih) memuat angka 1 sampai 9 **masing-masing tepat sekali**.\n\nBaca petaknya. Cetak `sah` atau `tidak sah`, lalu di baris kedua tiga bilangan: banyak baris yang salah, banyak kolom yang salah, dan banyak kotak 3 × 3 yang salah.\n\nPetunjuk: satu fungsi cukup untuk ketiganya, misalnya `bool lengkap(int s[][9], int b0, int k0, int tinggi, int lebar)` yang memeriksa daerah mulai dari (b0, k0) dengan menghitung kemunculan tiap angka di array satu dimensi. Sebuah baris adalah daerah 1 × 9, kolom 9 × 1, kotak 3 × 3.\n\nContoh masukan:\n\n```\n1 2 3 4 5 6 7 8 9\n4 5 6 7 8 9 1 2 3\n7 8 9 1 2 3 4 5 6\n2 3 4 5 6 7 8 9 1\n5 6 7 8 9 1 2 3 4\n8 9 1 2 3 4 5 6 7\n3 4 5 6 7 8 9 1 2\n6 7 8 9 1 2 3 4 5\n9 1 2 3 4 5 6 7 8\n```\n\nKeluarannya:\n\n```\nsah\n0 0 0\n```\n\nBila dua angka pertama di baris pertama ditukar (menjadi `2 1 3 4 5 6 7 8 9`), keluarannya `tidak sah` lalu `0 2 0`: semua baris masih lengkap, tetapi kolom 1 dan kolom 2 masing-masing memuat angka kembar.",
+          "input_format": "Sembilan baris, masing-masing sembilan bilangan bulat.",
+          "output_format": "Baris pertama: `sah` atau `tidak sah`. Baris kedua: banyak baris, kolom, dan kotak yang salah.",
+          "constraints": "Tiap bilangan antara 1 dan 9."
+        },
+        "en": {
+          "title": "Check a Sudoku",
+          "statement": "A filled-in sudoku is a 9 × 9 grid of digits 1 to 9. It is **valid** when every row, every column and every 3 × 3 box (there are nine boxes, not overlapping) contains the digits 1 to 9 **exactly once each**.\n\nRead the grid. Print `sah` (valid) or `tidak sah` (not valid), then on the second line three numbers: how many rows are wrong, how many columns are wrong, and how many 3 × 3 boxes are wrong.\n\nHint: one function is enough for all three, for instance `bool lengkap(int s[][9], int b0, int k0, int tinggi, int lebar)` that checks the region starting at (b0, k0) by counting the occurrences of each digit in a one-dimensional array. A row is a 1 × 9 region, a column 9 × 1, a box 3 × 3.\n\nExample input:\n\n```\n1 2 3 4 5 6 7 8 9\n4 5 6 7 8 9 1 2 3\n7 8 9 1 2 3 4 5 6\n2 3 4 5 6 7 8 9 1\n5 6 7 8 9 1 2 3 4\n8 9 1 2 3 4 5 6 7\n3 4 5 6 7 8 9 1 2\n6 7 8 9 1 2 3 4 5\n9 1 2 3 4 5 6 7 8\n```\n\nIts output:\n\n```\nsah\n0 0 0\n```\n\nIf the first two numbers of the first row are swapped (giving `2 1 3 4 5 6 7 8 9`), the output is `tidak sah` and then `0 2 0`: all rows are still complete, but column 1 and column 2 each contain a repeated digit.",
+          "input_format": "Nine lines, each with nine integers.",
+          "output_format": "First line: `sah` or `tidak sah`. Second line: the number of wrong rows, columns and boxes.",
+          "constraints": "Each number is between 1 and 9.",
+          "machine": true
+        },
+        "ar": {
+          "title": "فحص سودوكو",
+          "statement": "السودوكو المملوء شبكة 9 × 9 من الأرقام 1 إلى 9. يكون **صحيحًا** إذا احتوى كل صف وكل عمود وكل مربع 3 × 3 (المربعات تسعة غير متداخلة) على الأرقام من 1 إلى 9 **كل رقم مرة واحدة بالضبط**.\n\nاقرأ الشبكة. اطبع `sah` (صحيح) أو `tidak sah` (غير صحيح)، ثم في السطر الثاني ثلاثة أعداد: عدد الصفوف الخاطئة، وعدد الأعمدة الخاطئة، وعدد المربعات 3 × 3 الخاطئة.\n\nتلميح: تكفي دالة واحدة للثلاثة، مثل `bool lengkap(int s[][9], int b0, int k0, int tinggi, int lebar)` تفحص المنطقة التي تبدأ عند (b0, k0) بعدّ مرات ظهور كل رقم في مصفوفة أحادية البعد. الصف منطقة 1 × 9، والعمود 9 × 1، والمربع 3 × 3.\n\nمثال على المدخل:\n\n```\n1 2 3 4 5 6 7 8 9\n4 5 6 7 8 9 1 2 3\n7 8 9 1 2 3 4 5 6\n2 3 4 5 6 7 8 9 1\n5 6 7 8 9 1 2 3 4\n8 9 1 2 3 4 5 6 7\n3 4 5 6 7 8 9 1 2\n6 7 8 9 1 2 3 4 5\n9 1 2 3 4 5 6 7 8\n```\n\nمخرجه:\n\n```\nsah\n0 0 0\n```\n\nإذا بُدّل العددان الأولان في الصف الأول (فصار `2 1 3 4 5 6 7 8 9`) كان المخرج `tidak sah` ثم `0 2 0`: كل الصفوف ما زالت كاملة، لكن في كل من العمود 1 والعمود 2 رقمًا مكررًا.",
+          "input_format": "تسعة أسطر في كل منها تسعة أعداد صحيحة.",
+          "output_format": "السطر الأول: `sah` أو `tidak sah`. السطر الثاني: عدد الصفوف والأعمدة والمربعات الخاطئة.",
+          "constraints": "كل عدد بين 1 و 9.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nt = [[(3 * (b % 3) + b // 3 + k) % 9 + 1 for k in range(9)] for b in range(9)]\nangka = list(range(1, 10))\nr.shuffle(angka)\nt = [[angka[x - 1] for x in baris] for baris in t]\nurut = []\nfor pita in r.sample(range(3), 3):\n    urut += [3 * pita + x for x in r.sample(range(3), 3)]\nt = [t[b] for b in urut]\nif r.random() < 0.5:\n    t = [[t[k][b] for k in range(9)] for b in range(9)]\nif i % 3 == 1:\n    b = r.randint(0, 8)\n    k1, k2 = r.sample(range(9), 2)\n    t[b][k1], t[b][k2] = t[b][k2], t[b][k1]\nelif i % 3 == 2:\n    for _ in range(r.randint(1, 3)):\n        b, k = r.randint(0, 8), r.randint(0, 8)\n        t[b][k] = t[b][k] % 9 + 1\ncetak(t)\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nbool lengkap(int s[][9], int b0, int k0, int tinggi, int lebar) {\n    int hitung[10] = {0};\n    for (int i = b0; i < b0 + tinggi; i++) {\n        for (int j = k0; j < k0 + lebar; j++) {\n            hitung[s[i][j]]++;\n        }\n    }\n    for (int d = 1; d <= 9; d++) {\n        if (hitung[d] != 1) {\n            return false;\n        }\n    }\n    return true;\n}\n\nint main() {\n    int s[9][9];\n    for (int i = 0; i < 9; i++) {\n        for (int j = 0; j < 9; j++) {\n            cin >> s[i][j];\n        }\n    }\n    int baris = 0;\n    int kolom = 0;\n    int kotak = 0;\n    for (int i = 0; i < 9; i++) {\n        if (!lengkap(s, i, 0, 1, 9)) {\n            baris++;\n        }\n        if (!lengkap(s, 0, i, 9, 1)) {\n            kolom++;\n        }\n    }\n    for (int i = 0; i < 9; i += 3) {\n        for (int j = 0; j < 9; j += 3) {\n            if (!lengkap(s, i, j, 3, 3)) {\n                kotak++;\n            }\n        }\n    }\n    if (baris + kolom + kotak == 0) {\n        cout << \"sah\" << endl;\n    } else {\n        cout << \"tidak sah\" << endl;\n    }\n    cout << baris << \" \" << kolom << \" \" << kotak << endl;\n    return 0;\n}\n"
+    },
+    {
+      "slug": "empat-sebaris",
+      "difficulty": "sulit",
+      "comparison_mode": "trimmed",
+      "time_limit_ms": 2000,
+      "samples_count": 2,
+      "hidden_count": 10,
+      "required_concepts_in_submission": [],
+      "translations": {
+        "id": {
+          "title": "Empat Sebaris",
+          "statement": "*Empat Sebaris* (Connect Four) dimainkan di papan tegak berukuran 6 baris × 7 kolom. Dua pemain bergantian menjatuhkan keping ke salah satu kolom; pemain 1 jalan lebih dulu. Keping **jatuh** sampai petak kosong paling bawah di kolom itu. Pemain yang lebih dulu punya **empat keping berurutan** — mendatar, tegak, atau serong — menang, dan permainan langsung berhenti.\n\nMasukan berisi banyak langkah, lalu nomor kolom (1 sampai 7, dari kiri) tiap langkah. Jalankan langkah demi langkah. Begitu ada pemenang, langkah-langkah sesudahnya **tidak dijalankan**.\n\nCetak `Pemain 1 menang pada langkah 7` (nomor pemain dan nomor langkah yang membuatnya menang), atau `Belum ada pemenang` bila semua langkah habis tanpa pemenang. Lalu cetak papan pada saat itu: 6 baris × 7 karakter, baris teratas lebih dulu, `.` untuk petak kosong, `1` atau `2` untuk keping pemain.\n\nContoh masukan:\n\n```\n7\n1 2 1 2 1 2 1\n```\n\nKeluarannya:\n\n```\nPemain 1 menang pada langkah 7\n.......\n.......\n1......\n12.....\n12.....\n12.....\n```\n\nUntuk masukan `4` lalu `4 4 5 3`, keluarannya `Belum ada pemenang` diikuti papan yang dua baris terbawahnya `...2...` dan `..211..`.",
+          "input_format": "Baris pertama: banyak langkah. Baris kedua: nomor kolom tiap langkah.",
+          "output_format": "Satu baris hasil, lalu 6 baris papan.",
+          "constraints": "Banyak langkah antara 1 dan 42; tidak pernah ada lebih dari 6 keping di satu kolom."
+        },
+        "en": {
+          "title": "Four in a Row",
+          "statement": "*Four in a Row* (Connect Four) is played on an upright board of 6 rows × 7 columns. Two players take turns dropping a disc into one of the columns; player 1 moves first. The disc **falls** to the lowest empty cell of that column. The first player to have **four discs in a line** — horizontal, vertical or diagonal — wins, and the game stops at once.\n\nThe input holds the number of moves, then the column number (1 to 7, from the left) of each move. Play the moves one by one. As soon as there is a winner, the later moves are **not played**.\n\nPrint `Pemain 1 menang pada langkah 7` (\"player 1 wins at move 7\": the player's number and the number of the winning move), or `Belum ada pemenang` (\"no winner yet\") when all moves are used up without a winner. Then print the board at that moment: 6 lines × 7 characters, top row first, `.` for an empty cell, `1` or `2` for a player's disc.\n\nExample input:\n\n```\n7\n1 2 1 2 1 2 1\n```\n\nIts output:\n\n```\nPemain 1 menang pada langkah 7\n.......\n.......\n1......\n12.....\n12.....\n12.....\n```\n\nFor the input `4` and then `4 4 5 3` the output is `Belum ada pemenang` followed by a board whose two bottom rows are `...2...` and `..211..`.",
+          "input_format": "First line: the number of moves. Second line: the column number of each move.",
+          "output_format": "One result line, then the 6 lines of the board.",
+          "constraints": "Between 1 and 42 moves; a column never receives more than 6 discs.",
+          "machine": true
+        },
+        "ar": {
+          "title": "أربعة في صف",
+          "statement": "*أربعة في صف* (Connect Four) تُلعب على لوحة قائمة من 6 صفوف × 7 أعمدة. يتناوب لاعبان على إسقاط قرص في أحد الأعمدة؛ واللاعب 1 يبدأ. **يسقط** القرص إلى أدنى خانة فارغة في ذلك العمود. أول لاعب يحصل على **أربعة أقراص متتالية** — أفقيًّا أو عموديًّا أو قطريًّا — يفوز، وتتوقف اللعبة فورًا.\n\nفي المدخل عدد الحركات ثم رقم العمود (من 1 إلى 7 من اليسار) لكل حركة. نفّذ الحركات واحدة بعد أخرى. وما إن يوجد فائز حتى **لا تُنفَّذ** الحركات التالية.\n\nاطبع `Pemain 1 menang pada langkah 7` (أي «اللاعب 1 يفوز في الحركة 7»: رقم اللاعب ورقم الحركة الفائزة)، أو `Belum ada pemenang` (أي «لا فائز بعد») إذا انتهت كل الحركات بلا فائز. ثم اطبع اللوحة في تلك اللحظة: 6 أسطر × 7 محارف، الصف الأعلى أولًا، `.` للخانة الفارغة، و `1` أو `2` لقرص اللاعب.\n\nمثال على المدخل:\n\n```\n7\n1 2 1 2 1 2 1\n```\n\nمخرجه:\n\n```\nPemain 1 menang pada langkah 7\n.......\n.......\n1......\n12.....\n12.....\n12.....\n```\n\nللمدخل `4` ثم `4 4 5 3` يكون المخرج `Belum ada pemenang` تليه لوحة صفّاها السفليان `...2...` و `..211..`.",
+          "input_format": "السطر الأول: عدد الحركات. السطر الثاني: رقم العمود لكل حركة.",
+          "output_format": "سطر النتيجة، ثم أسطر اللوحة الستة.",
+          "constraints": "عدد الحركات بين 1 و 42؛ ولا يستقبل عمود أكثر من 6 أقراص.",
+          "machine": true
+        }
+      },
+      "generator": "import os\nimport random\n\nr = random.Random(int(os.environ[\"SEED\"]) * 1000 + int(os.environ[\"INDEX\"]))\ni = int(os.environ[\"INDEX\"])\n\ndef mat(n, m, a, b):\n    return [[r.randint(a, b) for _ in range(m)] for _ in range(n)]\n\n\ndef cetak(t):\n    for baris in t:\n        print(*baris)\n\n\ndef petak(t):\n    for baris in t:\n        print(\"\".join(baris))\n\nisi = [0] * 7\nlangkah = []\nif i == 0:\n    k1, k2 = r.sample(range(7), 2)\n    langkah = [k1, k2, k1, k2, k1, k2, k1]\n    isi[k1], isi[k2] = 4, 3\n    banyak = 7 + r.randint(0, 2)\nelif i in (1, 7):\n    banyak = r.randint(3, 6)\nelif i == 2:\n    banyak = 42\nelse:\n    banyak = r.randint(7, 42)\nwhile len(langkah) < banyak:\n    k = r.choice([x for x in range(7) if isi[x] < 6])\n    isi[k] += 1\n    langkah.append(k)\nprint(banyak)\nprint(*[k + 1 for k in langkah])\n",
+      "reference_solution": "#include <iostream>\nusing namespace std;\n\nint searah(int p[][7], int b, int k, int db, int dk) {\n    int banyak = 0;\n    int i = b + db;\n    int j = k + dk;\n    while (i >= 0 && i < 6 && j >= 0 && j < 7 && p[i][j] == p[b][k]) {\n        banyak++;\n        i += db;\n        j += dk;\n    }\n    return banyak;\n}\n\nbool menang(int p[][7], int b, int k) {\n    if (searah(p, b, k, 0, 1) + searah(p, b, k, 0, -1) >= 3) {\n        return true;\n    }\n    if (searah(p, b, k, 1, 0) + searah(p, b, k, -1, 0) >= 3) {\n        return true;\n    }\n    if (searah(p, b, k, 1, 1) + searah(p, b, k, -1, -1) >= 3) {\n        return true;\n    }\n    if (searah(p, b, k, 1, -1) + searah(p, b, k, -1, 1) >= 3) {\n        return true;\n    }\n    return false;\n}\n\nint main() {\n    int p[6][7];\n    for (int i = 0; i < 6; i++) {\n        for (int j = 0; j < 7; j++) {\n            p[i][j] = 0;\n        }\n    }\n    int banyak;\n    cin >> banyak;\n    int pemenang = 0;\n    int langkahMenang = 0;\n    for (int t = 1; t <= banyak; t++) {\n        int kolom;\n        cin >> kolom;\n        kolom--;\n        if (pemenang == 0) {\n            int pemain = 2;\n            if (t % 2 == 1) {\n                pemain = 1;\n            }\n            int b = 5;\n            while (p[b][kolom] != 0) {\n                b--;\n            }\n            p[b][kolom] = pemain;\n            if (menang(p, b, kolom)) {\n                pemenang = pemain;\n                langkahMenang = t;\n            }\n        }\n    }\n    if (pemenang == 0) {\n        cout << \"Belum ada pemenang\" << endl;\n    } else {\n        cout << \"Pemain \" << pemenang << \" menang pada langkah \" << langkahMenang << endl;\n    }\n    for (int i = 0; i < 6; i++) {\n        for (int j = 0; j < 7; j++) {\n            if (p[i][j] == 0) {\n                cout << \".\";\n            } else {\n                cout << p[i][j];\n            }\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+    }
+  ]
+}
