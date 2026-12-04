@@ -175,13 +175,14 @@ final class KelompokTest extends KelasCase
             $h     = [];
             foreach ([$d['m'][1], $d['m'][2]] as $u) {
                 $http = $this->sebagai($u);
+                $csrf = $this->csrf($http); // dulu: cookie CSRF baru ada sesudah halaman pertama dibuka
                 $kuki = [];
                 foreach ($http->cookies as $n => $v) {
                     $kuki[] = "{$n}={$v}";
                 }
                 $c = curl_init(rtrim((string) getenv('APP_TES_URL'), '/') . "{$s}/gabung");
                 curl_setopt_array($c, [
-                    CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['grup' => $grup, 'csrf' => $this->csrf($http)]), CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_TIMEOUT => 20,
+                    CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['grup' => $grup, 'csrf' => $csrf]), CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_TIMEOUT => 20,
                     CURLOPT_HTTPHEADER => ['X-Forwarded-Proto: https', 'X-Forwarded-For: ' . $http->ip, 'Cookie: ' . implode('; ', $kuki)],
                 ]);
                 curl_multi_add_handle($multi, $c);

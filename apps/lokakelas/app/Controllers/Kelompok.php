@@ -250,7 +250,7 @@ final class Kelompok extends BaseController
         if ($ctx instanceof ResponseInterface) {
             return $ctx;
         }
-        $hasil = Isi::gabung($set, $this->akses()->identitas()->userId, (int) $this->request->getPost('grup'), $this->roster()->mahasiswaAktif((int) $ctx['kelas']));
+        $hasil = Isi::gabung($set, $this->akses()->identitas()->userId, (int) $this->request->getPost('grup'), $this->roster()->aktifDiKelas((int) $ctx['kelas']));
 
         return $hasil === 'tidakAda' ? $this->tidakDitemukan('group') : $this->hasilMahasiswa($ctx, $set, $hasil, 'bergabung');
     }
@@ -388,7 +388,7 @@ final class Kelompok extends BaseController
      */
     private function tampil(array $ctx, array $set, array $galat, int $status = 200): ResponseInterface
     {
-        $aktif   = $this->roster()->mahasiswaAktif((int) $ctx['kelas']);
+        $aktif   = $this->roster()->aktifDiKelas((int) $ctx['kelas']);
         $anggota = Isi::anggota((int) $set['id'], $aktif);
         $grup    = Isi::grup((int) $set['id']);
         $data    = ['judul' => $set['nama'], 'ctx' => $ctx, 'set' => $set, 'galat' => $galat, 'pesan' => $this->pesanDariQuery(self::PESAN), 'bolehKelas' => (bool) $ctx['kelasAktif']];

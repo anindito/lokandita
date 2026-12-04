@@ -487,7 +487,7 @@ final class Tugas extends BaseController
         // Aturannya ditanya dua kali: di sini, sebelum berkas apa pun disimpan, dan sekali lagi
         // di dalam transaksi yang menulis kirimannya (Isi::kirim).
         // Tugas kelompok: yang mengirim adalah kelompoknya; tanpa kelompok ia tidak bisa mengirim.
-        $kelompok = $g['mode'] === 'KELOMPOK' ? Isi::kelompokUntuk($g, (int) $ctx['kelas'], $userId, $this->roster()->mahasiswaAktif((int) $ctx['kelas'])) : null;
+        $kelompok = $g['mode'] === 'KELOMPOK' ? Isi::kelompokUntuk($g, (int) $ctx['kelas'], $userId, $this->roster()->aktifDiKelas((int) $ctx['kelas'])) : null;
         if ($g['mode'] === 'KELOMPOK' && $kelompok === null) {
             return $this->tampilMahasiswa($ctx, $g, [lang('Kelas.tugas.galat.tanpaKelompok')], $isian, 422);
         }
@@ -1108,7 +1108,7 @@ final class Tugas extends BaseController
         $userId = $this->akses()->identitas()->userId;
         // Tugas kelompok: kiriman, tenggat dan versi adalah milik KELOMPOKNYA untuk tugas ini.
         $grup     = $g['mode'] === 'KELOMPOK';
-        $kelompok = $grup ? Isi::kelompokUntuk($g, (int) $ctx['kelas'], $userId, $this->roster()->mahasiswaAktif((int) $ctx['kelas'])) : null;
+        $kelompok = $grup ? Isi::kelompokUntuk($g, (int) $ctx['kelas'], $userId, $this->roster()->aktifDiKelas((int) $ctx['kelas'])) : null;
         $versi    = $grup ? ($kelompok === null ? [] : Isi::kirimanMilik((int) $g['id'], null, $kelompok['id'])) : Isi::kirimanMilik((int) $g['id'], $userId);
 
         return $this->halaman('tugas_mahasiswa', [
