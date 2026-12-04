@@ -601,6 +601,26 @@ final class Tugas
     }
 
     /**
+     * Lencana di daftar kelas mahasiswa (SPEC-LOKAKELAS.md §9): berapa tugas yang terlihat bagi
+     * kelas itu, BELUM dikirimnya, dan masih menerima kiriman darinya sekarang (tepat waktu atau
+     * terlambat, perpanjangannya ikut dihitung). Tidak ada aturan baru di sini: yang terlihat
+     * diputuskan daftar() dengan syarat TERLIHAT, dan yang masih diterima diputuskan keadaan().
+     */
+    public static function belumDikumpulkan(int $matkulId, int $tahunId, int $kelasId, string $userId): int
+    {
+        $ids = array_map(static fn (array $g): int => (int) $g['id'], self::daftar($matkulId, $tahunId, $kelasId, true));
+        $ada = self::kirimanSaya($ids, $userId);
+        $n   = 0;
+        foreach ($ids as $id) {
+            if (! isset($ada[$id]) && in_array(self::keadaan($id, $kelasId, $userId)['keadaan'], ['tepat', 'terlambat'], true)) {
+                $n++;
+            }
+        }
+
+        return $n;
+    }
+
+    /**
      * Nilai seorang mahasiswa SEPERTI YANG BOLEH DILIHATNYA: hanya bila nilai tugas itu sudah
      * dirilis untuk kelas $kelasId. Syaratnya ada di kueri.
      *

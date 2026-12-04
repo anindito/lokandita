@@ -6,7 +6,7 @@
  * Tugas baru selalu tersimpan sebagai DRAF dan belum punya waktu untuk kelas mana pun.
  */
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="<?= $ctx['dasar'] ?>"><span class="panah-balik" aria-hidden="true"></span> <?= lang($ctx['kelas'] === null ? 'Kelas.kelas.kembali' : 'Kelas.materi.kembaliKelas') ?></a></p>
 <h1><?= lang('Kelas.tugas.baru') ?></h1>
 <p class="redup"><span class="ltr"><?= esc($ctx['nama']) ?></span> · <?= lang('Kelas.tugas.untuk.' . ($ctx['kelas'] === null ? 'matkul' : 'kelas')) ?></p>

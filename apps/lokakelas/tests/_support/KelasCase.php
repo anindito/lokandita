@@ -27,7 +27,7 @@ abstract class KelasCase extends TestCase
     protected \mysqli $db;     // lokakelas_test — skema aplikasi yang diuji
 
     /** Tabel LokaKelas, anak lebih dulu (urutan penghapusan mengikuti kunci asing). */
-    protected const TABEL = ['nilai', 'kiriman_berkas', 'kiriman', 'perpanjangan', 'tugas_kelas', 'tugas', 'akses_materi', 'materi_versi', 'materi', 'dokumen', 'jadwal_pertemuan', 'pertemuan', 'matkul_tahun', 'log_audit'];
+    protected const TABEL = ['pengumuman_baca', 'pengumuman_lampiran', 'pengumuman', 'nilai', 'kiriman_berkas', 'kiriman', 'perpanjangan', 'tugas_kelas', 'tugas', 'akses_materi', 'materi_versi', 'materi', 'dokumen', 'jadwal_pertemuan', 'pertemuan', 'matkul_tahun', 'log_audit'];
 
     protected function setUp(): void
     {
@@ -144,6 +144,27 @@ abstract class KelasCase extends TestCase
         $this->assertSame(1, preg_match('#/materi/(\d+)\?pesan=dibuat$#', (string) $r->header('Location'), $m));
         if ($terbit) {
             $this->assertSame(303, $this->kirim($http, "{$dasar}/materi/{$m[1]}/status", ['tindakan' => 'terbitkan'])->status);
+        }
+
+        return (int) $m[1];
+    }
+
+    /**
+     * Membuat satu pengumuman LEWAT APLIKASI sebagai $http dan mengembalikan id-nya. $dasar adalah
+     * '/kelas/{k}' (pengumuman kelas, atau satu pertemuannya dengan isian 'pertemuan') atau
+     * '/mata-kuliah/{m}/{t}' (semua kelas). Dengan $terbit pengumumannya langsung diterbitkan.
+     *
+     * @param array<string, string>            $isian  judul, isi, pertemuan
+     * @param array{0: string, 1: string}|null $berkas [nama, isi] lampiran pertama
+     */
+    protected function buatPengumuman(Http $http, string $dasar, array $isian = [], bool $terbit = false, ?array $berkas = null): int
+    {
+        $isian += ['judul' => 'Pengumuman uji', 'isi' => 'Isi pengumuman uji.', 'pertemuan' => ''];
+        $r      = $berkas === null ? $this->kirim($http, "{$dasar}/pengumuman", $isian) : $this->unggah($http, "{$dasar}/pengumuman", $isian, $berkas[0], $berkas[1]);
+        $this->assertSame(303, $r->status, "membuat pengumuman di {$dasar}: " . substr(strip_tags($r->body), 0, 300));
+        $this->assertSame(1, preg_match('#/pengumuman/(\d+)\?pesan=dibuat$#', (string) $r->header('Location'), $m));
+        if ($terbit) {
+            $this->assertSame(303, $this->kirim($http, "{$dasar}/pengumuman/{$m[1]}/status", ['tindakan' => 'terbitkan'])->status);
         }
 
         return (int) $m[1];

@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Libraries\Berkas\Jenis;
 use App\Libraries\Berkas\Penyimpanan;
 use App\Libraries\Berkas\Unggah;
+use App\Libraries\Pengumuman;
 use App\Libraries\Roster;
 use App\Policy\Akses;
 use CodeIgniter\Controller;
@@ -21,6 +22,9 @@ use Lokandita\Auth\Log;
 abstract class BaseController extends Controller
 {
     private ?Akses $akses = null;
+
+    /** @var array<int, int>|null id kelas => jumlah pengumuman yang belum dibaca */
+    private ?array $lencana = null;
 
     protected function akses(): Akses
     {
@@ -94,11 +98,38 @@ abstract class BaseController extends Controller
     }
 
     /**
+     * Lencana pengumuman (SPEC-LOKAKELAS.md §9): untuk tiap kelas tempat pengguna ini MAHASISWA
+     * sekarang, berapa pengumuman yang terlihat baginya dan belum dibacanya. Kelasnya dibaca dari
+     * roster dengan syarat App\Policy\Akses pada permintaan ini, jadi pengumuman kelas lain — juga
+     * kelas lamanya sesudah ia dipindah — tidak pernah terhitung. Staf tidak punya lencana.
+     *
+     * Dihitung satu kali per permintaan, dan baru SESUDAH controller mencatat pembukaan sebuah
+     * pengumuman: halaman pengumuman yang baru dibuka sudah menampilkan lencana yang berkurang.
+     *
+     * @return array<int, int> id kelas => jumlah
+     */
+    protected function lencana(): array
+    {
+        if ($this->lencana === null) {
+            $this->lencana = [];
+            if ($this->akses()->mahasiswa()) {
+                $userId = $this->akses()->identitas()->userId;
+                foreach ($this->roster()->kelasSaya() as $k) {
+                    $this->lencana[(int) $k['id']] = Pengumuman::belumDibaca((int) $k['course_id'], (int) $k['academic_year_id'], (int) $k['id'], $userId);
+                }
+            }
+        }
+
+        return $this->lencana;
+    }
+
+    /**
      * @param array<string, mixed> $data
      */
     protected function halaman(string $view, array $data = [], int $status = 200): ResponseInterface
     {
-        $data['akses'] = $this->akses();
+        $data['akses']   = $this->akses();
+        $data['lencana'] = array_sum($this->lencana());
 
         return $this->response->setStatusCode($status)->setBody(view($view, $data));
     }

@@ -8,10 +8,10 @@ use Lokandita\Auth\Routes as RuteBersama;
 // LokaKelas (SPEC-LOKAKELAS.md §15). K2 (KONTRAK.md §25): akses dan struktur — beranda, mata
 // kuliah pada satu tahun akademik dengan pertemuan 1–16, kelas dengan jadwalnya, salinan dari
 // tahun sebelumnya. K3 (KONTRAK.md §26): materi. K4 (KONTRAK.md §27): tugas perorangan.
-// Tugas kelompok, pengumuman dan presensi: K4b–K6.
-// /srv/berkas bukan berkas statis: berkas hanya keluar lewat App\Controllers\Materi dan
-// App\Controllers\Tugas, lewat materi atau kirimannya, sesudah hak diperiksa. Tidak ada rute
-// yang menerima id atau kunci dokumen.
+// K5 (KONTRAK.md §28): pengumuman. Tugas kelompok dan presensi: K4b, K6.
+// /srv/berkas bukan berkas statis: berkas hanya keluar lewat App\Controllers\Materi,
+// App\Controllers\Tugas dan App\Controllers\Pengumuman, lewat materi, kiriman atau pengumumannya,
+// sesudah hak diperiksa. Tidak ada rute yang menerima id atau kunci dokumen.
 
 // KONTRAK.md §11: dipakai infra/deploy.sh untuk memastikan commit yang berjalan.
 $routes->get('healthz', '\Lokandita\Auth\Controllers\Healthz::index');
@@ -40,6 +40,12 @@ $routes->group('', ['filter' => 'masuk'], static function (RouteCollection $rout
     // Tugas dari sisi kelas (K4): staf kelas itu semuanya; mahasiswanya hanya yang sudah terbuka
     // bagi kelasnya. Angka kedua = id tugas, selalu dibaca TERIKAT ke kelas di angka pertama.
     $routes->get('kelas/(:num)/tugas/(:num)', 'Tugas::lihat/kelas/$1/$2');
+    // Pengumuman dari sisi kelas (K5): staf kelas itu semuanya; mahasiswanya hanya yang sudah terbit
+    // dan sudah waktunya. Angka kedua = id pengumuman, selalu dibaca TERIKAT ke kelas di angka
+    // pertama; angka ketiga = NOMOR lampiran di dalam pengumuman itu, bukan id dokumen.
+    $routes->get('kelas/(:num)/pengumuman', 'Pengumuman::daftar/kelas/$1');
+    $routes->get('kelas/(:num)/pengumuman/(:num)', 'Pengumuman::lihat/kelas/$1/$2');
+    $routes->get('kelas/(:num)/pengumuman/(:num)/lampiran/(:num)', 'Pengumuman::lampiran/kelas/$1/$2/$3');
     // Ekspor data sendiri (KONTRAK.md §14): tanpa id di alamat.
     $routes->get('data-saya', 'DataSaya::index');
     $routes->post('data-saya/unduh', 'DataSaya::unduh');
@@ -111,6 +117,27 @@ $routes->group('', ['filter' => 'masuk:superadmin,dosen'], static function (Rout
     $routes->get('mata-kuliah/(:num)/(:num)/tugas/(:num)', 'Tugas::lihat/matkul/$1/$2/$3');
     $routes->post('mata-kuliah/(:num)/(:num)/tugas/(:num)', 'Tugas::ubah/matkul/$1/$2/$3');
     $routes->post('mata-kuliah/(:num)/(:num)/tugas/(:num)/status', 'Tugas::status/matkul/$1/$2/$3');
+
+    // Pengumuman kelas, atau satu pertemuan kelas itu (K5): staf yang melihat kelas itu.
+    $routes->get('kelas/(:num)/pengumuman/baru', 'Pengumuman::baru/kelas/$1');
+    $routes->post('kelas/(:num)/pengumuman', 'Pengumuman::buat/kelas/$1');
+    $routes->post('kelas/(:num)/pengumuman/(:num)', 'Pengumuman::ubah/kelas/$1/$2');
+    $routes->post('kelas/(:num)/pengumuman/(:num)/status', 'Pengumuman::status/kelas/$1/$2');
+    $routes->post('kelas/(:num)/pengumuman/(:num)/lampiran', 'Pengumuman::lampiranTambah/kelas/$1/$2');
+    $routes->post('kelas/(:num)/pengumuman/(:num)/lampiran/(:num)/lepas', 'Pengumuman::lampiranLepas/kelas/$1/$2/$3');
+    $routes->get('kelas/(:num)/pengumuman/(:num)/pembaca', 'Pengumuman::pembaca/kelas/$1/$2');
+
+    // Pengumuman untuk semua kelas sebuah mata kuliah (K5): dilihat staf mata kuliah itu, diubah
+    // pengampu dan superadmin.
+    $routes->get('mata-kuliah/(:num)/(:num)/pengumuman', 'Pengumuman::daftar/matkul/$1/$2');
+    $routes->get('mata-kuliah/(:num)/(:num)/pengumuman/baru', 'Pengumuman::baru/matkul/$1/$2');
+    $routes->post('mata-kuliah/(:num)/(:num)/pengumuman', 'Pengumuman::buat/matkul/$1/$2');
+    $routes->get('mata-kuliah/(:num)/(:num)/pengumuman/(:num)', 'Pengumuman::lihat/matkul/$1/$2/$3');
+    $routes->post('mata-kuliah/(:num)/(:num)/pengumuman/(:num)', 'Pengumuman::ubah/matkul/$1/$2/$3');
+    $routes->post('mata-kuliah/(:num)/(:num)/pengumuman/(:num)/status', 'Pengumuman::status/matkul/$1/$2/$3');
+    $routes->post('mata-kuliah/(:num)/(:num)/pengumuman/(:num)/lampiran', 'Pengumuman::lampiranTambah/matkul/$1/$2/$3');
+    $routes->post('mata-kuliah/(:num)/(:num)/pengumuman/(:num)/lampiran/(:num)/lepas', 'Pengumuman::lampiranLepas/matkul/$1/$2/$3/$4');
+    $routes->get('mata-kuliah/(:num)/(:num)/pengumuman/(:num)/lampiran/(:num)', 'Pengumuman::lampiran/matkul/$1/$2/$3/$4');
 });
 
 // Log audit: superadmin saja, hanya dibaca.

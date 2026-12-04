@@ -16,6 +16,8 @@ use Lokandita\Auth\RosterDb;
  * Tahap K4: kiriman tugasnya sendiri (versi, waktu, teks, tautan, nama dan ukuran berkas), nilai
  * dan umpan baliknya — HANYA yang sudah dirilis untuk kelas tempat nilai itu diberikan — dan
  * perpanjangan yang diterimanya; untuk staf tugas yang dibuatnya.
+ * Tahap K5: pengumuman yang dibukanya (judul dan waktu pertama dibuka), dan untuk staf pengumuman
+ * yang ditulisnya (judul, isi, sasaran, status, waktu).
  * Tidak pernah ada: isi berkas, jejak orang lain, dan `sebelum`/`sesudah` baris audit.
  */
 final class DataSaya
@@ -82,8 +84,21 @@ final class DataSaya
             [$userId],
         )->getResultArray(), $terpotong);
 
-        $matkul = self::nama('roster_courses', 'code', array_merge(array_column($dibuka, 'course_id'), array_column($dibuat, 'course_id'), array_column($berkas, 'course_id'), array_column($kiriman, 'course_id'), array_column($nilai, 'course_id'), array_column($perpanjangan, 'course_id'), array_column($tugasDibuat, 'course_id')));
-        $kelas  = self::nama('roster_classes', 'name', array_merge(array_column($dibuka, 'class_id'), array_column($dibuat, 'class_id'), array_column($berkas, 'class_id'), array_column($kiriman, 'class_id'), array_column($nilai, 'class_id'), array_column($perpanjangan, 'class_id'), array_column($tugasDibuat, 'class_id')));
+        $dibaca = Ekspor::potong('pengumuman_dibaca', $db->query(
+            "SELECT n.judul, n.course_id, b.class_id, b.dibaca_pada
+             FROM pengumuman_baca b JOIN pengumuman n ON n.id = b.pengumuman_id
+             WHERE b.user_id = ? ORDER BY b.dibaca_pada DESC LIMIT {$batas}",
+            [$userId],
+        )->getResultArray(), $terpotong);
+        $ditulis = Ekspor::potong('pengumuman_dibuat', $db->query(
+            "SELECT n.judul, n.isi, n.course_id, n.class_id, p.nomor AS pertemuan_nomor, n.status, n.dibuat_pada, n.terbit_pada
+             FROM pengumuman n LEFT JOIN pertemuan p ON p.id = n.pertemuan_id
+             WHERE n.dibuat_oleh = ? ORDER BY n.id DESC LIMIT {$batas}",
+            [$userId],
+        )->getResultArray(), $terpotong);
+
+        $matkul = self::nama('roster_courses', 'code', array_merge(array_column($dibuka, 'course_id'), array_column($dibuat, 'course_id'), array_column($berkas, 'course_id'), array_column($kiriman, 'course_id'), array_column($nilai, 'course_id'), array_column($perpanjangan, 'course_id'), array_column($tugasDibuat, 'course_id'), array_column($dibaca, 'course_id'), array_column($ditulis, 'course_id')));
+        $kelas  = self::nama('roster_classes', 'name', array_merge(array_column($dibuka, 'class_id'), array_column($dibuat, 'class_id'), array_column($berkas, 'class_id'), array_column($kiriman, 'class_id'), array_column($nilai, 'class_id'), array_column($perpanjangan, 'class_id'), array_column($tugasDibuat, 'class_id'), array_column($dibaca, 'class_id'), array_column($ditulis, 'class_id')));
         $mk     = static fn (array $b): ?string => $matkul[(int) $b['course_id']] ?? null;
         $kl     = static fn (array $b): ?string => $b['class_id'] === null ? null : ($kelas[(int) $b['class_id']] ?? null);
 
@@ -114,6 +129,15 @@ final class DataSaya
             'tugas_dibuat' => array_map(static fn (array $b): array => [
                 'judul' => $b['judul'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'status' => $b['status'], 'dibuat' => Ekspor::waktu($b['dibuat_pada']),
             ], $tugasDibuat),
+            'pengumuman_dibaca' => array_map(static fn (array $b): array => [
+                'judul' => $b['judul'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'dibaca' => Ekspor::waktu($b['dibaca_pada']),
+            ], $dibaca),
+            'pengumuman_dibuat' => array_map(static fn (array $b): array => [
+                'judul' => $b['judul'], 'isi' => $b['isi'], 'mata_kuliah' => $mk($b), 'kelas' => $kl($b),
+                'sasaran' => Pengumuman::sasaran($b['class_id'] === null ? null : (int) $b['class_id'], $b['pertemuan_nomor'] === null ? null : (int) $b['pertemuan_nomor']),
+                'pertemuan' => $b['pertemuan_nomor'] === null ? null : (int) $b['pertemuan_nomor'],
+                'status' => $b['status'], 'dibuat' => Ekspor::waktu($b['dibuat_pada']), 'terbit' => $b['terbit_pada'] === null ? null : Ekspor::waktu($b['terbit_pada']),
+            ], $ditulis),
             'tindakan' => array_map(static fn (array $b): array => ['waktu' => Ekspor::waktu($b['dibuat_pada']), 'aksi' => $b['aksi']], $tindakan),
         ], $terpotong];
     }

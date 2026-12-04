@@ -18,7 +18,7 @@ $diKelas = $ctx['kelas'] !== null;
 $tombol  = static fn (string $tindakan, string $kelas = 'tombol-sekunder'): string => '<form method="post" action="' . $alamat . '/status" class="inline">' . csrf_field()
     . '<input type="hidden" name="tindakan" value="' . $tindakan . '"><button type="submit" class="tombol ' . $kelas . '" data-tindakan="' . $tindakan . '">' . lang('Kelas.tugas.tindakan.' . $tindakan) . '</button></form>';
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="<?= $ctx['dasar'] ?>"><span class="panah-balik" aria-hidden="true"></span> <?= lang($diKelas ? 'Kelas.materi.kembaliKelas' : 'Kelas.kelas.kembali') ?></a></p>
 <h1><span dir="auto"><?= esc($g['judul']) ?></span> <?= view('_tugas_status', ['g' => $g, 'diKelas' => $diKelas]) ?></h1>
 

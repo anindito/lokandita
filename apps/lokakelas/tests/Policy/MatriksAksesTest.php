@@ -47,7 +47,10 @@ final class MatriksAksesTest extends KelasCase
     {
         $mt   = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
         $k    = "/kelas/{$d['kelasXA']}";
-        $id   = ($id ?? []) + ['kTeks' => 1, 'kBerkas' => 1, 'kTautan' => 1, 'kStatus' => 1, 'mBerkas' => 1, 'mStatus' => 1, 'gk' => 1, 'gStatus' => 1, 'gm' => 1, 'gmStatus' => 1];
+        $id   = ($id ?? []) + ['kTeks' => 1, 'kBerkas' => 1, 'kTautan' => 1, 'kStatus' => 1, 'mBerkas' => 1, 'mStatus' => 1, 'gk' => 1, 'gStatus' => 1, 'gm' => 1, 'gmStatus' => 1, 'pk' => 1, 'pkStatus' => 1, 'pm' => 1, 'pmStatus' => 1];
+        $pk   = "{$k}/pengumuman/{$id['pk']}";
+        $pm   = "{$mt}/pengumuman/{$id['pm']}";
+        $umum = ['judul' => 'Pengumuman matriks', 'isi' => 'Isi matriks.', 'pertemuan' => ''];
         $mhs  = ['mahasiswa'];
         $g    = "{$k}/tugas/{$id['gk']}";
         $gu   = "{$g}/mahasiswa/{$d['mhsA']['id']}";
@@ -114,6 +117,28 @@ final class MatriksAksesTest extends KelasCase
             'GET mata-kuliah/{n}/{n}/tugas/{n}'          => ["{$mt}/tugas/{$id['gm']}", [], $staf, 200],
             'POST mata-kuliah/{n}/{n}/tugas/{n}'         => ["{$mt}/tugas/{$id['gm']}", ['judul' => 'Tugas matriks'] + self::TUGAS, $staf, 303],
             'POST mata-kuliah/{n}/{n}/tugas/{n}/status'  => ["{$mt}/tugas/{$id['gmStatus']}/status", ['tindakan' => 'arsipkan'], $staf, [303, 422]],
+            // K5 — pengumuman dari sisi kelas. Mahasiswa: daftar, satu pengumuman dan lampirannya, yang terbit saja.
+            'GET kelas/{n}/pengumuman'                   => ["{$k}/pengumuman", [], self::PERAN, 200],
+            'GET kelas/{n}/pengumuman/{n}'               => [$pk, [], self::PERAN, 200],
+            'GET kelas/{n}/pengumuman/{n}/lampiran/{n}'  => ["{$pk}/lampiran/1", [], self::PERAN, 200],
+            'GET kelas/{n}/pengumuman/baru'              => ["{$k}/pengumuman/baru", [], $staf, 200],
+            'POST kelas/{n}/pengumuman'                  => ["{$k}/pengumuman", $umum, $staf, 303],
+            'POST kelas/{n}/pengumuman/{n}'              => [$pk, ['pertemuan' => '2'] + $umum, $staf, 303],
+            'POST kelas/{n}/pengumuman/{n}/status'       => ["{$k}/pengumuman/{$id['pkStatus']}/status", ['tindakan' => 'arsipkan'], $staf, [303, 422]],
+            'POST kelas/{n}/pengumuman/{n}/lampiran'     => ["{$pk}/lampiran", [], $staf, 422],
+            // Lampiran yang sudah dilepas peran pertama tidak ada lagi untuk dilepas peran kedua: 404.
+            'POST kelas/{n}/pengumuman/{n}/lampiran/{n}/lepas' => ["{$pk}/lampiran/2/lepas", [], $staf, [303, 404]],
+            'GET kelas/{n}/pengumuman/{n}/pembaca'       => ["{$pk}/pembaca", [], $staf, 200],
+            // K5 — pengumuman untuk semua kelas sebuah mata kuliah.
+            'GET mata-kuliah/{n}/{n}/pengumuman'         => ["{$mt}/pengumuman", [], $staf, 200],
+            'GET mata-kuliah/{n}/{n}/pengumuman/baru'    => ["{$mt}/pengumuman/baru", [], $staf, 200],
+            'POST mata-kuliah/{n}/{n}/pengumuman'        => ["{$mt}/pengumuman", $umum, $staf, 303],
+            'GET mata-kuliah/{n}/{n}/pengumuman/{n}'     => [$pm, [], $staf, 200],
+            'POST mata-kuliah/{n}/{n}/pengumuman/{n}'    => [$pm, $umum, $staf, 303],
+            'POST mata-kuliah/{n}/{n}/pengumuman/{n}/status' => ["{$mt}/pengumuman/{$id['pmStatus']}/status", ['tindakan' => 'arsipkan'], $staf, [303, 422]],
+            'POST mata-kuliah/{n}/{n}/pengumuman/{n}/lampiran' => ["{$pm}/lampiran", [], $staf, 422],
+            'POST mata-kuliah/{n}/{n}/pengumuman/{n}/lampiran/{n}/lepas' => ["{$pm}/lampiran/2/lepas", [], $staf, [303, 404]],
+            'GET mata-kuliah/{n}/{n}/pengumuman/{n}/lampiran/{n}' => ["{$pm}/lampiran/1", [], $staf, 200],
             // K3 — ekspor data sendiri: setiap pengguna, miliknya sendiri saja.
             'GET data-saya'                              => ['/data-saya', [], self::PERAN, 200],
             'POST data-saya/unduh'                       => ['/data-saya/unduh', [], self::PERAN, 200],
@@ -170,6 +195,28 @@ final class MatriksAksesTest extends KelasCase
     }
 
     /**
+     * Pengumuman uji untuk matriks, dibuat LEWAT APLIKASI: di kelas XA dan di mata kuliah X masing-
+     * masing satu yang terbit dengan dua lampiran (nomor 1 dibuka, nomor 2 dilepas) dan satu draf
+     * untuk diubah statusnya.
+     *
+     * @param array<string, mixed> $d
+     *
+     * @return array<string, int>
+     */
+    private function pengumumanMatriks(array $d): array
+    {
+        $admin = $this->sebagai($d['superadmin']);
+        $id    = [];
+        foreach (['pk' => "/kelas/{$d['kelasXA']}", 'pm' => "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}"] as $kunci => $dasar) {
+            $id[$kunci] = $this->buatPengumuman($admin, $dasar, [], true, ['satu.pdf', self::pdf('satu')]);
+            $this->assertSame(303, $this->unggah($admin, "{$dasar}/pengumuman/{$id[$kunci]}/lampiran", [], 'dua.pdf', self::pdf('dua'))->status);
+            $id[$kunci . 'Status'] = $this->buatPengumuman($admin, $dasar);
+        }
+
+        return $id;
+    }
+
+    /**
      * @return array<string, mixed> dunia() dengan mata kuliah X berisi di tahun lama (sumber salinan)
      */
     private function duniaMatriks(): array
@@ -215,6 +262,9 @@ final class MatriksAksesTest extends KelasCase
             }
             if (! isset($id['gk']) && str_contains($pola, 'tugas')) {
                 $id += $this->tugasMatriks($d);
+            }
+            if (! isset($id['pk']) && str_contains($pola, 'pengumuman')) {
+                $id += $this->pengumumanMatriks($d);
             }
             [$jalur, $isian, $boleh, $berhasil] = $this->matriks($d, $id)[$pola];
             $post = str_starts_with($pola, 'POST ');

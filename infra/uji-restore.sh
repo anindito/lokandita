@@ -277,7 +277,7 @@ else
 	gagal "tabel lokakelas.dokumen tidak ada di hasil restore: backup ini dibuat sebelum tahap K3 (buat backup baru dengan infra/backup.sh)"
 fi
 # 5. Tabel LokaKelas yang barisnya tidak pernah dihapus: hasil restore tidak boleh memuat lebih banyak.
-for t in kiriman presensi dokumen materi materi_versi akses_materi log_audit; do
+for t in kiriman presensi dokumen materi materi_versi akses_materi pengumuman pengumuman_lampiran pengumuman_baca log_audit; do
 	di_pulih="$(satu "$NAMA" "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='lokakelas' AND table_name='$t';")"
 	[ "$di_pulih" = "1" ] || continue
 	p="$(satu "$NAMA" "SELECT COUNT(*) FROM lokakelas.\`$t\`;")"

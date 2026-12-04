@@ -16,7 +16,7 @@ $s      = $keadaan['keadaan'];
 $boleh  = $s === 'tepat' || $s === 'terlambat';
 $tipe   = Tugas::tipeBoleh($g);
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="<?= $ctx['dasar'] ?>"><span class="panah-balik" aria-hidden="true"></span> <?= lang('Kelas.materi.kembaliKelas') ?></a></p>
 <h1 dir="auto"><?= esc($g['judul']) ?></h1>
 <p class="redup"><?= $g['pertemuan_nomor'] === null ? lang('Kelas.materi.umum') : lang('Kelas.pertemuan.ke', [(int) $g['pertemuan_nomor']]) ?></p>

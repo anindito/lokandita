@@ -10,7 +10,7 @@
  */
 $ini = '/mata-kuliah/' . (int) $mt['id'] . '/' . (int) $mt['tahun_id'];
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="<?= $ini ?>"><span class="panah-balik" aria-hidden="true"></span> <?= lang('Kelas.salin.kembali') ?></a></p>
 <h1><?= lang('Kelas.salin.judul') ?></h1>
 <p><span class="ltr"><?= esc($mt['code']) ?></span> — <?= esc($mt['name']) ?> · <?= lang('Kelas.salin.ke', [esc($mt['tahun_label'])]) ?></p>

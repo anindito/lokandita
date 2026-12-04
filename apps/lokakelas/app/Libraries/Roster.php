@@ -151,7 +151,7 @@ final class Roster
     public function kelasSaya(): array
     {
         return $this->baris("
-            SELECT k.id, k.name, c.code AS matkul_kode, c.name AS matkul_nama
+            SELECT k.id, k.course_id, k.academic_year_id, k.name, c.code AS matkul_kode, c.name AS matkul_nama
             FROM roster_enrollments e
             JOIN roster_classes k ON k.id = e.class_id
             JOIN roster_courses c ON c.id = k.course_id

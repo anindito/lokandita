@@ -582,4 +582,167 @@ final class LingkupKelasTest extends KelasCase
         $this->assertStringContainsString('data-mantan', $r->body);
         $this->assertStringContainsString('ISI-KIRIMAN-ANI', $ajarA->get("{$a}/tugas/{$bersama}/mahasiswa/{$d['mhsA']['id']}/kiriman/1/berkas/1")->body);
     }
+
+    /**
+     * K5 — pengumuman untuk satu kelas tidak terlihat oleh kelas lain mana pun: di alamatnya
+     * (halaman, sunting, status, lampiran, pembaca), di daftar, di lencana, dan di hitungan
+     * "X dari Y". Pengumuman kelas lain dijawab sama dengan pengumuman yang tidak ada.
+     */
+    public function testPengumumanKelasLainTidakTerlihatDiAlamatDaftarLencanaDanHitungan(): void
+    {
+        $d = $this->duniaBerisi();
+        $x = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        $y = "/mata-kuliah/{$d['matkulY']}/{$d['tahun']}";
+        $a = "/kelas/{$d['kelasXA']}";
+        $b = "/kelas/{$d['kelasXB']}";
+        $c = "/kelas/{$d['kelasYA']}";
+        $ampuX = $this->sebagai($d['pengampuX']);
+        $ampuY = $this->sebagai($d['pengampuY']);
+        $buat  = fn (Http $ampu, string $dasar, string $tanda, string $pertemuan = ''): int => $this->buatPengumuman(
+            $ampu,
+            $dasar,
+            ['judul' => "Rahasia pengumuman {$tanda}", 'isi' => "BOCOR-ISI-{$tanda}", 'pertemuan' => $pertemuan],
+            true,
+            ["berkasrahasia-{$tanda}.pdf", self::pdf("BOCOR-LAMPIRAN-{$tanda}")],
+        );
+        $milik = [
+            'pengumuman kelas XB'     => [$b, $buat($ampuX, $b, 'XB')],
+            'pengumuman pertemuan XB' => [$b, $buat($ampuX, $b, 'XBP', '3')],
+            'pengumuman kelas YA'     => [$c, $buat($ampuY, $c, 'YA')],
+            'pengumuman matkul Y'     => [$y, $buat($ampuY, $y, 'Y')],
+        ];
+        $tidakAda = 99999999;
+        $rute     = static fn (string $dasar, int $id): array => [
+            ['GET', "{$dasar}/pengumuman/{$id}", []],
+            ['POST', "{$dasar}/pengumuman/{$id}", ['judul' => 'Curian', 'isi' => 'Curian', 'pertemuan' => '']],
+            ['POST', "{$dasar}/pengumuman/{$id}/status", ['tindakan' => 'arsipkan']],
+            ['POST', "{$dasar}/pengumuman/{$id}/lampiran", []],
+            ['POST', "{$dasar}/pengumuman/{$id}/lampiran/1/lepas", []],
+            ['GET', "{$dasar}/pengumuman/{$id}/lampiran/1", []],
+            ['GET', "{$dasar}/pengumuman/{$id}/pembaca", []],
+        ];
+        $bocor  = ['BOCOR-', 'Rahasia pengumuman', 'berkasrahasia-', 'Mahasiswa Budi', 'Mahasiswa Yudi', 'UJY201'];
+        $pelaku = [
+            'pengajar A'  => [$this->sebagai($d['pengajarA']), false],
+            'mahasiswa A' => [$this->sebagai($d['mhsA']), true],
+            'dosen luar'  => [$this->sebagai($d['dosenLuar']), false],
+        ];
+        $sebelum = $this->sidik();
+        foreach ($pelaku as $siapa => [$http, $mahasiswa]) {
+            $r = $http->get("{$a}/pengumuman/{$tidakAda}");
+            $this->assertSame(404, $r->status, $siapa);
+            $acuan = self::inti($r->body, "{$a}/pengumuman/{$tidakAda}");
+            $this->assertGreaterThan(100, strlen($acuan));
+
+            foreach ($milik as $apa => [$dasarAsli, $id]) {
+                foreach (array_unique([$a, $dasarAsli, $x, $y]) as $dasar) {
+                    foreach ($rute($dasar, $id) as [$metode, $jalur, $isian]) {
+                        $r        = $this->minta($http, $metode, $jalur, $isian);
+                        $ekor     = substr($jalur, strlen("{$dasar}/pengumuman/{$id}"));
+                        $diMatkul = str_starts_with($jalur, '/mata-kuliah/');
+                        // Rute yang juga untuk mahasiswa: pengumuman kelas dan lampirannya.
+                        $untukMhs = ! $diMatkul && $metode === 'GET' && in_array($ekor, ['', '/lampiran/1'], true);
+                        if ($diMatkul && $ekor === '/pembaca') {
+                            $harap = 404; // bukan rute
+                        } elseif ($mahasiswa) {
+                            $harap = $untukMhs ? 404 : 403; // rute staf: 403 oleh filter, apa pun id-nya
+                        } else {
+                            $harap = 404;
+                        }
+                        $this->assertSame($harap, $r->status, "{$siapa}, {$apa}: {$metode} {$jalur}");
+                        $this->assertNull($r->header('Location'), "{$siapa}: {$jalur}");
+                        $this->assertNull($r->header('Content-Disposition'), "{$siapa}: {$jalur}");
+                        foreach ($bocor as $kata) {
+                            $this->assertStringNotContainsString($kata, $r->body, "{$siapa}, {$apa}: {$metode} {$jalur} membocorkan {$kata}");
+                        }
+                        if ($r->status === 404 && $metode === 'GET' && $ekor === '' && ! $diMatkul) {
+                            $this->assertSame($acuan, self::inti($r->body, $jalur), "{$siapa}, {$apa}: 'bukan hak Anda' dijawab berbeda dari 'tidak ada'");
+                        }
+                    }
+                }
+            }
+            // Daftar, beranda, halaman kelas dan ekspor data sendiri: tidak satu pun memuat milik kelas lain.
+            foreach (["{$a}/pengumuman", '/beranda', $a, '/data-saya'] as $jalur) {
+                $r = $http->get($jalur);
+                foreach ($bocor as $kata) {
+                    $this->assertStringNotContainsString($kata, $r->body, "{$siapa}: {$jalur} membocorkan {$kata}");
+                }
+                $this->assertStringNotContainsString('data-lencana-pengumuman', $r->body, "{$siapa}: {$jalur} menampilkan lencana untuk pengumuman kelas lain");
+                $this->assertStringNotContainsString('data-lencana-kelas-pengumuman', $r->body, "{$siapa}: {$jalur}");
+            }
+        }
+        $this->assertSame($sebelum, $this->sidik(), 'permintaan lintas kelas mengubah data — termasuk catatan baca');
+        // Ekspor data sendiri (menulis satu baris audit data.diekspor, karena itu sesudah sidik).
+        foreach ($pelaku as $siapa => [$http]) {
+            $r = $this->kirim($http, '/data-saya/unduh');
+            $this->assertSame(200, $r->status, $siapa);
+            foreach ($bocor as $kata) {
+                $this->assertStringNotContainsString($kata, $r->body, "{$siapa}: ekspor membocorkan {$kata}");
+            }
+        }
+        $this->assertSame(0, (int) $this->db->query('SELECT COUNT(*) AS n FROM pengumuman_baca')->fetch_assoc()['n']);
+
+        // Lencana: Budi (XB) punya dua pengumuman kelasnya; Ani (XA) tidak punya apa pun.
+        $ani  = $this->sebagai($d['mhsA']);
+        $budi = $this->sebagai($d['mhsB']);
+        $this->assertStringContainsString('data-lencana-pengumuman="2"', $budi->get('/beranda')->body);
+        $this->assertStringContainsString('data-pengumuman-kosong', $ani->get("{$a}/pengumuman")->body);
+
+        // Satu pengumuman mata kuliah X sampai ke XA dan XB — tetapi hitungan pembacanya per kelas.
+        $umum = $this->buatPengumuman($ampuX, $x, ['judul' => 'Umum X', 'isi' => 'Untuk semua kelas X.'], true);
+        $this->assertStringContainsString('data-lencana-pengumuman="1"', $ani->get('/beranda')->body);
+        $this->assertStringContainsString('data-lencana-pengumuman="3"', $budi->get('/beranda')->body);
+        $this->assertSame(200, $budi->get("{$b}/pengumuman/{$umum}")->status);
+        $this->assertSame(404, $budi->get("{$a}/pengumuman/{$umum}")->status, 'pengumuman bersama lewat alamat kelas lain');
+        $this->assertSame(404, $this->sebagai($d['mhsY'])->get("{$c}/pengumuman/{$umum}")->status, 'pengumuman mata kuliah X dari kelas mata kuliah Y');
+        $this->assertStringContainsString('data-lencana-pengumuman="2"', $budi->get('/beranda')->body, 'Budi sudah membaca satu');
+        $this->assertStringContainsString('data-lencana-pengumuman="1"', $ani->get('/beranda')->body, 'bacaan Budi tidak mengurangi lencana Ani');
+
+        $ajarA = $this->sebagai($d['pengajarA']);
+        $r     = $ajarA->get("{$a}/pengumuman/{$umum}/pembaca");
+        $this->assertSame(200, $r->status);
+        $this->assertStringContainsString('0 dari 1 mahasiswa', $r->body, 'bacaan Budi (XB) tidak terhitung di kelas XA');
+        $this->assertStringContainsString('Mahasiswa Ani', $r->body);
+        $this->assertStringNotContainsString('Mahasiswa Budi', $r->body);
+        $this->assertStringNotContainsString('Mahasiswa Mundur', $r->body, 'yang tidak aktif tidak dihitung');
+        $r = $ajarA->get("{$a}/pengumuman");
+        $this->assertStringContainsString('0 dari 1 mahasiswa', $r->body);
+        $this->assertStringNotContainsString('Rahasia pengumuman', $r->body);
+        // Halaman mata kuliah bagi pengajar A: hanya hitungan kelasnya sendiri, tanpa kelas XB.
+        $r = $ajarA->get("{$x}/pengumuman/{$umum}");
+        $this->assertSame(200, $r->status);
+        $this->assertStringContainsString('data-pembaca-kelas="' . $d['kelasXA'] . '"', $r->body);
+        $this->assertStringNotContainsString('data-pembaca-kelas="' . $d['kelasXB'] . '"', $r->body);
+        $this->assertStringContainsString('data-hanya-baca', $r->body);
+        $this->assertSame(404, $ajarA->get("{$b}/pengumuman/{$umum}/pembaca")->status);
+        $this->assertSame(403, $this->kirim($ajarA, "{$x}/pengumuman/{$umum}", ['judul' => 'Curian', 'isi' => 'Curian'])->status, 'pengajar tidak mengubah pengumuman mata kuliah');
+        $this->assertSame(403, $this->kirim($ajarA, "{$a}/pengumuman/{$umum}/status", ['tindakan' => 'arsipkan'])->status, 'juga tidak lewat alamat kelasnya');
+        $this->assertSame(403, $this->kirim($ajarA, "{$x}/pengumuman", ['judul' => 'Curian', 'isi' => 'Curian'])->status);
+        // Pengampu melihat kedua kelasnya, masing-masing dengan hitungannya sendiri.
+        $r = $ampuX->get("{$b}/pengumuman/{$umum}/pembaca");
+        $this->assertStringContainsString('1 dari 1 mahasiswa', $r->body);
+        $this->assertStringContainsString('Mahasiswa Budi', $r->body);
+        $this->assertStringNotContainsString('Mahasiswa Ani', $r->body);
+
+        // Mahasiswa yang dipindah: pengumuman kelas lamanya hilang baginya pada permintaan berikutnya,
+        // pengumuman kelas barunya belum dibaca, dan catatan bacanya yang lama tetap ada.
+        $xb = $milik['pengumuman kelas XB'][1];
+        $this->assertSame(200, $budi->get("{$b}/pengumuman/{$xb}")->status);
+        $this->assertSame(200, $budi->get("{$b}/pengumuman/{$xb}/lampiran/1")->status);
+        $kelasA = $this->buatPengumuman($ampuX, $a, ['judul' => 'Khusus XA', 'isi' => 'Hanya XA.'], true);
+        $this->roster->query("UPDATE enrollments SET class_id = {$d['kelasXA']} WHERE user_id = '{$d['mhsB']['id']}'");
+        $this->assertSame(404, $budi->get("{$b}/pengumuman/{$xb}")->status);
+        $this->assertSame(404, $budi->get("{$b}/pengumuman/{$xb}/lampiran/1")->status);
+        $this->assertSame(404, $budi->get("{$b}/pengumuman")->status);
+        $this->assertSame(404, $budi->get("{$a}/pengumuman/{$xb}")->status, 'pengumuman kelas lama lewat alamat kelas baru');
+        $r = $budi->get('/beranda');
+        $this->assertStringContainsString('data-lencana-pengumuman="1"', $r->body, 'hanya "Khusus XA": pengumuman mata kuliah sudah dibacanya, milik XB tidak dihitung');
+        $this->assertStringNotContainsString('Rahasia pengumuman', $budi->get("{$a}/pengumuman")->body);
+        $this->assertSame(200, $budi->get("{$a}/pengumuman/{$kelasA}")->status);
+        $this->assertStringNotContainsString('data-lencana-pengumuman', $budi->get('/beranda')->body);
+        $this->assertSame(1, (int) $this->db->query("SELECT COUNT(*) AS n FROM pengumuman_baca WHERE pengumuman_id = {$xb} AND user_id = '{$d['mhsB']['id']}'")->fetch_assoc()['n'], 'catatan baca lama tidak dihapus');
+        // Di kelas lamanya ia tidak lagi dihitung; di kelas barunya ia dihitung.
+        $this->assertStringContainsString('0 dari 0 mahasiswa', $ampuX->get("{$b}/pengumuman/{$xb}/pembaca")->body);
+        $this->assertStringContainsString('1 dari 2 mahasiswa', $ampuX->get("{$a}/pengumuman/{$kelasA}/pembaca")->body);
+    }
 }

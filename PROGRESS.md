@@ -2747,3 +2747,55 @@ Next: the owner's word on the deploy, then the gate. K5 not started.
 - LokaKelas stays in maintenance.
 
 Next: K5 in a fresh session. Not started.
+
+## LokaKelas K5 — pengumuman (2026-12-04)
+
+Branch `k5-lokakelas`, on top of `main` (`874ccc8`). **Built and tested; NOT deployed, not merged, not tagged. One of the six suites did not pass (judge, 1 of 262 — see below), so K5 is not reported as done.** The containers still run `461409a` (K4). The host stays behind the maintenance page.
+
+Owner's answer to the plan: "do tugas on k5, aprrove everything else", and to the question what that meant: "Build group tugas in K5 too" (`DECISIONS.md`). So: no Portal badge in K5 (K7), all 21 behaviours as recommended, and **group tugas (§8, K4b) follow in this same session with a plan of their own — this breaks "one stage per session" on the owner's order.** This entry covers the announcements only; no group code exists.
+
+Built (`SPEC-LOKAKELAS.md` §9; `KONTRAK.md` §28): announcements for all classes of a course, one class, or one pertemuan of a class; Markdown; up to 5 attachments of 50 MB (one file per request); draft, publish now, schedule, back to draft, archive, restore — no delete; pin (at most 3 per class and 3 per course); edit in any status with the earlier title and text in the audit log and "Diubah" for students; "read" recorded when a mahasiswa opens the page or an attachment, first time kept; staff see "X of Y" per class and the names of who has not read; badge for unread announcements in the LokaKelas navigation and on each class card; badge on the class card for tugas that are open and not handed in; `/data-saya` (`pengumuman_dibaca`, `pengumuman_dibuat`); texts in `id`, `en`, `ar`. The year copy copies no announcement and is not blocked by one. 19 new routes, three new tables (migration `2026-12-04-000001`).
+
+Evidence (all on the working tree that this commit holds):
+
+- `infra/tes.sh lokakelas` → `OK (115 tests, 32266 assertions)`, `tes lokakelas: LULUS` (105 tests in K4). New: `tests/Pengumuman/PengumumanTest.php` (7), one test each in `LingkupKelasTest` (an announcement of class XB, of a pertemuan of XB, of class YA and of course Y: seven addresses each, through four base addresses, as pengajar of XA, mahasiswa of XA and a dosen without a class → the same `404` as a missing one, or `403` by filter; nothing in lists, `/beranda`, the class page, `/data-saya` and its export; no badge; no row written; then the shared course announcement — badge and "X of Y" per class; then a moved student), `SalinTest` (nothing copied, nothing blocked) and `HalamanTest` (three languages, light and dark, 1280/768/390/360 px; a student at 360 px; the size check before upload), and 19 rows in `MatriksAksesTest`.
+- `infra/tes.sh auth` → `OK (136 tests, 3180 assertions)`, `LULUS`; `lokaujian` → `OK (127 tests, 14445 assertions)`, `LULUS`; `portal` → `OK (104 tests, 15000 assertions)`, `LULUS`; `lokakode` → `OK (269 tests, 16857 assertions)`, `LULUS`.
+- **`infra/tes.sh judge` → `1 failed, 261 passed in 1908.81s`, `tes judge: GAGAL`.** See "Failures".
+- **Nothing outside LokaKelas changed in code:** `git status --short apps/portal packages apps/auth apps/lokakode apps/lokaujian judge` lists nothing. Outside `apps/lokakelas`: `KONTRAK.md`, `SPEC-LOKAKELAS.md`, `DECISIONS.md`, `infra/smoke.sh`, `infra/uji-restore.sh` and this file. `infra/sidik-tetap.sh` is expected to show no difference at the deploy.
+- `bash -n infra/smoke.sh` and `bash -n infra/uji-restore.sh` pass. Check 36 is new (three tables; nine announcement addresses without a cookie lead to login without content; six addresses that must not be `GET` routes → `404`). **It was not run: it fails in production until K5 is deployed.**
+
+Failures on the way:
+
+- **Judge suite: `tests/test_worker.py::test_penyapu_membuang_kontainer_judge_kedaluwarsa_dan_tidak_menyentuh_yang_lain` failed** (`assert 17 == (18 - 5)`). K5 changes no judge file. What was seen: the test's sweeper, run "as if 10 minutes from now", removed 5 containers instead of its own 1 — four named `judge-<hex>`, the names of job containers — and the container count had dropped by 1 only. **During the judge run (08:50–09:22 WIB) students were using LokaKode: 13 production submissions in that window, 33 in 150 minutes.** The likely cause, not proven: the sweeper filters by label only, not by instance, so with the clock moved 10 minutes ahead it also took job containers of the production worker. All 13 submissions of the window are `DINILAI` (5 AC, 3 WA, 5 CE; longest wait 38 s; no `MENUNGGU` besides the two old ones), so **no harm to a student's submission is visible — but a verdict produced after a container was removed under it cannot be ruled out from counts alone.** The suite was **not rerun**: rerunning it while students submit repeats the risk. It must be rerun at a quiet time before K5 counts as done.
+- **The six suites were run on a Friday morning while students worked** (load average 8 during the run). That was my mistake: the quiet check belongs before a full test run, not only before a deploy.
+- A real layout bug, found by the browser test: the staff announcement page was 45 px wider than a 360 px phone (a screen-reader-only heading inside the scrolling attachment table). Fixed; the heading is a visible "Status".
+- First runs of the new tests: 4 failures in the tests themselves (a badge expected on `/data-saya`, which has no LokaKelas navigation; a late tugas made without `terima_terlambat`; the export's JSON read under a wrong key; the export's own audit row counted as "data changed"), and one false alarm of the scroll check on the deliberately clipped screen-reader text of the badge.
+
+Not done, not verified:
+
+- **Nothing of K5 runs in production.** No real request, no smoke check 36, no backup or restore with an announcement attachment.
+- **No badge on `/data-saya`:** that page is the shared package's and has no LokaKelas navigation (`DECISIONS.md`, choice (h)).
+- The pages were seen in headless Chromium only; no real phone. The Arabic texts were not read by a speaker.
+- Two simultaneous pins of the last free place are guarded by row locks but have no test of their own.
+- An attachment of 50 MB was not sent through the real edge; the limit is tested with small files and the browser's size check.
+
+K4's leftovers, and whether K5 touches them:
+
+- **K4's gate was never run; production holds no tugas.** Touched indirectly: the tugas badge shows what K4's acceptance rule says. The rule itself is unchanged.
+- **The restore test has not seen a kiriman file.** Not closed: only the table list of `infra/uji-restore.sh` gained the three announcement tables.
+- **The stopped container `coba-badan`:** still there, not touched.
+- **Two LokaKode submissions `MENUNGGU` since 2026-11-24:** still there, not touched.
+
+Owner's gate for K5 (after a deploy):
+
+1. Say when the judge suite may be rerun (a quiet time), and when K5 may be deployed: quiet check, `cek-env`, backup, `sidik-tetap.sh` before and after, `deploy.sh` for all components, smoke, `tes-infra`, backup, `uji-restore`.
+2. As a dosen: write an announcement for one class with a PDF attached; publish it. Write one for all classes of the course; schedule it a few minutes ahead. Write one for a pertemuan.
+3. As a student of that class: the badge shows the number; the scheduled one appears by itself at its time; open one → the badge goes down; open the last → the badge is gone. The pertemuan announcement stands under its pertemuan.
+4. As a student of another class of the same course: the class announcement is in no list and its address says "tidak ditemukan"; the course announcement is there.
+5. As the dosen: "X of Y" and the names of who has not read. Edit the published announcement → the student sees "Diubah"; the earlier text is in `/audit` (superadmin).
+6. Pin one → it stands first. Archive one → gone for students, still listed for staff.
+7. On a phone, in Indonesian and Arabic, light and dark: the list and one announcement.
+8. On the class list of a student: the badge for a tugas that is open and not handed in (needs a tugas — K4's gate).
+9. Say when the branch may be merged and tagged.
+
+Next: the plan for group tugas (§8), given separately, and the owner's word on the judge rerun. K6 not started.

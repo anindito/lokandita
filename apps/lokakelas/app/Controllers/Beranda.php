@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Libraries\Struktur;
+use App\Libraries\Tugas;
 use CodeIgniter\HTTP\ResponseInterface;
 use Lokandita\Auth\UserDirectory;
 
 /**
  * Beranda (SPEC-LOKAKELAS.md §3): staf melihat mata kuliah dan kelas yang boleh dilihatnya pada
- * tahun akademik aktif; mahasiswa melihat kelas tempat ia terdaftar AKTIF. Hanya membaca.
+ * tahun akademik aktif; mahasiswa melihat kelas tempat ia terdaftar AKTIF, dengan lencana pengumuman yang belum
+ * dibaca dan tugas yang terbuka dan belum dikirim (SPEC-LOKAKELAS.md §9). Hanya membaca.
  */
 final class Beranda extends BaseController
 {
@@ -18,9 +20,19 @@ final class Beranda extends BaseController
     {
         $roster = $this->roster();
         if (! $this->akses()->staf()) {
+            $kelas  = $roster->kelasSaya();
+            $userId = $this->akses()->identitas()->userId;
+            $tugas  = [];
+            foreach ($kelas as $k) {
+                $tugas[(int) $k['id']] = Tugas::belumDikumpulkan((int) $k['course_id'], (int) $k['academic_year_id'], (int) $k['id'], $userId);
+            }
+
             return $this->halaman('beranda_mahasiswa', [
-                'judul' => lang('Lokandita.beranda'),
-                'kelas' => $roster->kelasSaya(),
+                'judul'      => lang('Lokandita.beranda'),
+                'kelas'      => $kelas,
+                // Lencana per kelas: pengumuman yang belum dibaca, dan tugas yang terbuka dan belum dikirim.
+                'pengumuman' => $this->lencana(),
+                'tugas'      => $tugas,
             ]);
         }
 

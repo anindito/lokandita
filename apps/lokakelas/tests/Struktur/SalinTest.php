@@ -361,4 +361,49 @@ final class SalinTest extends KelasCase
         $this->assertStringContainsString('sudah berisi materi atau tugas', $r->body);
         $this->assertSame($sebelum, $this->sidik());
     }
+
+    /**
+     * K5: pengumuman TIDAK ikut disalin (ia tentang satu semester), dan pengumuman yang sudah ada
+     * di tahun tujuan tidak menghalangi salinan dan tidak berubah olehnya.
+     */
+    public function testPengumumanTidakDisalinDanTidakMenghalangiSalinan(): void
+    {
+        $d = $this->dunia();
+        $this->isiLangsung($d['matkulX'], $d['tahunLama'], 'Lama');
+        $this->isiLangsung($d['matkulX'], $d['tahun'], 'Baru');
+        $kini = gmdate('Y-m-d H:i:s');
+        foreach ([['Pengumuman lama matkul', null, 'TERBIT', 1], ['Pengumuman lama kelas', $d['kelasXLama'], 'TERBIT', 0], ['Pengumuman lama draf', null, 'DRAF', 0]] as [$judul, $kelas, $status, $semat]) {
+            \Lokandita\Auth\Testing\Fixtures::insert($this->db, 'pengumuman', [
+                'course_id' => $d['matkulX'], 'academic_year_id' => $d['tahunLama'], 'class_id' => $kelas, 'judul' => $judul, 'isi' => 'Isi lama', 'status' => $status,
+                'terbit_pada' => $status === 'TERBIT' ? $kini : null, 'disematkan' => $semat, 'dibuat_oleh' => 'lama', 'dibuat_pada' => $kini, 'diubah_oleh' => 'lama', 'diubah_pada' => $kini,
+            ]);
+        }
+        $ampu = $this->sebagai($d['pengampuX']);
+        $mt   = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        $k    = "/kelas/{$d['kelasXA']}";
+        $umum = $this->buatPengumuman($ampu, $mt, ['judul' => 'Sudah ada di tujuan'], true, ['a.pdf', self::pdf()]);
+        $temu = $this->buatPengumuman($ampu, $k, ['judul' => 'Untuk pertemuan 3', 'pertemuan' => '3'], true);
+        $this->assertSame(200, $this->sebagai($d['mhsA'])->get("{$k}/pengumuman/{$umum}")->status);
+        $isi = fn (): string => json_encode([
+            $this->db->query('SELECT * FROM pengumuman ORDER BY id')->fetch_all(MYSQLI_ASSOC),
+            $this->db->query('SELECT * FROM pengumuman_lampiran ORDER BY id')->fetch_all(MYSQLI_ASSOC),
+            $this->db->query('SELECT * FROM pengumuman_baca')->fetch_all(MYSQLI_ASSOC),
+        ]);
+        $awal = $isi();
+
+        $r = $ampu->get("{$mt}/salin?dari={$d['tahunLama']}");
+        $this->assertSame(200, $r->status);
+        $this->assertStringNotContainsString('Pengumuman lama', $r->body);
+        $this->assertStringContainsString('pengumuman', $r->body, 'halaman salin menyebut bahwa pengumuman tidak disalin');
+        $this->assertSame(303, $this->kirim($ampu, "{$mt}/salin", ['dari' => (string) $d['tahunLama']])->status, 'pengumuman di tujuan tidak menghalangi salinan');
+
+        $this->assertSame($awal, $isi(), 'salinan tidak menambah, mengubah atau menghapus satu pengumuman pun');
+        $this->assertSame('Lama 3', $this->db->query("SELECT judul FROM pertemuan WHERE course_id = {$d['matkulX']} AND academic_year_id = {$d['tahun']} AND nomor = 3")->fetch_assoc()['judul']);
+        // Pengumuman pertemuan 3 tetap menempel ke pertemuan 3 tahun tujuan.
+        $r = $this->sebagai($d['mhsA'])->get($k);
+        $this->assertSame(1, preg_match('#data-pengumuman-pertemuan.*?</ul>#s', $r->body, $m));
+        $this->assertStringContainsString('Untuk pertemuan 3', $m[0]);
+        $this->assertStringNotContainsString('Pengumuman lama', $this->sebagai($d['mhsA'])->get("{$k}/pengumuman")->body);
+        $this->assertNotSame(0, $temu);
+    }
 }

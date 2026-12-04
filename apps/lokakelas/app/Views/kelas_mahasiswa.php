@@ -7,10 +7,11 @@
  * Variabel: $kelas (Roster::kelasMahasiswa), $pengajar, $orang, $pertemuan (Struktur::jadwalKelas),
  * $materi (Materi::daftar dengan syarat TERLIHAT: hanya yang sudah terbit dan sudah waktunya),
  * $tugas (Tugas::daftar dengan syarat TERLIHAT: terbit dan sudah dibuka untuk kelas ini),
- * $kiriman (id tugas => kiriman terakhirnya sendiri), $keadaan (id tugas => Tugas::keadaan).
+ * $kiriman (id tugas => kiriman terakhirnya sendiri), $keadaan (id tugas => Tugas::keadaan),
+ * $pengumuman (Pengumuman::daftar dengan syarat TERLIHAT), $dibaca (id pengumuman => true).
  */
 ?>
-<?= view('_nav', ['akses' => $akses]) ?>
+<?= view('_nav', ['akses' => $akses, 'lencana' => $lencana]) ?>
 <p><a href="/beranda"><span class="panah-balik" aria-hidden="true"></span> <?= lang('Kelas.nav.kembaliBeranda') ?></a></p>
 <h1><span class="ltr"><?= esc($kelas['matkul_kode']) ?></span> — <?= esc($kelas['matkul_nama']) ?></h1>
 
@@ -23,6 +24,23 @@
         <dt class="redup"><?= lang('Kelas.kelas.pengajar') ?></dt>
         <dd><?= view('_pengajar', ['daftar' => $pengajar, 'orang' => $orang]) ?></dd>
     </dl>
+</div>
+
+<?php
+$belumDibaca    = count(array_filter($pengumuman, static fn (array $n): bool => ! isset($dibaca[(int) $n['id']])));
+$pengumumanPer  = [];
+foreach ($pengumuman as $n) {
+    if ($n['pertemuan_nomor'] !== null) {
+        $pengumumanPer[(int) $n['pertemuan_nomor']][] = $n;
+    }
+}
+?>
+<h2><?= lang('Kelas.pengumuman.judul') ?></h2>
+<div class="kartu" data-pengumuman-ringkas>
+    <p>
+        <a href="/kelas/<?= (int) $kelas['id'] ?>/pengumuman"><?= lang('Kelas.pengumuman.lihatSemua', [count($pengumuman)]) ?></a>
+        <?php if ($belumDibaca > 0): ?><span class="lencana keadaan-buka" data-belum-dibaca-kelas="<?= $belumDibaca ?>"><?= lang('Kelas.pengumuman.baruJumlah', [$belumDibaca]) ?></span><?php endif ?>
+    </p>
 </div>
 
 <?php
@@ -49,6 +67,9 @@ foreach ($tugas as $g) {
                 </p>
                 <?php if ($p['judul'] !== ''): ?><p dir="auto"><?= esc($p['judul']) ?></p><?php endif ?>
                 <p><?= view('_waktu', ['p' => $p]) ?></p>
+                <?php if (isset($pengumumanPer[(int) $p['nomor']])): ?>
+                    <?= view('_pengumuman_butir', ['daftar' => $pengumumanPer[(int) $p['nomor']], 'kelasId' => (int) $kelas['id'], 'dibaca' => $dibaca]) ?>
+                <?php endif ?>
                 <?php if (isset($perPertemuan[(int) $p['nomor']])): ?>
                     <?= view('_materi_butir', ['daftar' => $perPertemuan[(int) $p['nomor']], 'kelasId' => (int) $kelas['id']]) ?>
                 <?php endif ?>

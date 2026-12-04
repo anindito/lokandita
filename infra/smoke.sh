@@ -819,6 +819,21 @@ for jalur in /kelas/1/tugas/1/csv /kelas/1/tugas/1/zip /kelas/1/tugas/csv; do
 	case "$j" in 404*) ok "lokakelas GET $jalur -> 404 (ekspor hanya lewat POST)" ;; *) tidak "lokakelas GET $jalur -> '$j' (seharusnya 404)" ;; esac
 done
 
+echo "36. LokaKelas: pengumuman tahap K5 (KONTRAK.md §28)"
+tabel="$(mysql_root <<< "SELECT GROUP_CONCAT(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema='lokakelas' AND table_name IN ('pengumuman','pengumuman_baca','pengumuman_lampiran');")"
+if [ "$tabel" = "pengumuman,pengumuman_baca,pengumuman_lampiran" ]; then ok "skema lokakelas punya tabel $tabel"; else tidak "skema lokakelas: tabel '$tabel' (seharusnya pengumuman,pengumuman_baca,pengumuman_lampiran — infra/deploy.sh lokakelas menjalankan migrasinya)"; fi
+# Rute pengumuman dan lampirannya ada di kode yang berjalan, dan tanpa sesi tidak menjawab apa pun.
+for jalur in /kelas/1/pengumuman /kelas/1/pengumuman/1 /kelas/1/pengumuman/1/lampiran/1 /kelas/1/pengumuman/baru /kelas/1/pengumuman/1/pembaca /mata-kuliah/1/1/pengumuman /mata-kuliah/1/1/pengumuman/baru /mata-kuliah/1/1/pengumuman/1 /mata-kuliah/1/1/pengumuman/1/lampiran/1; do
+	j="$(tanya portal lokakelas "$jalur")"
+	harap="302 $login_url?next=$(jq -rn --arg u "$url$jalur" '$u|@uri')"
+	if [ "$j" = "$harap" ] && [ -z "$(isi portal)" ]; then ok "lokakelas GET $jalur tanpa cookie -> ke halaman masuk, tanpa isi"; else tidak "lokakelas GET $jalur tanpa cookie -> '$j' (seharusnya '$harap', tanpa isi)"; fi
+done
+# Mengubah hanya lewat POST, dan tidak ada alamat yang menerima id dokumen: GET-nya bukan rute.
+for jalur in /kelas/1/pengumuman/1/status /kelas/1/pengumuman/1/lampiran /kelas/1/pengumuman/1/lampiran/1/lepas /mata-kuliah/1/1/pengumuman/1/pembaca /kelas/1/pengumuman/1/dokumen/1 /dokumen/1; do
+	j="$(tanya portal lokakelas "$jalur")"
+	case "$j" in 404*) ok "lokakelas GET $jalur -> 404 (bukan rute)" ;; *) tidak "lokakelas GET $jalur -> '$j' (seharusnya 404)" ;; esac
+done
+
 echo
 echo "smoke: $lulus lulus, $gagal_n gagal, $tunda belum aktif"
 if [ "$gagal_n" -gt 0 ]; then
