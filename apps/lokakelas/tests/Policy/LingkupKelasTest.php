@@ -876,4 +876,107 @@ final class LingkupKelasTest extends KelasCase
         }
         $this->assertSame($sebelum, $this->sidik(), 'permintaan lintas kelas mengubah data kelompok');
     }
+
+    /**
+     * K6 — presensi kelas lain (lembar, baris, riwayat, rekap, ekspor) dijawab seperti yang tidak
+     * ada di SETIAP rute, bagi pengajar kelas lain, mahasiswa kelas lain dan dosen tanpa kelas;
+     * begitu pula id mahasiswa kelas lain di bawah kelas sendiri. Tidak ada yang bocor dan tidak
+     * ada yang berubah.
+     */
+    public function testPresensiKelasLainDijawabSepertiTidakAdaDiSetiapRute(): void
+    {
+        $d     = $this->duniaBerisi();
+        $a     = "/kelas/{$d['kelasXA']}";
+        $ampuX = $this->sebagai($d['pengampuX']);
+        $ampuY = $this->sebagai($d['pengampuY']);
+        $hari  = self::wib('now')[0];
+
+        // Kelas XB dan YA: lembar pertemuan 2 dengan status dan keterangan mahasiswanya.
+        $milik = ['XB' => [$ampuX, $d['kelasXB'], (string) $d['mhsB']['id']], 'YA' => [$ampuY, $d['kelasYA'], (string) $d['mhsY']['id']]];
+        foreach ($milik as $tanda => [$ampu, $kelas, $korban]) {
+            $this->bukaLembar($ampu, $kelas, 2);
+            $this->assertSame(303, $this->isiPresensi($ampu, $kelas, 2, $korban, 'IZIN', "BOCOR-KET-{$tanda}")->status);
+            $this->assertSame(303, $this->isiPresensi($ampu, $kelas, 2, $korban, 'ALPA', "BOCOR-KOREKSI-{$tanda}")->status);
+        }
+        // Kelas XA sendiri: lembar pertemuan 2 dibuka pengajarnya.
+        $ajarA = $this->sebagai($d['pengajarA']);
+        $this->bukaLembar($ajarA, $d['kelasXA'], 2);
+        $this->assertSame(303, $this->isiPresensi($ajarA, $d['kelasXA'], 2, (string) $d['mhsA']['id'], 'HADIR')->status);
+
+        // [metode, jalur, isian, terbuka bagi mahasiswa kelasnya]
+        $rute = static fn (string $dasar, string $korban): array => [
+            ['GET', "{$dasar}/presensi", [], true],
+            ['GET', "{$dasar}/presensi/2", [], false],
+            ['POST', "{$dasar}/presensi/2", ['tanggal' => $hari], false],
+            ['POST', "{$dasar}/presensi/3", ['tanggal' => $hari], false],
+            ['POST', "{$dasar}/presensi/2/semua-hadir", [], false],
+            ['POST', "{$dasar}/presensi/2/mahasiswa/{$korban}", ['status' => 'HADIR', 'keterangan' => 'Curian'], false],
+            ['POST', "{$dasar}/presensi/2/tanggal", ['tanggal' => $hari], false],
+            ['GET', "{$dasar}/presensi/2/riwayat", [], false],
+            ['GET', "{$dasar}/presensi/mahasiswa/{$korban}", [], false],
+            ['POST', "{$dasar}/presensi/csv", [], false],
+        ];
+        $bocor  = ['BOCOR-', 'Mahasiswa Budi', 'Mahasiswa Yudi', 'Curian'];
+        $pelaku = [
+            'pengajar A'  => [$this->sebagai($d['pengajarA']), false],
+            'mahasiswa A' => [$this->sebagai($d['mhsA']), true],
+            'dosen luar'  => [$this->sebagai($d['dosenLuar']), false],
+        ];
+        $tidakAda = 99999999;
+        $sebelum  = $this->sidik();
+        foreach ($pelaku as $siapa => [$http, $mahasiswa]) {
+            $r = $http->get("/kelas/{$tidakAda}/presensi");
+            $this->assertSame(404, $r->status, $siapa);
+            $acuan = self::inti($r->body, "/kelas/{$tidakAda}/presensi");
+            $this->assertGreaterThan(100, strlen($acuan));
+
+            foreach ($milik as $tanda => [, $kelas, $korban]) {
+                foreach ($rute("/kelas/{$kelas}", $korban) as [$metode, $jalur, $isian, $untukMhs]) {
+                    // Mahasiswa pada rute staf: 403 oleh filter, apa pun id-nya. Selain itu: 404.
+                    $harap = $mahasiswa && ! $untukMhs ? 403 : 404;
+                    $r     = $this->minta($http, $metode, $jalur, $isian);
+                    $this->assertSame($harap, $r->status, "{$siapa}, {$tanda}: {$metode} {$jalur}");
+                    $this->assertNull($r->header('Location'), "{$siapa}: {$jalur}");
+                    $this->assertNull($r->header('Content-Disposition'), "{$siapa}: {$jalur}");
+                    foreach ($bocor as $kata) {
+                        $this->assertStringNotContainsString($kata, $r->body, "{$siapa}, {$tanda}: {$metode} {$jalur} membocorkan {$kata}");
+                    }
+                    if ($r->status === 404 && $metode === 'GET') {
+                        $this->assertSame($acuan, self::inti($r->body, $jalur), "{$siapa}, {$tanda}: 'bukan hak Anda' dijawab berbeda dari 'tidak ada'");
+                    }
+                }
+                // id mahasiswa kelas lain di bawah kelas SENDIRI: bukan mahasiswa kelas ini.
+                foreach ([['POST', "{$a}/presensi/2/mahasiswa/{$korban}", ['status' => 'HADIR']], ['GET', "{$a}/presensi/mahasiswa/{$korban}", []]] as [$metode, $jalur, $isian]) {
+                    $r = $this->minta($http, $metode, $jalur, $isian);
+                    $this->assertSame($mahasiswa ? 403 : 404, $r->status, "{$siapa}, {$tanda}: {$metode} {$jalur}");
+                    foreach ($bocor as $kata) {
+                        $this->assertStringNotContainsString($kata, $r->body, "{$siapa}: {$jalur} membocorkan {$kata}");
+                    }
+                }
+            }
+            // Ambang mata kuliah Y: bukan mata kuliah mereka.
+            $r = $this->kirim($http, "/mata-kuliah/{$d['matkulY']}/{$d['tahun']}/ambang", ['ambang' => '50']);
+            $this->assertSame($mahasiswa ? 403 : 404, $r->status, "{$siapa}: ambang mata kuliah Y");
+            // Halaman sendiri dan beranda tidak memuat milik kelas lain.
+            foreach (["{$a}/presensi", $a, '/beranda', '/data-saya'] as $jalur) {
+                $r = $http->get($jalur);
+                foreach ($bocor as $kata) {
+                    $this->assertStringNotContainsString($kata, $r->body, "{$siapa}: {$jalur} membocorkan {$kata}");
+                }
+            }
+        }
+        $this->assertSame($sebelum, $this->sidik(), 'permintaan lintas kelas mengubah data presensi');
+
+        // Pengajar B pada kelas XA: sama. Pengajar A pada ambang mata kuliahnya sendiri: terlihat, tidak boleh (403).
+        $ajarB = $this->sebagai($d['pengajarB']);
+        $this->assertSame(404, $ajarB->get("{$a}/presensi/2")->status);
+        $this->assertSame(404, $this->isiPresensi($ajarB, $d['kelasXA'], 2, (string) $d['mhsA']['id'], 'ALPA')->status);
+        $this->assertSame(403, $this->kirim($ajarA, "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}/ambang", ['ambang' => '50'])->status);
+        $this->assertSame($sebelum, $this->sidik());
+        // Yang berhak tetap sampai: pengajar A pada kelasnya, pengampu X pada kedua kelasnya.
+        $this->assertSame(200, $ajarA->get("{$a}/presensi/2")->status);
+        $r = $ampuX->get("/kelas/{$d['kelasXB']}/presensi/2/riwayat");
+        $this->assertSame(200, $r->status);
+        $this->assertStringContainsString('BOCOR-KOREKSI-XB', $r->body);
+    }
 }

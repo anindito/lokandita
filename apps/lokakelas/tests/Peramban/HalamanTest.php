@@ -442,4 +442,142 @@ final class HalamanTest extends KelasCase
         $p->tunggu('document.querySelector("[data-kelompok-saya]") !== null');
         $this->assertSame(1, (int) $this->db->query("SELECT COUNT(*) AS n FROM anggota_kelompok WHERE user_id = '{$mhs[3]['id']}' AND keluar_pada IS NULL")->fetch_assoc()['n']);
     }
+
+    /**
+     * K6 — lembar presensi di ponsel (SPEC-LOKAKELAS.md §10): kelas 40 mahasiswa, satu baris per
+     * mahasiswa, sasaran sentuh besar, tersimpan per perubahan dengan keadaan yang terlihat, tanpa
+     * gulir mendatar pada 360 px. Juga rekap staf, riwayat, dan rekap mahasiswa dalam tiga bahasa.
+     */
+    public function testLembarPresensiDiPonsel(): void
+    {
+        $d = $this->dunia();
+        $this->isiLangsung($d['matkulX'], $d['tahun'], 'Topik');
+        $ajar = $this->sebagai($d['pengajarA']);
+        $ampu = $this->sebagai($d['pengampuX']);
+        $k    = "/kelas/{$d['kelasXA']}";
+        $mhs  = [$d['mhsA']];
+        $nama = ['Bima Nama Yang Cukup Panjang Sekali Untuk Layar Sempit Tiga Ratus Enam Puluh', 'أحمد بن علي بن محمد الطويل الاسم جدًا'];
+        for ($i = 0; $i < 39; $i++) {
+            $u = $this->user('mahasiswa', $nama[$i] ?? sprintf('Mahasiswa Nomor %02d', $i));
+            RosterFixtures::daftar($this->roster, $d['kelasXA'], (string) $u['id']);
+            $mhs[] = $u;
+        }
+        $this->assertSame(303, $this->kirim($ampu, "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}/ambang", ['ambang' => '75'])->status);
+        // Pertemuan 1: terisi, dengan koreksi dan keterangan panjang. Pertemuan 2: sudah lewat batas pengajar.
+        $this->bukaLembar($ajar, $d['kelasXA'], 1, '-1 day');
+        $this->assertSame(303, $this->kirim($ajar, "{$k}/presensi/1/semua-hadir")->status);
+        foreach ([[1, 'ALPA', ''], [2, 'IZIN', str_repeat('Lomba tingkat nasional di luar kota. ', 3)], [3, 'SAKIT', ''], [4, 'TERLAMBAT', 'ban bocor']] as [$i, $status, $ket]) {
+            $this->assertSame(303, $this->isiPresensi($ajar, $d['kelasXA'], 1, (string) $mhs[$i]['id'], $status, mb_substr($ket, 0, 100))->status);
+        }
+        $this->bukaLembar($ampu, $d['kelasXA'], 2, '-9 day');
+        $this->assertSame(303, $this->isiPresensi($ampu, $d['kelasXA'], 2, (string) $mhs[1]['id'], 'HADIR')->status);
+        $this->assertSame(303, $this->isiPresensi($ampu, $d['kelasXA'], 2, (string) $mhs[1]['id'], 'ALPA', 'koreksi sesudah batas')->status);
+        // Pertemuan 3: dibuka, belum diisi. Lalu satu mahasiswa masuk kemudian dan satu keluar.
+        $this->bukaLembar($ajar, $d['kelasXA'], 3);
+        $baru = $this->user('mahasiswa', 'Mahasiswa Masuk Kemudian');
+        RosterFixtures::daftar($this->roster, $d['kelasXA'], (string) $baru['id']);
+        $this->roster->query("UPDATE enrollments SET status = 'MENGUNDURKAN_DIRI' WHERE user_id = '{$mhs[5]['id']}'");
+
+        $this->lihat($d['pengajarA'], [
+            'staf-presensi-rekap'    => "{$k}/presensi",
+            'staf-presensi-lembar'   => "{$k}/presensi/1",
+            'staf-presensi-kosong'   => "{$k}/presensi/3",
+            'staf-presensi-lewat'    => "{$k}/presensi/2",
+            'staf-presensi-belum'    => "{$k}/presensi/4",
+            'staf-presensi-riwayat'  => "{$k}/presensi/1/riwayat",
+            'staf-presensi-satu'     => "{$k}/presensi/mahasiswa/{$mhs[2]['id']}",
+            'staf-kelas-k6'          => $k,
+        ]);
+        $this->lihat($d['pengampuX'], [
+            'ampu-presensi-lewat'   => "{$k}/presensi/2",
+            'ampu-presensi-riwayat' => "{$k}/presensi/2/riwayat",
+            'ampu-matkul-k6'        => "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}",
+        ]);
+        $this->lihat($mhs[4], ['mhs-presensi' => "{$k}/presensi", 'mhs-kelas-k6' => $k]);
+
+        // Pengajar di ponsel 360 px dan 390 px, lembar 40 mahasiswa yang belum diisi.
+        foreach ([360, 390] as $lebar) {
+            $p = new Peramban(self::ASAL);
+            $p->ukuran($lebar, 800);
+            $p->kuki('lokandita_sid', Fixtures::session($this->idn, (string) $d['pengajarA']['id']));
+            $this->assertSame(200, $p->buka("{$k}/presensi/3"), "lembar {$lebar}");
+            $this->assertLessThanOrEqual(1, $p->js('document.documentElement.scrollWidth - document.documentElement.clientWidth'), "lembar {$lebar}: meluber; yang keluar: " . json_encode($p->js(self::MELUBER)));
+            $this->assertSame(0, $p->js('document.querySelectorAll("main table").length'), 'lembar tidak memakai tabel');
+            // 40 baris lembar (termasuk yang sudah keluar) dan satu yang masuk sesudah lembar dibuka.
+            $this->assertSame(41, $p->js('document.querySelectorAll("[data-lembar] [data-baris]").length'));
+            $this->assertSame(205, $p->js('document.querySelectorAll("[data-lembar] label[data-pilih]").length'));
+            $this->assertSame(1, $p->js('document.querySelectorAll("[data-lembar] [data-masuk-kemudian]").length'));
+            $this->assertSame(1, $p->js('document.querySelectorAll("[data-lembar] [data-tidak-aktif]").length'));
+            // Sasaran sentuh: tiap pilihan paling kecil 44 × 44 px, kelimanya dalam satu baris.
+            $kecil = $p->js('[...document.querySelectorAll("[data-lembar] label[data-pilih]")].filter(e => { const r = e.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).length');
+            $this->assertSame(0, $kecil, "lembar {$lebar}: ada sasaran sentuh di bawah 44 px");
+            $this->assertSame(1, $p->js('new Set([...document.querySelectorAll("[data-lembar] [data-baris]:first-child label[data-pilih]")].map(e => Math.round(e.getBoundingClientRect().top))).size'), 'kelima pilihan tidak sebaris');
+            // Dengan skrip, tombol Simpan per baris disembunyikan.
+            $this->assertSame(0, $p->js('[...document.querySelectorAll("[data-lembar] [data-simpan]")].filter(e => !e.hidden).length'));
+            $this->assertSame([], $p->js('window.__csp'));
+            $this->assertSame([], $p->js('window.__galat'));
+            unset($p);
+        }
+
+        // Mengisi lewat peramban di 360 px: satu ketukan menyimpan, dan keadaannya tampil di baris itu.
+        $p = new Peramban(self::ASAL);
+        $p->ukuran(360, 800);
+        $p->kuki('lokandita_sid', Fixtures::session($this->idn, (string) $d['pengajarA']['id']));
+        $this->assertSame(200, $p->buka("{$k}/presensi/3"));
+        $u     = (string) $mhs[6]['id'];
+        $baris = '[data-baris="' . $u . '"]';
+        $cari  = fn (): ?array => $this->db->query("SELECT pr.status, pr.keterangan FROM presensi pr JOIN lembar_presensi l ON l.id = pr.lembar_id JOIN pertemuan pt ON pt.id = l.pertemuan_id WHERE pt.nomor = 3 AND pr.user_id = '{$u}'")->fetch_assoc();
+        $p->js("document.querySelector('{$baris}').scrollIntoView({block: 'center'})");
+        $p->klik("{$baris} label[data-pilih=IZIN]");
+        $p->tunggu("document.querySelector('{$baris}').getAttribute('data-keadaan-simpan') === 'tersimpan'", 20, 'keadaan tersimpan');
+        $this->assertSame('Tersimpan', $p->js("document.querySelector('{$baris} [data-keadaan]').textContent"));
+        $this->assertSame('IZIN', $cari()['status']);
+        // Keterangan: tersimpan saat isian ditinggalkan.
+        $p->klik("{$baris} input[name=keterangan]");
+        $p->ketik('lomba');
+        $p->js('document.activeElement.blur()');
+        $p->tunggu("document.querySelector('{$baris}').getAttribute('data-keadaan-simpan') === 'tersimpan' && document.querySelector('{$baris}').getAttribute('data-status-sekarang') === 'IZIN'");
+        for ($i = 0; $i < 40 && $cari()['keterangan'] !== 'lomba'; $i++) {
+            usleep(100000);
+        }
+        $this->assertSame(['status' => 'IZIN', 'keterangan' => 'lomba'], $cari());
+        // Sakit: isian keterangan dikosongkan dan dikunci; tidak ada keterangan yang tersimpan.
+        $p->klik("{$baris} label[data-pilih=SAKIT]");
+        $p->tunggu("document.querySelector('{$baris}').getAttribute('data-status-sekarang') === 'SAKIT'");
+        $this->assertTrue($p->js("document.querySelector('{$baris} input[name=keterangan]').readOnly && document.querySelector('{$baris} input[name=keterangan]').value === ''"));
+        $this->assertSame(['status' => 'SAKIT', 'keterangan' => ''], $cari());
+        // Tiga perubahan, tiga baris riwayat: tidak ada yang hilang.
+        $this->assertSame(3, (int) $this->db->query("SELECT COUNT(*) AS n FROM presensi_riwayat r JOIN presensi pr ON pr.id = r.presensi_id JOIN lembar_presensi l ON l.id = pr.lembar_id JOIN pertemuan pt ON pt.id = l.pertemuan_id WHERE pt.nomor = 3 AND pr.user_id = '{$u}'")->fetch_assoc()['n']);
+
+        // Bila server menolak (lembar baru saja lewat batas), barisnya berkata gagal dan tombol Simpan muncul.
+        $this->mundurkanLembar($d['kelasXA'], 3, 8);
+        $p->klik("{$baris} label[data-pilih=HADIR]");
+        $p->tunggu("document.querySelector('{$baris}').getAttribute('data-keadaan-simpan') === 'gagal'", 20, 'keadaan gagal');
+        $this->assertStringContainsString('batas koreksi', (string) $p->js("document.querySelector('{$baris} [data-keadaan]').textContent"));
+        $this->assertFalse($p->js("document.querySelector('{$baris} [data-simpan]').hidden"));
+        $this->assertSame('SAKIT', $cari()['status']);
+        $this->assertSame([], $p->js('window.__csp'));
+        $this->assertSame([], $p->js('window.__galat'));
+        $this->mundurkanLembar($d['kelasXA'], 3, 0);
+
+        // "Tandai semua Hadir" lewat peramban: semua mahasiswa AKTIF yang belum berstatus terisi (yang
+        // sudah keluar tidak); yang sudah berstatus tidak ditimpa.
+        $this->assertSame(200, $p->buka("{$k}/presensi/3"));
+        $p->klik('[data-semua-hadir]');
+        $p->tunggu('location.search.includes("pesan=semua")');
+        $this->assertSame(40, $p->js('document.querySelectorAll("[data-lembar] input[name=status]:checked").length'));
+        $this->assertSame('SAKIT', $cari()['status']);
+        unset($p);
+
+        // Mahasiswa di ponsel 360 px: rekapnya sendiri, tanpa tabel, tanpa nama orang lain.
+        $p = new Peramban(self::ASAL);
+        $p->ukuran(360, 800);
+        $p->kuki('lokandita_sid', Fixtures::session($this->idn, (string) $mhs[4]['id']));
+        $this->assertSame(200, $p->buka("{$k}/presensi"));
+        $this->assertLessThanOrEqual(1, $p->js('document.documentElement.scrollWidth - document.documentElement.clientWidth'), 'rekap mahasiswa meluber: ' . json_encode($p->js(self::MELUBER)));
+        $this->assertSame(0, $p->js('document.querySelectorAll("main table").length'));
+        $this->assertSame(1, $p->js('document.querySelectorAll("[data-di-bawah]").length'));
+        $this->assertFalse($p->js('document.querySelector("main").innerText.includes("Mahasiswa Nomor") || document.querySelector("main").innerText.includes("Mahasiswa Ani")'));
+        $this->assertSame([], $p->js('window.__galat'));
+    }
 }

@@ -406,4 +406,50 @@ final class SalinTest extends KelasCase
         $this->assertStringNotContainsString('Pengumuman lama', $this->sebagai($d['mhsA'])->get("{$k}/pengumuman")->body);
         $this->assertNotSame(0, $temu);
     }
+
+    /**
+     * K6: presensi dan ambang kehadiran TIDAK ikut disalin, dan presensi yang sudah ada di tahun
+     * tujuan tidak menghalangi salinan dan tidak berubah olehnya.
+     */
+    public function testPresensiDanAmbangTidakDisalinDanTidakMenghalangiSalinan(): void
+    {
+        $d = $this->dunia();
+        $this->isiLangsung($d['matkulX'], $d['tahunLama'], 'Lama');
+        $this->isiLangsung($d['matkulX'], $d['tahun'], 'Baru');
+        $kini = gmdate('Y-m-d H:i:s');
+        // Tahun lama: ambang 80 dan satu lembar terisi, ditulis langsung (tahun itu tidak bisa ditulis lewat aplikasi).
+        $this->db->query("UPDATE matkul_tahun SET ambang_presensi = 80 WHERE course_id = {$d['matkulX']} AND academic_year_id = {$d['tahunLama']}");
+        $temu   = (int) $this->db->query("SELECT id FROM pertemuan WHERE course_id = {$d['matkulX']} AND academic_year_id = {$d['tahunLama']} AND nomor = 1")->fetch_assoc()['id'];
+        \Lokandita\Auth\Testing\Fixtures::insert($this->db, 'lembar_presensi', ['pertemuan_id' => $temu, 'course_id' => $d['matkulX'], 'academic_year_id' => $d['tahunLama'], 'class_id' => $d['kelasXLama'], 'tanggal' => '2026-03-02', 'dibuka_oleh' => 'lama', 'dibuka_pada' => $kini]);
+        $lembar = (int) $this->db->insert_id;
+        \Lokandita\Auth\Testing\Fixtures::insert($this->db, 'presensi', ['lembar_id' => $lembar, 'user_id' => (string) $d['mhsLama']['id'], 'status' => 'ALPA', 'keterangan' => 'catatan lama', 'diubah_oleh' => 'lama', 'diubah_pada' => $kini]);
+
+        // Tahun tujuan: ambang 60 dan satu lembar terisi lewat aplikasi.
+        $ampu = $this->sebagai($d['pengampuX']);
+        $mt   = "/mata-kuliah/{$d['matkulX']}/{$d['tahun']}";
+        $this->assertSame(303, $this->kirim($ampu, "{$mt}/ambang", ['ambang' => '60'])->status);
+        $this->bukaLembar($ampu, $d['kelasXA'], 1);
+        $this->assertSame(303, $this->isiPresensi($ampu, $d['kelasXA'], 1, (string) $d['mhsA']['id'], 'HADIR')->status);
+        $isi = fn (): string => json_encode([
+            $this->db->query('SELECT * FROM lembar_presensi ORDER BY id')->fetch_all(MYSQLI_ASSOC),
+            $this->db->query('SELECT * FROM presensi ORDER BY id')->fetch_all(MYSQLI_ASSOC),
+            $this->db->query('SELECT * FROM presensi_riwayat ORDER BY id')->fetch_all(MYSQLI_ASSOC),
+            $this->db->query('SELECT course_id, academic_year_id, ambang_presensi FROM matkul_tahun ORDER BY course_id, academic_year_id')->fetch_all(MYSQLI_ASSOC),
+        ]);
+        $awal = $isi();
+
+        $r = $ampu->get("{$mt}/salin?dari={$d['tahunLama']}");
+        $this->assertSame(200, $r->status);
+        $this->assertStringContainsString('presensi', $r->body, 'halaman salin menyebut bahwa presensi tidak disalin');
+        $this->assertStringNotContainsString('catatan lama', $r->body);
+        $this->assertSame(303, $this->kirim($ampu, "{$mt}/salin", ['dari' => (string) $d['tahunLama']])->status, 'presensi di tujuan tidak menghalangi salinan');
+
+        $this->assertSame($awal, $isi(), 'salinan tidak menambah, mengubah atau menghapus presensi maupun ambang');
+        $this->assertSame('Lama 1', $this->db->query("SELECT judul FROM pertemuan WHERE course_id = {$d['matkulX']} AND academic_year_id = {$d['tahun']} AND nomor = 1")->fetch_assoc()['judul']);
+        // Lembar tujuan tetap menempel ke pertemuan 1 tahun tujuan, dan rekapnya tidak memuat baris tahun lama.
+        $r = $this->sebagai($d['mhsA'])->get("/kelas/{$d['kelasXA']}/presensi");
+        $this->assertStringContainsString('data-jumlah="HADIR">1<', $r->body);
+        $this->assertStringContainsString('data-jumlah="ALPA">0<', $r->body);
+        $this->assertStringContainsString('60%', $r->body);
+    }
 }

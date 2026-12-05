@@ -19,6 +19,8 @@ use Lokandita\Auth\RosterDb;
  * kelompoknya sendiri (set, kelompok, masuk, keluar) — tanpa nama anggota lain.
  * Tahap K5: pengumuman yang dibukanya (judul dan waktu pertama dibuka), dan untuk staf pengumuman
  * yang ditulisnya (judul, isi, sasaran, status, waktu).
+ * Tahap K6: presensinya sendiri dengan riwayat perubahannya, dan untuk staf lembar presensi yang
+ * dibukanya (kelas, pertemuan, tanggal) — tanpa baris mahasiswa.
  * Tidak pernah ada: isi berkas, jejak orang lain, dan `sebelum`/`sesudah` baris audit.
  */
 final class DataSaya
@@ -106,8 +108,34 @@ final class DataSaya
             [$userId],
         )->getResultArray(), $terpotong);
 
-        $matkul = self::nama('roster_courses', 'code', array_merge(array_column($kelompok, 'course_id'), array_column($dibuka, 'course_id'), array_column($dibuat, 'course_id'), array_column($berkas, 'course_id'), array_column($kiriman, 'course_id'), array_column($nilai, 'course_id'), array_column($perpanjangan, 'course_id'), array_column($tugasDibuat, 'course_id'), array_column($dibaca, 'course_id'), array_column($ditulis, 'course_id')));
-        $kelas  = self::nama('roster_classes', 'name', array_merge(array_column($kelompok, 'class_id'), array_column($dibuka, 'class_id'), array_column($dibuat, 'class_id'), array_column($berkas, 'class_id'), array_column($kiriman, 'class_id'), array_column($nilai, 'class_id'), array_column($perpanjangan, 'class_id'), array_column($tugasDibuat, 'class_id'), array_column($dibaca, 'class_id'), array_column($ditulis, 'class_id')));
+        // Presensinya sendiri (K6) dan riwayat perubahannya; untuk staf: lembar yang dibukanya — tanpa baris mahasiswa.
+        $presensi = Ekspor::potong('presensi', $db->query(
+            "SELECT pr.id, l.course_id, l.class_id, p.nomor, l.tanggal, pr.status, pr.keterangan, pr.diubah_pada
+             FROM presensi pr JOIN lembar_presensi l ON l.id = pr.lembar_id JOIN pertemuan p ON p.id = l.pertemuan_id
+             WHERE pr.user_id = ? ORDER BY l.tanggal DESC, pr.id DESC LIMIT {$batas}",
+            [$userId],
+        )->getResultArray(), $terpotong);
+        $riwayatPresensi = [];
+        foreach ($db->query(
+            'SELECT r.presensi_id, r.status_lama, r.status_baru, r.keterangan_lama, r.keterangan_baru, r.pada
+             FROM presensi_riwayat r JOIN presensi pr ON pr.id = r.presensi_id
+             WHERE pr.user_id = ? ORDER BY r.id',
+            [$userId],
+        )->getResultArray() as $b) {
+            $riwayatPresensi[(int) $b['presensi_id']][] = [
+                'waktu' => Ekspor::waktu($b['pada']), 'dari' => $b['status_lama'], 'menjadi' => $b['status_baru'],
+                'keterangan_dari' => $b['keterangan_lama'], 'keterangan_menjadi' => $b['keterangan_baru'],
+            ];
+        }
+        $lembarDibuka = Ekspor::potong('lembar_presensi_dibuka', $db->query(
+            "SELECT l.course_id, l.class_id, p.nomor, l.tanggal, l.dibuka_pada
+             FROM lembar_presensi l JOIN pertemuan p ON p.id = l.pertemuan_id
+             WHERE l.dibuka_oleh = ? ORDER BY l.id DESC LIMIT {$batas}",
+            [$userId],
+        )->getResultArray(), $terpotong);
+
+        $matkul = self::nama('roster_courses', 'code', array_merge(array_column($presensi, 'course_id'), array_column($lembarDibuka, 'course_id'), array_column($kelompok, 'course_id'), array_column($dibuka, 'course_id'), array_column($dibuat, 'course_id'), array_column($berkas, 'course_id'), array_column($kiriman, 'course_id'), array_column($nilai, 'course_id'), array_column($perpanjangan, 'course_id'), array_column($tugasDibuat, 'course_id'), array_column($dibaca, 'course_id'), array_column($ditulis, 'course_id')));
+        $kelas  = self::nama('roster_classes', 'name', array_merge(array_column($presensi, 'class_id'), array_column($lembarDibuka, 'class_id'), array_column($kelompok, 'class_id'), array_column($dibuka, 'class_id'), array_column($dibuat, 'class_id'), array_column($berkas, 'class_id'), array_column($kiriman, 'class_id'), array_column($nilai, 'class_id'), array_column($perpanjangan, 'class_id'), array_column($tugasDibuat, 'class_id'), array_column($dibaca, 'class_id'), array_column($ditulis, 'class_id')));
         $mk     = static fn (array $b): ?string => $matkul[(int) $b['course_id']] ?? null;
         $kl     = static fn (array $b): ?string => $b['class_id'] === null ? null : ($kelas[(int) $b['class_id']] ?? null);
 
@@ -152,6 +180,15 @@ final class DataSaya
                 'pertemuan' => $b['pertemuan_nomor'] === null ? null : (int) $b['pertemuan_nomor'],
                 'status' => $b['status'], 'dibuat' => Ekspor::waktu($b['dibuat_pada']), 'terbit' => $b['terbit_pada'] === null ? null : Ekspor::waktu($b['terbit_pada']),
             ], $ditulis),
+            'presensi' => array_map(static fn (array $b): array => [
+                'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'pertemuan' => (int) $b['nomor'], 'tanggal' => $b['tanggal'],
+                'status' => $b['status'], 'keterangan' => $b['keterangan'],
+                'diubah' => $b['diubah_pada'] === null ? null : Ekspor::waktu($b['diubah_pada']),
+                'riwayat' => $riwayatPresensi[(int) $b['id']] ?? [],
+            ], $presensi),
+            'lembar_presensi_dibuka' => array_map(static fn (array $b): array => [
+                'mata_kuliah' => $mk($b), 'kelas' => $kl($b), 'pertemuan' => (int) $b['nomor'], 'tanggal' => $b['tanggal'], 'dibuka' => Ekspor::waktu($b['dibuka_pada']),
+            ], $lembarDibuka),
             'tindakan' => array_map(static fn (array $b): array => ['waktu' => Ekspor::waktu($b['dibuat_pada']), 'aksi' => $b['aksi']], $tindakan),
         ], $terpotong];
     }

@@ -167,6 +167,18 @@ final class MatriksAksesTest extends KelasCase
             // K3 — ekspor data sendiri: setiap pengguna, miliknya sendiri saja.
             'GET data-saya'                              => ['/data-saya', [], self::PERAN, 200],
             'POST data-saya/unduh'                       => ['/data-saya/unduh', [], self::PERAN, 200],
+            // K6 — presensi. Mahasiswa hanya rekapnya sendiri (alamat yang sama dengan rekap kelas staf).
+            // Lembar pertemuan 3 dibuka peran pertama; peran kedua mendapat "sudah dibuka" (303 juga).
+            'GET kelas/{n}/presensi'                     => ["{$k}/presensi", [], self::PERAN, 200],
+            'POST kelas/{n}/presensi/{n}'                => ["{$k}/presensi/3", ['tanggal' => self::wib('now')[0]], $staf, 303],
+            'GET kelas/{n}/presensi/{n}'                 => ["{$k}/presensi/3", [], $staf, 200],
+            'POST kelas/{n}/presensi/{n}/semua-hadir'    => ["{$k}/presensi/3/semua-hadir", [], $staf, 303],
+            "POST kelas/{n}/presensi/{n}/mahasiswa/{$uuid}" => ["{$k}/presensi/3/mahasiswa/{$d['mhsA']['id']}", ['status' => 'IZIN', 'keterangan' => 'Lomba'], $staf, 303],
+            'POST kelas/{n}/presensi/{n}/tanggal'        => ["{$k}/presensi/3/tanggal", ['tanggal' => self::wib('-1 day')[0]], $staf, 303],
+            'GET kelas/{n}/presensi/{n}/riwayat'         => ["{$k}/presensi/3/riwayat", [], $staf, 200],
+            "GET kelas/{n}/presensi/mahasiswa/{$uuid}"   => ["{$k}/presensi/mahasiswa/{$d['mhsA']['id']}", [], $staf, 200],
+            'POST kelas/{n}/presensi/csv'                => ["{$k}/presensi/csv", [], $staf, 200],
+            'POST mata-kuliah/{n}/{n}/ambang'            => ["{$mt}/ambang", ['ambang' => '75'], $staf, 303],
         ];
     }
 

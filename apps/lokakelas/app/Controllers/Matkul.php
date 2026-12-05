@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Libraries\Materi;
+use App\Libraries\Presensi;
 use App\Libraries\Struktur;
 use App\Libraries\Tugas;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -26,6 +27,7 @@ final class Matkul extends BaseController
         'disimpan'  => ['sukses', 'Kelas.pesan.pertemuanDisimpan'],
         'sama'      => ['sukses', 'Kelas.pesan.tidakBerubah'],
         'disalin'   => ['sukses', 'Kelas.pesan.disalin'],
+        'ambang'    => ['sukses', 'Kelas.presensi.pesan.ambang'],
     ];
 
     public function lihat(string $matkulId, string $tahunId): ResponseInterface
@@ -44,6 +46,34 @@ final class Matkul extends BaseController
         $baru = Struktur::siapkan((int) $mt['id'], (int) $mt['tahun_id']);
 
         return redirect()->to(self::alamat($mt) . '?pesan=' . ($baru ? 'disiapkan' : 'sudah'), 303);
+    }
+
+    /**
+     * POST /mata-kuliah/{m}/{t}/ambang: ambang kehadiran (persen 1–100) mata kuliah ini pada tahun
+     * itu; isian kosong menghapusnya. Hanya pengampu dan superadmin (SPEC-LOKAKELAS.md §3).
+     */
+    public function ambang(string $matkulId, string $tahunId): ResponseInterface
+    {
+        $mt = $this->roster()->matkulTahun((int) $matkulId, (int) $tahunId);
+        if ($mt === null) {
+            return $this->tidakDitemukan('course');
+        }
+        if ((int) $mt['diampu'] !== 1) {
+            return $this->terlarang('ambangPengampu');
+        }
+        if ($mt['tahun_status'] !== 'active') {
+            return $this->terlarang('hanyaBaca');
+        }
+        $isian = trim((string) $this->request->getPost('ambang'));
+        if ($isian !== '' && (! ctype_digit($isian) || (int) $isian < 1 || (int) $isian > 100)) {
+            return $this->tampil($mt, [lang('Kelas.presensi.galat.ambang')], 422);
+        }
+        $hasil = Presensi::simpanAmbang((int) $mt['id'], (int) $mt['tahun_id'], $isian === '' ? null : (int) $isian);
+        if ($hasil === null) {
+            return $this->tampil($mt, [lang('Kelas.presensi.galat.belumDisiapkan')], 422);
+        }
+
+        return redirect()->to(self::alamat($mt) . '?pesan=' . ($hasil ? 'ambang' : 'sama') . '#presensi', 303);
     }
 
     public function ubahPertemuan(string $matkulId, string $tahunId, string $nomor): ResponseInterface
@@ -155,6 +185,7 @@ final class Matkul extends BaseController
             'judul'      => $mt['code'] . ' — ' . $mt['tahun_label'],
             'mt'         => $mt,
             'disiapkan'  => Struktur::disiapkan((int) $mt['id'], (int) $mt['tahun_id']) !== null,
+            'ambang'     => Presensi::ambang((int) $mt['id'], (int) $mt['tahun_id']),
             'pertemuan'  => Struktur::pertemuan((int) $mt['id'], (int) $mt['tahun_id']),
             'materi'     => Materi::daftar((int) $mt['id'], (int) $mt['tahun_id'], null, false),
             'tugas'      => Tugas::daftar((int) $mt['id'], (int) $mt['tahun_id'], null, false),
