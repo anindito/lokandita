@@ -3002,3 +3002,15 @@ Owner's gate for K6 (after a deploy at a quiet time: quiet check, `cek-env`, bac
 9. Say when the branch may be merged and tagged `tahap-K6`.
 
 Next: the owner's word on deploy, merge and tag. K7 not started.
+
+**2026-12-05 — K6 merged, deployed and tagged on the owner's word ("deploy, merge and the tag tahap-K6"; then "deploy now").** Commit `a7562f9` (merge of `k6-lokakelas` into `main`), tag `tahap-K6`, 16:22–16:28 WIB (Saturday). **The owner's gate steps for K6 were not run; nobody has filled a sheet in production.**
+
+- **Deployed while students were submitting, on the owner's explicit order.** The quiet check at 16:19 WIB showed 10 LokaKode submissions in 30 minutes and 3 sessions seen, at 16:22 WIB 16 submissions; I held the deploy and said so, and the owner answered "deploy now". During the deploy 1 submission was made; afterwards 0 submissions `MENUNGGU` and 0 judge jobs unfinished for more than two minutes (counts only). Whether a student saw an error page or a slow verdict in those minutes is **not known**.
+- `infra/cek-env.sh` → `cek-env: LULUS`; `infra/backup.sh` → `backup SELESAI` (09:22:50Z).
+- `infra/deploy.sh` infra, lokakelas, auth, lokakode, portal, lokaujian (with its scheduler), judge: each verified `a7562f93…`.
+- `infra/sidik-tetap.sh` before and after: 74 lines, no difference.
+- `infra/smoke.sh` → `227 lulus, 0 gagal, 0 belum aktif`, `smoke: LULUS`; check 38 (three tables, the column `ambang_presensi`, two unique keys, every status equal to its last history row, four addresses without a cookie lead to login without content, five addresses are not `GET` routes) passes. `infra/tes-infra.sh` → `tes-infra: LULUS`.
+- `infra/backup.sh` after → `backup SELESAI` (09:27:29Z); `infra/uji-restore.sh` → `LULUS — 101 skema/tabel pulih dan sama dengan yang hidup; 12 berkas foto, 3 berkas gambar soal dan 4 berkas LokaKelas pulih` (98 before: the three attendance tables, each 0 / 0 rows).
+- `lokakelas.lokandita.com` stays behind the maintenance page, as before.
+
+Open: the gates of K4, K4b, K5 and K6; P3 (retention of kiriman and attendance) before K7; the tight time bound of one judge test. K7 not started.
