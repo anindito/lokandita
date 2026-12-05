@@ -129,6 +129,12 @@ $lokal = static fn (?string $utc, string $format): string => $utc === null ? '' 
     <div class="baris-tombol"><a class="tombol tombol-sekunder tombol-kecil" href="/kelas/<?= (int) $kelas['id'] ?>/pengumuman"><?= lang('Kelas.pengumuman.kelola') ?></a></div>
 </div>
 
+<h2 id="presensi"><?= lang('Kelas.presensi.judul') ?></h2>
+<div class="kartu" data-presensi-ringkas>
+    <p><?= lang('Kelas.presensi.infoStaf') ?></p>
+    <div class="baris-tombol"><a class="tombol tombol-sekunder tombol-kecil" href="/kelas/<?= (int) $kelas['id'] ?>/presensi"><?= lang('Kelas.presensi.kelola') ?></a></div>
+</div>
+
 <h2><?= lang('Kelas.kelas.mahasiswa') ?> (<span data-jumlah-mahasiswa><?= count($mahasiswa) ?></span>)</h2>
 <?php if ($mahasiswa === []): ?>
     <div class="kartu"><p><?= lang('Kelas.kelas.tanpaMahasiswa') ?></p></div>

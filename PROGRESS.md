@@ -2955,3 +2955,50 @@ Next: the owner's word on deploy, merge and tag. K6 not started.
 **The waiting LokaKode submissions — looked into and settled.** Nothing was lost. All three (two of 2026-11-24, one of 2026-12-05 01:51 WIB) had a judge job `DONE` with verdict `AC`, finished 11–12 seconds after the hand-in. LokaKode copies a judge result onto the submission only when that student next opens LokaKode or a staff member opens an analytics page (`Penilaian::selesaikan`); neither had happened. New: `spark kiriman:selesaikan` (`8b59e69`), which calls that same code for every such submission and prints counts only; test `PenilaianTest::testPerintahMenyelesaikanKirimanYangTidakDijemput`; `infra/tes.sh lokakode` → `OK (270 tests, 16521 assertions)`, `LULUS`. In production: `kiriman:selesaikan: 3 kiriman diselesaikan; 0 masih MENUNGGU`; submissions `MENUNGGU 3 / DINILAI 6302` → `DINILAI 6305`; the three are `AC` 10/10; `problem_scores` 4082 → 4083 rows; the sum of `meeting_scores` did not change. **Not closed: it will happen again** whenever a student leaves before the result and nobody looks; until someone does, that submission is missing from the leaderboard. A timer that runs the command would close it — the owner's decision (it needs a host timer or a scheduler container).
 
 K4's leftover "two submissions `MENUNGGU`" is closed by this. Still open: K4's gate; the restore test has not seen a kiriman file; `coba-badan`.
+
+## LokaKelas K6 — presensi (2026-12-05)
+
+Branch `k6-lokakelas` from `main` (`23fe260`), commit `3a00361`. **Built and tested; NOT deployed, not merged, not tagged.** The containers still run `8b59e69`. The plan with seven decisions was answered by the owner: "izin and sakit lower the percentage. 2. 16. approve no 3-7" (`DECISIONS.md`); this settles P2.
+
+Built (`SPEC-LOKAKELAS.md` §10; `KONTRAK.md` §30): one attendance sheet per class per pertemuan, opened with a date (never in the future) and holding the students active at that moment; five statuses, a note of at most 100 characters (none stored for Sakit); *Tandai semua Hadir* fills only students without a status; a student who joined later appears on the sheet and gets a row at the first save, one who left stays on it. A pengajar fills and corrects until the end of the 7th day after the sheet's date, afterwards only the pengampu or a superadmin, who alone may change the date. Every change of status or note is a row in `presensi_riwayat` (who, when, from what to what, whether after the window), shown on a history page; a correction is also in the audit log. Recap per class and per student: counts per status, **percentage = (Hadir + Terlambat) ÷ 16**, a mark below the threshold of the course (set by the pengampu, 1–100, empty until set, not copied to a new year), shown to staff and to the student. The recap follows the student across classes of the same course and year; the new pengajar sees the status and cannot open the former class's sheet. The student sees only their own recap. CSV export of the class recap. `/data-saya` carries the user's own attendance with its history. The sheet on a phone: one card per student, five targets in one row, saved per tap with the state shown on the row (`/js/presensi.js`); without JavaScript a Save button per student.
+
+**Consequence of "16", as told before building:** early in the semester every student is below any threshold, because pertemuan not yet held count as not present. The pages say how the number is made. If that mark is unwanted early on, the rule must change (it is one function, `Presensi::diBawah`).
+
+Evidence (on `3a00361`; each run started only after a count-only check showed 0 LokaKode submissions, 0 `MENUNGGU`, 0 exam attempts, 0 LokaKelas kiriman and 0 sessions seen in 30 minutes; checks at 11:20, 11:35, 11:38, 11:52, 11:55, 12:15 and 12:36 WIB, Saturday):
+
+- `infra/tes.sh lokakelas` → `OK (131 tests, 43834 assertions)`, `tes lokakelas: LULUS` (122 before). New: `tests/Presensi/PresensiTest.php` (6: open, fill, every change in the history; a pengajar refused after the window and the pengampu's correction recorded; late joiner, moved student, student who left; recap compared with a count by hand, threshold, CSV bytes; simultaneous saves neither double nor lose a row; `/data-saya` holds only one's own), `LingkupKelasTest` (+1: sheet, row, history, student recap and export of another class through all ten addresses as pengajar of another class, mahasiswa of another class and dosen without a class — answered like a missing id, nothing leaked, nothing changed), `MatriksAksesTest` (10 new routes), `SalinTest` (+1: attendance and threshold not copied, copy not blocked), `HalamanTest` (+1: seven staff pages, three pengampu pages and two student pages in id/en/ar, light and dark, 360/390/768/1280 px; a sheet of 41 students at 360 and 390 px without sideways scroll, every target at least 44 × 44 px, five in one row; a tap saves and the row says so; a refused save says so and shows the Save button).
+- `infra/tes.sh auth` → `OK (136 tests, 3180 assertions)`, `tes auth: LULUS`; `lokaujian` → `OK (127 tests, 14445 assertions)`, `tes lokaujian: LULUS`; `portal` → `OK (104 tests, 15000 assertions)`, `tes portal: LULUS`; `lokakode` → `OK (270 tests, 16540 assertions)`, `tes lokakode: LULUS`.
+- **`infra/tes.sh judge`, first run (12:15–12:36 WIB) → `1 failed, 261 passed in 1225.76s`, `tes judge: GAGAL`.** Failed: `test_kotak_jahat.py::test_program_yang_tidur_dimatikan_oleh_batas_waktu_dinding` — the sleeping program was stopped with `TLE` as required, but the whole call took 9.23 s and the test allows less than 9 s. **Second run (12:36–12:55 WIB) → `262 passed in 1148.47s`, `tes judge: LULUS`.** K6 changes no file under `judge/`. The cause of the slow call was not found; the first run started right after the LokaKode suite (load average about 2). The bound in that test has little room on this machine.
+- 0 production submissions during both judge runs (first run: counted afterwards; second run: counted every 30 seconds, 39 checks, all 0).
+- No code outside `apps/lokakelas` changed. Outside it: `KONTRAK.md` (§30, §14 keys), `SPEC-LOKAKELAS.md`, `DECISIONS.md`, `infra/smoke.sh` (check 38), `infra/uji-restore.sh` (table list), this file. **Portal and `packages/lokandita-auth` are untouched.**
+
+Failures on the way:
+
+- **The guard for the first judge run did not work** (a mistake in my shell command): the suite ran for 20 minutes without the watch that should have stopped it on a student submission. No submission arrived. The second run used a script that did watch.
+- The first test run died at once: a helper in my test had the name of a final PHPUnit method.
+- Three faults of my tests, none of the application: comparing audit JSON by key order; a substring that also matched the student's page; a history count that included another sheet.
+- No bug of the application was found by the tests. That is weaker evidence than it sounds: the tests were written by the same hand as the code.
+
+Not done, not verified:
+
+- **Nothing of K6 runs in production.** Migration `2026-12-05-000001` has run only on `lokakelas_test`. Smoke check 38 and the changed `uji-restore.sh` were only syntax-checked (`bash -n`); check 38 fails until the deploy.
+- The phone sheet was seen in headless Chromium only, not on a real phone and not on a slow network. Whether a class of 40 is filled "in a short time" is the owner's to judge.
+- The Arabic texts were not read by a speaker.
+- The 7-day window was tested by moving the sheet's date back, not by waiting; the change of day at midnight WIB has no test of its own.
+- The CSV was compared byte for byte in the test and not opened in Excel.
+
+Choices of mine the owner may overrule (`DECISIONS.md`): the first fill of a student is in the history table only, the audit log gets a row for corrections (otherwise 40 audit rows per pertemuan); the pengajar's window also limits how old a date they may choose when opening a sheet.
+
+Owner's gate for K6 (after a deploy at a quiet time: quiet check, `cek-env`, backup, `sidik-tetap.sh` before and after, `deploy.sh`, smoke with check 38, `tes-infra`, backup, `uji-restore`):
+
+1. As pengampu: set the threshold on the course page.
+2. **On a phone**, as pengajar: open the sheet of one pertemuan, *Tandai semua Hadir*, change a few students, add a note. Time it. Each row must say "Tersimpan".
+3. Reload: everything is as entered. Change one status: the history page shows who, when, from what to what.
+4. As a pengajar of another class: that sheet's address says "tidak ditemukan".
+5. As pengampu, on a sheet dated more than 7 days ago: a correction works and is marked "sesudah batas"; as the pengajar it is refused.
+6. As a student: only their own recap; the percentage and the mark below the threshold. As another student: not that recap.
+7. Download the CSV and open it in Excel.
+8. In Arabic and in dark mode: sheet and recap.
+9. Say when the branch may be merged and tagged `tahap-K6`.
+
+Next: the owner's word on deploy, merge and tag. K7 not started.

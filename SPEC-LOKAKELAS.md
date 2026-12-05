@@ -306,10 +306,10 @@ Settled with the K5 plan (owner, 2026-12-04; the contract is `KONTRAK.md` §28):
 |---|---|
 | Way | **By the lecturer, by hand.** No QR, no self check-in |
 | Status | `HADIR`, `TERLAMBAT`, `IZIN`, `SAKIT`, `ALPA` |
-| Sheet | One *lembar presensi* per class per pertemuan, holding the `AKTIF` students of the roster at the moment it is opened. Button **Tandai semua Hadir**, then the lecturer changes those who are not; an optional short note per student |
+| Sheet | One *lembar presensi* per class per pertemuan, holding the `AKTIF` students of the roster at the moment it is opened; its date is chosen at opening and is never in the future. Button **Tandai semua Hadir** fills only students without a status, then the lecturer changes those who are not; an optional short note per student (plain text, at most 100 characters) |
 | Izin, Sakit | recorded by the lecturer. There is **no upload of a doctor's letter and no diagnosis**: the note for *Sakit* is "Sakit". Where the study programme demands a letter it is handed over outside LokaKelas |
 | Correction | A pengajar can change a sheet for 7 days after its date (§17 point 4); afterwards only the pengampu or a superadmin. **Every change is stored**: who, when, from what to what |
-| Recap | per student and per class, with the percentage of attendance and a mark where it is below the threshold of the course (§17 point 5) |
+| Recap | per student and per class. **Percentage = (`HADIR` + `TERLAMBAT`) ÷ 16**; `IZIN` and `SAKIT` lower it like `ALPA` and are shown separately. A mark where it is below the threshold of the course, shown to staff and to the student (§17 point 5; `KONTRAK.md` §30) |
 | Student | sees their own recap, never anybody else's |
 | Export | CSV of the recap per class (§12) |
 
@@ -402,7 +402,7 @@ The order K3–K6 is settled: materi, tugas (K4 individual, K4b group), pengumum
 | P4, roster in the core | **Done.** Tags `tahap-a1`, `tahap-a2`; all four apps run commit `217b141` |
 | L3, L7, L8, L9, L10 | Accepted as proposed in the plan (the owner's instruction for this specification); applied in §16 |
 | Disk and backup check | **Done**, figures in §14. The estimate is sufficient for the files and **not** for their backup by the present method (§18 point 1) |
-| P2, attendance threshold and the rules for Izin/Sakit | **Open** — the owner's (§17 point 5) |
+| P2, attendance threshold and the rules for Izin/Sakit | **Settled 2026-12-05** (§17 point 5) |
 | P3, retention of kiriman and attendance | **Open** — the owner's (§17 point 7) |
 
 P2 is needed before K6 and P3 before K7; neither blocks K1. The backup of files (§18 point 1), the upload limit (§18 point 2) and the change to LokaAuth (§18 point 3) were answered by the owner on 2026-11-29; **K1 can start.** Still open and needed later: course content per academic year (§18 point 6) before K2, the Portal badge (§18 point 5) before K5.
@@ -435,7 +435,7 @@ P2 is needed before K6 and P3 before K7; neither blocks K1. The backup of files 
 | 2 | Things that happen at a time (scheduled publishing, deadlines, lock of a set, correction window) | Derived from the server's time on every request; no scheduler container (§2). **Confirmed by the owner on 2026-11-30 (K2's plan)** | K2 |
 | 3 | Who may do what between pengampu and pengajar | Course-level items are the pengampu's; a pengajar adds and changes only class-level items of their own class, and marks, extends, releases, groups and announces for their own classes (§3). **Confirmed by the owner on 2026-11-30 (K2's plan).** In K2: a pengajar sets the schedule of their own classes and cannot change kind or title of a pertemuan, prepare a course or copy it | K2 |
 | 4 | Correction window of attendance | 7 days after the date of the sheet for a pengajar; afterwards the pengampu or a superadmin (§10). The plan gives 7 days as an example | K6 |
-| 5 | **P2 — attendance threshold** and how Izin and Sakit count | **Open.** Written as: a threshold per course, empty until the pengampu sets it, and no mark while it is empty; the percentage counts `HADIR` and `TERLAMBAT` as present and shows `IZIN` and `SAKIT` separately (§10) | K6 |
+| 5 | **P2 — attendance threshold** and how Izin and Sakit count | **Settled by the owner 2026-12-05.** A threshold per course per academic year, a whole number 1–100, empty until the pengampu sets it, no mark while it is empty, not copied to a new year. Present = `HADIR` and `TERLAMBAT`; **`IZIN` and `SAKIT` lower the percentage**; the percentage is measured against **16** pertemuan, so it starts at 0 and rises through the semester (§10, `KONTRAK.md` §30) | K6 |
 | 6 | A full quota | Refuses new materi of that course, never a student's kiriman (§11). **Deferred at K3's plan (2026-12-01):** no quota yet | later |
 | 7 | **P3 — retention** of kiriman and attendance | **Open.** Until decided, nothing is removed, as in LokaUjian (§13) | K7 |
 | 8 | Which accounts get `lokakelas` access | **Answered by the owner on 2026-11-29:** superadmin and dosen accounts; later the same day: **mahasiswa too** — so every account, as in LokaUjian. Granted in K2, not before. **K2 (2026-11-30):** all accounts, the suspended one included; existing accounts through `akses:beri lokakelas`, new accounts through the defaults of import, form and `akun:superadmin` (`KONTRAK.md` §3, §13) | K2 |

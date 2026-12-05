@@ -50,6 +50,9 @@ $routes->group('', ['filter' => 'masuk'], static function (RouteCollection $rout
     // kelompoknya sendiri dan, selama pendaftaran terbuka, nama dan jumlah anggota kelompok lain.
     $routes->get('kelas/(:num)/kelompok', 'Kelompok::daftar/$1');
     $routes->get('kelas/(:num)/kelompok/(:num)', 'Kelompok::lihat/$1/$2');
+    // Presensi (K6, KONTRAK.md §30): staf kelas itu melihat ke-16 lembar dan rekap kelas;
+    // mahasiswanya hanya rekapnya sendiri.
+    $routes->get('kelas/(:num)/presensi', 'Presensi::daftar/$1');
     // Ekspor data sendiri (KONTRAK.md §14): tanpa id di alamat.
     $routes->get('data-saya', 'DataSaya::index');
     $routes->post('data-saya/unduh', 'DataSaya::unduh');
@@ -136,6 +139,20 @@ $routes->group('', ['filter' => 'masuk:superadmin,dosen'], static function (Rout
     $routes->post('kelas/(:num)/kelompok/(:num)/anggota', 'Kelompok::anggota/$1/$2');
     $routes->post('kelas/(:num)/kelompok/(:num)/grup/(:num)', 'Kelompok::ubahGrup/$1/$2/$3');
     $routes->post('kelas/(:num)/kelompok/(:num)/grup/(:num)/ketua', 'Kelompok::ketua/$1/$2/$3');
+
+    // Presensi (K6): lembar per pertemuan, diisi staf kelas itu. Angka kedua = NOMOR pertemuan
+    // (1–16), bukan id lembar; bagian sesudah /mahasiswa/ = id pengguna (UUID) mahasiswa kelas itu.
+    // Tidak ada rute yang menghapus lembar, baris presensi atau riwayatnya.
+    $routes->post('kelas/(:num)/presensi/csv', 'Presensi::csv/$1');
+    $routes->get('kelas/(:num)/presensi/mahasiswa/([0-9a-f-]{36})', 'Presensi::mahasiswa/$1/$2');
+    $routes->get('kelas/(:num)/presensi/(:num)', 'Presensi::lembar/$1/$2');
+    $routes->post('kelas/(:num)/presensi/(:num)', 'Presensi::buka/$1/$2');
+    $routes->post('kelas/(:num)/presensi/(:num)/semua-hadir', 'Presensi::semuaHadir/$1/$2');
+    $routes->post('kelas/(:num)/presensi/(:num)/mahasiswa/([0-9a-f-]{36})', 'Presensi::simpan/$1/$2/$3');
+    $routes->post('kelas/(:num)/presensi/(:num)/tanggal', 'Presensi::tanggal/$1/$2');
+    $routes->get('kelas/(:num)/presensi/(:num)/riwayat', 'Presensi::riwayat/$1/$2');
+    // Ambang kehadiran mata kuliah pada tahun itu (K6): pengampu dan superadmin.
+    $routes->post('mata-kuliah/(:num)/(:num)/ambang', 'Matkul::ambang/$1/$2');
 
     // Tugas tingkat mata kuliah (K4): dilihat staf mata kuliah itu, diubah pengampu dan superadmin.
     $routes->get('mata-kuliah/(:num)/(:num)/tugas/baru', 'Tugas::baru/matkul/$1/$2');

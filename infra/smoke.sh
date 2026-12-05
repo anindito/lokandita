@@ -857,6 +857,29 @@ for jalur in /kelas/1/kelompok/1/pendaftaran /kelas/1/kelompok/1/gabung /kelas/1
 done
 
 echo
+echo "38. LokaKelas: presensi tahap K6 (KONTRAK.md §30)"
+tabel="$(mysql_root <<< "SELECT GROUP_CONCAT(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema='lokakelas' AND table_name IN ('lembar_presensi','presensi','presensi_riwayat');")"
+if [ "$tabel" = "lembar_presensi,presensi,presensi_riwayat" ]; then ok "skema lokakelas punya tabel $tabel"; else tidak "skema lokakelas: tabel '$tabel' (seharusnya lembar_presensi,presensi,presensi_riwayat — infra/deploy.sh lokakelas menjalankan migrasinya)"; fi
+kolom="$(mysql_root <<< "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='lokakelas' AND table_name='matkul_tahun' AND column_name='ambang_presensi';")"
+if [ "$kolom" = "1" ]; then ok "matkul_tahun punya kolom ambang_presensi"; else tidak "matkul_tahun tidak punya kolom ambang_presensi"; fi
+# Satu lembar per kelas per pertemuan, satu baris per mahasiswa per lembar: dijamin kunci unik, ditanyakan ke basis data yang berjalan.
+unik="$(mysql_root <<< "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema='lokakelas' AND non_unique=0 AND ((table_name='lembar_presensi' AND index_name='uq_lembar') OR (table_name='presensi' AND index_name='uq_presensi'));")"
+if [ "$unik" = "4" ]; then ok "lembar_presensi dan presensi: kunci unik ada"; else tidak "kunci unik uq_lembar / uq_presensi tidak lengkap ($unik kolom, seharusnya 4)"; fi
+# Setiap status yang tercatat punya riwayatnya, dan riwayat terakhir sama dengan keadaan sekarang (hitungan saja).
+yatim="$(mysql_root <<< "SELECT COUNT(*) FROM lokakelas.presensi pr WHERE pr.status IS NOT NULL AND NOT EXISTS (SELECT 1 FROM lokakelas.presensi_riwayat r WHERE r.presensi_id = pr.id AND r.status_baru = pr.status AND r.id = (SELECT MAX(id) FROM lokakelas.presensi_riwayat WHERE presensi_id = pr.id));")"
+if [ "$yatim" = "0" ]; then ok "setiap status presensi sama dengan baris riwayat terakhirnya"; else tidak "$yatim baris presensi tidak cocok dengan riwayat terakhirnya"; fi
+# Rute presensi ada di kode yang berjalan, dan tanpa sesi tidak menjawab apa pun.
+for jalur in /kelas/1/presensi /kelas/1/presensi/1 /kelas/1/presensi/1/riwayat /kelas/1/presensi/mahasiswa/00000000-0000-4000-8000-000000000000; do
+	j="$(tanya portal lokakelas "$jalur")"
+	harap="302 $login_url?next=$(jq -rn --arg u "$url$jalur" '$u|@uri')"
+	if [ "$j" = "$harap" ] && [ -z "$(isi portal)" ]; then ok "lokakelas GET $jalur tanpa cookie -> ke halaman masuk, tanpa isi"; else tidak "lokakelas GET $jalur tanpa cookie -> '$j' (seharusnya '$harap', tanpa isi)"; fi
+done
+# Mengubah dan mengekspor hanya lewat POST: GET-nya bukan rute.
+for jalur in /kelas/1/presensi/csv /kelas/1/presensi/1/semua-hadir /kelas/1/presensi/1/tanggal /kelas/1/presensi/1/mahasiswa/00000000-0000-4000-8000-000000000000 /mata-kuliah/1/1/ambang; do
+	j="$(tanya portal lokakelas "$jalur")"
+	case "$j" in 404*) ok "lokakelas GET $jalur -> 404 (bukan rute)" ;; *) tidak "lokakelas GET $jalur -> '$j' (seharusnya 404)" ;; esac
+done
+
 echo "smoke: $lulus lulus, $gagal_n gagal, $tunda belum aktif"
 if [ "$gagal_n" -gt 0 ]; then
 	echo "smoke: GAGAL"

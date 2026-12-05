@@ -4,7 +4,7 @@
 /**
  * Satu mata kuliah pada satu tahun akademik: pertemuan 1–16 dan kelas-kelasnya.
  * Variabel: $mt (Roster::matkulTahun), $disiapkan (bool), $pertemuan, $bolehUbah, $bolehSalin,
- * $adaSumber, $kelas, $pengajar, $orang, $galat.
+ * $adaSumber, $kelas, $pengajar, $orang, $galat, $ambang (ambang kehadiran dalam persen, atau null).
  */
 $ini = '/mata-kuliah/' . (int) $mt['id'] . '/' . (int) $mt['tahun_id'];
 ?>
@@ -107,6 +107,24 @@ $ini = '/mata-kuliah/' . (int) $mt['id'] . '/' . (int) $mt['tahun_id'];
     <div class="kartu" data-pengumuman-ringkas>
         <p><?= lang('Kelas.pengumuman.petunjuk.matkul') ?></p>
         <div class="baris-tombol"><a class="tombol tombol-sekunder tombol-kecil" href="<?= $ini ?>/pengumuman"><?= lang('Kelas.pengumuman.kelola') ?></a></div>
+    </div>
+
+    <h2 id="presensi"><?= lang('Kelas.presensi.judul') ?></h2>
+    <div class="kartu" data-ambang-presensi>
+        <p><?= lang('Kelas.presensi.ambang.info') ?></p>
+        <?php if ($bolehUbah): ?>
+            <form method="post" action="<?= $ini ?>/ambang" class="flex flex-wrap items-end gap-2" data-form-ambang>
+                <?= csrf_field() ?>
+                <div class="min-w-0">
+                    <label for="a-ambang"><?= lang('Kelas.presensi.ambang.isian') ?></label>
+                    <input type="number" id="a-ambang" name="ambang" min="1" max="100" step="1" inputmode="numeric" class="ltr" value="<?= $ambang === null ? '' : (int) $ambang ?>">
+                </div>
+                <button type="submit" class="tombol tombol-sekunder"><?= lang('Kelas.simpan') ?></button>
+            </form>
+            <p class="petunjuk"><?= lang('Kelas.presensi.ambang.kosongkan') ?></p>
+        <?php else: ?>
+            <p data-ambang-nilai><?= $ambang === null ? lang('Kelas.presensi.ambang.belum') : lang('Kelas.presensi.ambang.nilai', [(int) $ambang]) ?></p>
+        <?php endif ?>
     </div>
 <?php endif ?>
 

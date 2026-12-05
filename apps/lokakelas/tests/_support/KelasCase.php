@@ -27,7 +27,7 @@ abstract class KelasCase extends TestCase
     protected \mysqli $db;     // lokakelas_test — skema aplikasi yang diuji
 
     /** Tabel LokaKelas, anak lebih dulu (urutan penghapusan mengikuti kunci asing). */
-    protected const TABEL = ['pengumuman_baca', 'pengumuman_lampiran', 'pengumuman', 'nilai_kelompok', 'tugas_anggota', 'nilai', 'kiriman_berkas', 'kiriman', 'perpanjangan', 'tugas_kelas', 'anggota_kelompok', 'kelompok', 'set_kelompok', 'tugas', 'akses_materi', 'materi_versi', 'materi', 'dokumen', 'jadwal_pertemuan', 'pertemuan', 'matkul_tahun', 'log_audit'];
+    protected const TABEL = ['presensi_riwayat', 'presensi', 'lembar_presensi', 'pengumuman_baca', 'pengumuman_lampiran', 'pengumuman', 'nilai_kelompok', 'tugas_anggota', 'nilai', 'kiriman_berkas', 'kiriman', 'perpanjangan', 'tugas_kelas', 'anggota_kelompok', 'kelompok', 'set_kelompok', 'tugas', 'akses_materi', 'materi_versi', 'materi', 'dokumen', 'jadwal_pertemuan', 'pertemuan', 'matkul_tahun', 'log_audit'];
 
     protected function setUp(): void
     {
@@ -238,6 +238,36 @@ abstract class KelasCase extends TestCase
         $this->assertSame(1, preg_match('#/kelompok/(\d+)\?pesan=setDibuat$#', (string) $r->header('Location'), $m));
 
         return (int) $m[1];
+    }
+
+    /**
+     * Membuka lembar presensi pertemuan $nomor LEWAT APLIKASI sebagai staf $http. $tanggal relatif
+     * terhadap hari ini di Asia/Jakarta ('now', '-3 day').
+     */
+    protected function bukaLembar(Http $http, int $kelasId, int $nomor, string $tanggal = 'now'): void
+    {
+        $r = $this->kirim($http, "/kelas/{$kelasId}/presensi/{$nomor}", ['tanggal' => self::wib($tanggal)[0]]);
+        $this->assertSame(303, $r->status, 'membuka lembar presensi: ' . substr(strip_tags($r->body), 0, 300));
+        $this->assertStringEndsWith("/presensi/{$nomor}?pesan=dibuka", (string) $r->header('Location'));
+    }
+
+    /**
+     * Mengisi status satu mahasiswa LEWAT APLIKASI, seperti form tanpa skrip; mengembalikan jawabannya.
+     */
+    protected function isiPresensi(Http $http, int $kelasId, int $nomor, string $userId, string $status, string $keterangan = ''): Http
+    {
+        return $this->kirim($http, "/kelas/{$kelasId}/presensi/{$nomor}/mahasiswa/{$userId}", ['status' => $status, 'keterangan' => $keterangan]);
+    }
+
+    /**
+     * Memundurkan tanggal sebuah lembar LANGSUNG di lokakelas_test: hanya dengan begitu tes bisa
+     * meletakkan lembar di luar jendela koreksi tanpa menunggu delapan hari.
+     */
+    protected function mundurkanLembar(int $kelasId, int $nomor, int $hari): void
+    {
+        $tanggal = self::wib("-{$hari} day")[0];
+        $this->db->query("UPDATE lembar_presensi l JOIN pertemuan p ON p.id = l.pertemuan_id SET l.tanggal = '{$tanggal}' WHERE l.class_id = {$kelasId} AND p.nomor = {$nomor}");
+        $this->assertSame(1, $this->db->affected_rows, 'lembar yang dimundurkan tidak ada');
     }
 
     /** [tanggal, jam] Asia/Jakarta untuk waktu relatif — seperti yang diketik di form. */
