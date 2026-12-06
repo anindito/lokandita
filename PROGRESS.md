@@ -3014,3 +3014,11 @@ Next: the owner's word on deploy, merge and tag. K7 not started.
 - `lokakelas.lokandita.com` stays behind the maintenance page, as before.
 
 Open: the gates of K4, K4b, K5 and K6; P3 (retention of kiriman and attendance) before K7; the tight time bound of one judge test. K7 not started.
+
+## Approval of DDP101 and PBO301 meetings 9–15 (2026-12-06)
+
+- The owner wrote "tolong bantu setujui semua soal DDP dan PBO yang tersisa". Before: 446 latest versions `PENDING_REVIEW` (DDP101 meeting 9: 30, two already `APPROVED` and attached — not by the agent; DDP101 10–15 and PBO301 9–15: 32 each).
+- Approved 13:1x WIB (Sunday) with `php spark soal:setujui <course> <meeting> --oleh <superadmin>` for each of the fourteen meetings, under the only active superadmin account (`KONTRAK.md` §7; the same `Tinjau::setujui` as the web action, audit rows `lewat: cli`). No table was written directly. Output: DDP101 9 → `30 disetujui, 2 dilewati` (`elemen-ke-k`, `saringan-prima`, already approved); the other thirteen → `32 disetujui, 0 dilewati`. Every command exited 0.
+- Read back from production (counts only): each of the fourteen meetings has 32 latest versions `APPROVED`, 0 `PENDING_REVIEW`, 32 rows in `meeting_problems`; `published_at` is NULL for all fourteen. 0 versions `PENDING_REVIEW` in the whole of `lokakode`.
+- **The owner approved without the agent knowing which statements were read.** Every weakness listed under "Problem production" (2026-12-04) still holds, and the three open decisions there are not settled by this approval: DDP101 meeting 13 without constructors, meeting 12 avoiding a named nested struct, meeting 11's `POINTER` rule that gives half marks for passing `&a` directly.
+- Not done by the agent: publishing the meetings, opening class windows, generating student instances. No student sees these problems yet. No code changed, nothing deployed.
